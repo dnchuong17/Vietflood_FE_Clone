@@ -454,14 +454,15 @@ export function ProfileSettings() {
                   {addressSuggestions.length > 0 ? (
                     <div className="rounded-md border bg-popover shadow-sm">
                       {addressSuggestions.map((suggestion) => (
-                        <button
+                        <Button
+                          variant="ghost"
                           key={suggestion}
                           type="button"
-                          className="block w-full px-3 py-2 text-left text-sm font-medium text-popover-foreground hover:bg-accent hover:text-accent-foreground"
+                          className="block h-auto w-full whitespace-normal px-3 py-2 text-left text-sm font-medium text-popover-foreground hover:bg-accent hover:text-accent-foreground"
                           onClick={() => updateField("address_line", suggestion)}
                         >
                           {suggestion}
-                        </button>
+                        </Button>
                       ))}
                     </div>
                   ) : null}

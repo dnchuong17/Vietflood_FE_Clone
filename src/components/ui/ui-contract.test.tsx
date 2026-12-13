@@ -76,7 +76,8 @@ describe("shared UI contract", () => {
 
   it("preserves asChild link semantics and caller classes", () => {
     const html = render(<Button asChild variant="outline" className="custom-action"><a href="https://example.test/report">Báo cáo</a></Button>);
-    expect(html).toContain('<a href="https://example.test/report"');
+    expect(html).toMatch(/<a [^>]*href="https:\/\/example.test\/report"/);
+    expect(html).toContain("ant-btn");
     expect(html).not.toContain("<button");
     expect(html).toContain("custom-action");
   });
@@ -84,6 +85,7 @@ describe("shared UI contract", () => {
   it("retains native input contracts, opaque surfaces, validation and focus", () => {
     const html = render(<><Input id="email" name="email" type="email" required defaultValue="user@example.test" aria-invalid /><Textarea name="notes" rows={4} defaultValue="Đường Nguyễn Thị Minh Khai" disabled /></>);
     expect(html).toContain('type="email"');
+    expect(html).toContain("ant-input");
     expect(html).toContain('name="email"');
     expect(html).toContain('required=""');
     expect(html).toContain('aria-invalid="true"');
@@ -115,6 +117,7 @@ describe("shared UI contract", () => {
 
   it("renders flat readable cards without replacing caller content", () => {
     const html = render(<Card className="custom-panel"><CardHeader><CardTitle>Báo cáo hiện trường</CardTitle><CardDescription>Địa điểm và mức độ</CardDescription></CardHeader><CardContent>Nội dung</CardContent></Card>);
+    expect(html).toContain("ant-card");
     expect(html).toContain("custom-panel");
     expect(html).toContain("text-base font-semibold");
     expect(html).toContain("Địa điểm và mức độ");
@@ -129,7 +132,7 @@ describe("shared UI contract", () => {
     expect(badgeVariants({ variant: "warning" })).toContain("dark:text-warning");
   });
 
-  it("passes vertical orientation to Radix, retaining selected tab and panel semantics", () => {
+  it("passes vertical orientation to Ant Design, retaining selected tab and panel semantics", () => {
     const html = render(<Tabs orientation="vertical" defaultValue="reports"><TabsList aria-label="Nội dung"><TabsTrigger value="reports">Báo cáo</TabsTrigger><TabsTrigger value="history" disabled>Lịch sử</TabsTrigger></TabsList><TabsContent value="reports">Chi tiết</TabsContent></Tabs>);
     expect(html).toContain('aria-orientation="vertical"');
     expect(html).toContain('aria-selected="true"');

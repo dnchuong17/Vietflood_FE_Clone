@@ -1,33 +1,47 @@
 "use client"
 
 import * as React from "react"
-import { Checkbox as CheckboxPrimitive } from "radix-ui"
-
+import { Checkbox as AntCheckbox } from "antd"
 import { cn } from "@/lib/utils"
-import { CheckIcon } from "@heroicons/react/24/solid"
 
-function Checkbox({
-  className,
-  ...props
-}: React.ComponentProps<typeof CheckboxPrimitive.Root>) {
-  return (
-    <CheckboxPrimitive.Root
-      data-slot="checkbox"
-      className={cn(
-        "peer relative flex size-5 shrink-0 items-center justify-center rounded-sm border border-input bg-card transition-colors outline-none group-has-disabled/field:opacity-50 after:absolute after:-inset-x-3 after:-inset-y-3 focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground dark:data-checked:bg-primary",
-        className
-      )}
-      {...props}
-    >
-      <CheckboxPrimitive.Indicator
-        data-slot="checkbox-indicator"
-        className="grid place-content-center text-current transition-none [&>svg]:size-3.5"
-      >
-        <CheckIcon
-        />
-      </CheckboxPrimitive.Indicator>
-    </CheckboxPrimitive.Root>
-  )
+type Checked = boolean | "indeterminate"
+type CheckboxProps = Omit<React.ComponentProps<"input">, "type" | "checked" | "defaultChecked" | "onChange" | "onClick"> & {
+  checked?: Checked
+  defaultChecked?: Checked
+  onCheckedChange?: (checked: Checked) => void
+  onClick?: React.MouseEventHandler<HTMLElement>
 }
 
-export { Checkbox }
+export function Checkbox({
+  ref, checked, defaultChecked = false, onCheckedChange, className, ...props
+}: CheckboxProps) {
+  const control = React.useRef<React.ComponentRef<typeof AntCheckbox>>(null)
+  React.useImperativeHandle(ref, () => control.current!.input!, [])
+  const [local, setLocal] = React.useState(defaultChecked)
+  const current = checked ?? local
+  const mixed = current === "indeterminate"
+
+  React.useEffect(() => {
+    const form = control.current?.input?.form
+    const reset = () => setLocal(defaultChecked)
+    form?.addEventListener("reset", reset)
+    return () => form?.removeEventListener("reset", reset)
+  }, [defaultChecked, props.form])
+
+  return (
+    <AntCheckbox
+      {...props}
+      ref={control}
+      data-slot="checkbox"
+      data-state={mixed ? "indeterminate" : current ? "checked" : "unchecked"}
+      aria-checked={mixed ? "mixed" : current}
+      className={cn("peer shrink-0 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring", className)}
+      checked={current === true}
+      indeterminate={mixed}
+      onChange={({ target }) => {
+        if (checked === undefined) setLocal(target.checked)
+        onCheckedChange?.(target.checked)
+      }}
+    />
+  )
+}

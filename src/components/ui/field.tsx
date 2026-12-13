@@ -1,5 +1,6 @@
 "use client"
 
+import { Form } from "antd"
 import { useMemo } from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 
@@ -75,6 +76,7 @@ function Field({
   ...props
 }: React.ComponentProps<"div"> & VariantProps<typeof fieldVariants>) {
   return (
+    <Form.Item className="vf-field">
     <div
       role="group"
       data-slot="field"
@@ -82,6 +84,7 @@ function Field({
       className={cn(fieldVariants({ orientation }), className)}
       {...props}
     />
+    </Form.Item>
   )
 }
 

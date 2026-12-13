@@ -1,3 +1,5 @@
+import { AntdRegistry } from "@ant-design/nextjs-registry";
+import { AntProvider } from "@/components/theme/ant-provider";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { GlobalAlertProvider } from "@/components/feedback/global-alert-provider";
@@ -42,9 +44,13 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <VietnamDivisionsPrefetch />
-          <TooltipProvider>
-            <GlobalAlertProvider>{children}</GlobalAlertProvider>
-          </TooltipProvider>
+          <AntdRegistry layer>
+            <AntProvider>
+              <TooltipProvider>
+                <GlobalAlertProvider>{children}</GlobalAlertProvider>
+              </TooltipProvider>
+            </AntProvider>
+          </AntdRegistry>
         </ThemeProvider>
       </body>
     </html>

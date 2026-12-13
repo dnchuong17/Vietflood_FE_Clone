@@ -1,27 +1,65 @@
 "use client"
 
 import * as React from "react"
+import { Button } from "./button"
+import { Tabs as AntTabs } from "antd"
 import { cva, type VariantProps } from "class-variance-authority"
-import { Tabs as TabsPrimitive } from "radix-ui"
-
 import { cn } from "@/lib/utils"
 
-function Tabs({
-  className,
-  orientation = "horizontal",
-  ...props
-}: React.ComponentProps<typeof TabsPrimitive.Root>) {
+type DivProps = React.ComponentProps<"div">
+type TabProps = DivProps & {
+  orientation?: "vertical" | "horizontal"
+  activationMode?: "automatic" | "manual"
+  value?: string
+  defaultValue?: string
+  onValueChange?: (value: string) => void
+}
+type ContentProps = DivProps & { value: string; forceMount?: boolean }
+const TabContext = React.createContext({
+  id: "", active: "", vertical: false, manual: false, rtl: false,
+  select: (() => {}) as (value: string) => void,
+})
+
+function Tabs({ ref, id, value, defaultValue, onValueChange, className, children,
+  orientation = "horizontal", activationMode, ...props }: TabProps) {
+  const generated = React.useId()
+  const base = id ?? generated
+  const tabs = React.useRef<React.ComponentRef<typeof AntTabs>>(null)
+  React.useImperativeHandle(ref, () => tabs.current!.nativeElement!, [])
+  const parts = React.Children.toArray(children)
+  const list = parts.find(part => React.isValidElement(part) && part.type === TabsList)
+  const panels = parts.filter((part): part is React.ReactElement<ContentProps> =>
+    React.isValidElement(part) && part.type === TabsContent)
+  const vertical = orientation === "vertical"
+  const [local, setLocal] = React.useState(defaultValue)
+  const active = value ?? local ?? panels[0]?.props.value
+  function select(next: string) {
+    if (active === next) return
+    if (value === undefined) setLocal(next)
+    onValueChange?.(next)
+  }
   return (
-    <TabsPrimitive.Root
-      data-slot="tabs"
-      data-orientation={orientation}
-      orientation={orientation}
-      className={cn(
-        "group/tabs flex gap-2 data-horizontal:flex-col",
-        className
-      )}
-      {...props}
-    />
+    <TabContext.Provider value={{ id: base, active, vertical, manual: activationMode === "manual", rtl: props.dir === "rtl", select }}>
+      <AntTabs
+        {...props}
+        ref={tabs}
+        id={base}
+        activeKey={active}
+        onChange={select}
+        data-slot="tabs"
+        data-orientation={orientation}
+        tabPlacement={vertical ? "start" : "top"}
+        className={cn("group/tabs gap-2", className)}
+        renderTabBar={() => <>{list}</>}
+        items={panels.map(panel => ({
+          key: panel.props.value,
+          label: panel.props.value,
+          forceRender: panel.props.forceMount,
+          destroyOnHidden: !panel.props.forceMount,
+          children: panel,
+        }))}
+      />
+    </TabContext.Provider>
   )
 }
 
@@ -40,52 +78,57 @@ const tabsListVariants = cva(
   }
 )
 
-function TabsList({
-  className,
-  variant = "default",
-  ...props
-}: React.ComponentProps<typeof TabsPrimitive.List> &
-  VariantProps<typeof tabsListVariants>) {
+function TabsList({ className, variant = "default", loop = true, onKeyDown, ...props }:
+  DivProps & VariantProps<typeof tabsListVariants> & { loop?: boolean }) {
+  const { vertical, rtl, manual } = React.useContext(TabContext)
   return (
-    <TabsPrimitive.List
-      data-slot="tabs-list"
-      data-variant={variant}
-      className={cn(tabsListVariants({ variant }), className)}
-      {...props}
-    />
+    <div {...props} role="tablist" data-slot="tabs-list" data-variant={variant}
+      aria-orientation={vertical ? "vertical" : "horizontal"}
+      className={cn(tabsListVariants({ variant }), vertical && "flex-col", className)}
+      onKeyDown={event => {
+        onKeyDown?.(event)
+        if (event.defaultPrevented) return
+        const tabs = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]:not(:disabled)'))
+        const current = tabs.indexOf(event.target as HTMLButtonElement)
+        if (current < 0) return
+        const forward = vertical ? "ArrowDown" : rtl ? "ArrowLeft" : "ArrowRight"
+        const back = vertical ? "ArrowUp" : rtl ? "ArrowRight" : "ArrowLeft"
+        let next: number
+        switch (event.key) {
+          case "Home": next = 0; break
+          case "End": next = tabs.length - 1; break
+          case forward: next = current + 1; break
+          case back: next = current - 1; break
+          default: return
+        }
+        event.preventDefault()
+        const tab = tabs[loop ? (next + tabs.length) % tabs.length : next]
+        tab?.focus()
+        if (!manual) tab?.click()
+      }} />
   )
 }
 
-function TabsTrigger({
-  className,
-  ...props
-}: React.ComponentProps<typeof TabsPrimitive.Trigger>) {
+function TabsTrigger({ value, className, onClick, ...props }: React.ComponentProps<"button"> & { value: string }) {
+  const tabs = React.useContext(TabContext)
+  const selected = tabs.active === value
   return (
-    <TabsPrimitive.Trigger
-      data-slot="tabs-trigger"
-      className={cn(
-        "relative inline-flex min-h-9 flex-1 items-center justify-center gap-2 rounded-sm border border-transparent px-3 py-2 text-sm font-medium whitespace-normal text-muted-foreground transition-colors group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pr-1 has-data-[icon=inline-start]:pl-1 dark:text-muted-foreground dark:hover:text-foreground group-data-[variant=default]/tabs-list:data-active:border-border group-data-[variant=line]/tabs-list:data-active:shadow-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-        "group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-active:bg-transparent dark:group-data-[variant=line]/tabs-list:data-active:border-transparent dark:group-data-[variant=line]/tabs-list:data-active:bg-transparent",
-        "data-active:bg-card data-active:text-primary dark:data-active:border-border dark:data-active:bg-card dark:data-active:text-primary",
-        "after:absolute after:bg-primary after:opacity-0 after:transition-opacity group-data-horizontal/tabs:after:inset-x-0 group-data-horizontal/tabs:after:bottom-[-5px] group-data-horizontal/tabs:after:h-0.5 group-data-vertical/tabs:after:inset-y-0 group-data-vertical/tabs:after:-right-1 group-data-vertical/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-active:after:opacity-100",
-        className
-      )}
-      {...props}
-    />
+    <Button type="button" variant="ghost" {...props} role="tab" data-slot="tabs-trigger"
+      id={`${tabs.id}-tab-${value}`} aria-controls={`${tabs.id}-panel-${value}`}
+      aria-selected={selected} tabIndex={selected ? 0 : -1} data-state={selected ? "active" : "inactive"}
+      className={cn("inline-flex min-h-9 flex-1 items-center justify-center gap-2 rounded-sm px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50 [&_svg]:size-4",
+        selected && "bg-card text-primary group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:underline", className)}
+      onClick={event => {
+        onClick?.(event)
+        if (!event.defaultPrevented) tabs.select(value)
+      }} />
   )
 }
 
-function TabsContent({
-  className,
-  ...props
-}: React.ComponentProps<typeof TabsPrimitive.Content>) {
-  return (
-    <TabsPrimitive.Content
-      data-slot="tabs-content"
-      className={cn("min-w-0 flex-1 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring", className)}
-      {...props}
-    />
-  )
+function TabsContent({ value, forceMount, className, ...props }: ContentProps) {
+  const { active } = React.useContext(TabContext)
+  return <div {...props} data-slot="tabs-content" data-force-mount={forceMount}
+    data-state={active === value ? "active" : "inactive"} className={cn("min-w-0 flex-1 text-sm", className)} />
 }
 
 export { Tabs, TabsList, TabsTrigger, TabsContent, tabsListVariants }

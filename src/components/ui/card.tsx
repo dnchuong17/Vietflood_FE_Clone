@@ -1,3 +1,6 @@
+"use client";
+
+import { Card as AntCard } from "antd";
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
@@ -6,7 +9,7 @@ const Card = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
 >(({ className, ...props }, ref) => (
-  <div
+  <AntCard
     ref={ref}
     className={cn(
       "min-w-0 rounded-md border bg-card text-card-foreground",

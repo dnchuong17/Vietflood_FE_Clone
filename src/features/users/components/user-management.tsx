@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   DocumentTextIcon as DocumentText,
   ArrowPathIcon as RefreshCw,
@@ -18,6 +18,7 @@ import {
 import { useGlobalAlert } from "@/components/feedback/global-alert-provider";
 import { LoadingBar } from "@/components/feedback/loading-bar";
 import { Badge, type BadgeProps } from "@/components/ui/badge";
+import { ConfirmDialog } from "@/components/feedback/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
@@ -98,6 +99,8 @@ export function UserManagement() {
   const identity = useAuthIdentity();
   const role = normalizeRole(identity?.role);
   const canDelete = canDeleteUsers(role);
+  const [userToDelete, setUserToDelete] = useState<ManagedUser | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const users = useUsersStore((state) => state.users);
   const query = useUsersStore((state) => state.query);
   const roleFilter = useUsersStore((state) => state.roleFilter);
@@ -321,13 +324,12 @@ export function UserManagement() {
     }
   }
 
-  async function handleDelete(user: ManagedUser) {
-    if (!user.id || !window.confirm(`Xoá ${displayName(user)}?`)) {
-      return;
-    }
+  async function handleDelete() {
+    if (!canDelete || !userToDelete?.id || isDeleting) return;
 
+    setIsDeleting(true);
     try {
-      await deleteUser(user.id);
+      await deleteUser(userToDelete.id);
       showAlert({
         title: "Đã xoá người dùng",
         description: "Tài khoản đã được xoá.",
@@ -342,11 +344,24 @@ export function UserManagement() {
           error instanceof Error ? error.message : "Không thể xoá người dùng.",
         variant: "error",
       });
+    } finally {
+      setIsDeleting(false);
+      setUserToDelete(null);
     }
   }
 
   return (
     <div className="grid items-start gap-4 2xl:grid-cols-[minmax(0,1fr)_24rem]">
+      <ConfirmDialog
+        isOpen={!!userToDelete}
+        title={userToDelete ? `Xoá ${displayName(userToDelete)}?` : "Xoá người dùng?"}
+        description="Tài khoản này sẽ bị xoá."
+        confirmLabel="Xoá"
+        danger
+        isConfirming={isDeleting}
+        onCancel={() => setUserToDelete(null)}
+        onConfirm={() => void handleDelete()}
+      />
       <div className="workspace-stack min-w-0">
         <Card>
           <CardContent className="flex flex-col gap-4 p-4">
@@ -485,12 +500,13 @@ export function UserManagement() {
             filteredUsers.map((user) => {
               const userRole = toOverviewUserRole(user.role);
               return (
-                <button
+                <Button
+                  variant="ghost"
                   key={user.id ?? user.username}
                   type="button"
                   onClick={() => selectUser(user)}
                   className={cn(
-                    "grid w-full grid-cols-[2.5rem_minmax(0,1fr)_6rem] gap-2 border-b border-border px-3 py-3 text-left text-sm transition last:border-b-0 hover:bg-accent md:grid-cols-[3rem_minmax(0,1fr)_minmax(0,1fr)_8rem]",
+                    "grid h-auto w-full items-start whitespace-normal rounded-none text-foreground font-normal grid-cols-[2.5rem_minmax(0,1fr)_6rem] gap-2 border-b border-border px-3 py-3 text-left text-sm transition last:border-b-0 hover:bg-accent md:grid-cols-[3rem_minmax(0,1fr)_minmax(0,1fr)_8rem]",
                     selectedUser?.id === user.id && "bg-accent",
                   )}
                 >
@@ -514,7 +530,7 @@ export function UserManagement() {
                       {getUserRoleLabel(userRole)}
                     </Badge>
                   </span>
-                </button>
+                </Button>
               );
             })}
           {!isLoading && filteredUsers.length === 0 ? (
@@ -656,7 +672,8 @@ export function UserManagement() {
               {canDelete ? (
                 <Button
                   type="button"
-                  onClick={() => void handleDelete(selectedUser)}
+                  onClick={() => setUserToDelete(selectedUser)}
+                  disabled={!selectedUser.id || isDeleting}
                   variant="destructive"
                 >
                   <Trash2 data-icon="inline-start" aria-hidden="true" />

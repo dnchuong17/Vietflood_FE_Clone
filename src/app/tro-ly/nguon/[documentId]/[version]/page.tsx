@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { SiteHeader } from "@/components/navigation/site-header";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Spin } from "antd";
 import { Button } from "@/components/ui/button";
 import { AppShell } from "@/features/app-shell/components/app-shell";
 import { getSourceSnapshot, type SourceSnapshot } from "@/features/chat/api/chat";
@@ -42,11 +44,11 @@ function SourceDocument() {
       <h2 className="mb-4 text-xl font-bold">{source?.title ?? "Tài liệu nguồn VietFlood"}</h2>
       {error ? (
         <div className="grid gap-3">
-          <p role="alert">{error}</p>
+          <Alert variant="destructive" role="alert"><AlertDescription>{error}</AlertDescription></Alert>
           {valid && <Button variant="outline" className="w-fit" onClick={() => setRetry((value) => value + 1)}>Thử tải lại nguồn</Button>}
         </div>
       ) : !source ? (
-        <p role="status">Đang tải tài liệu...</p>
+        <p role="status" className="flex items-center gap-2"><Spin size="small" />Đang tải tài liệu...</p>
       ) : (
         <>
           <p className="mb-4 text-sm text-muted-foreground">Bản lưu đã dùng làm nguồn, phiên bản {source.version}. Đây là nội dung trong kho RAG, có thể là bản diễn giải của nguồn. Nội dung hiện hành trên website gốc có thể thay đổi.</p>

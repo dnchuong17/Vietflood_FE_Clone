@@ -1,5 +1,6 @@
 "use client";
 
+import { Radio } from "antd";
 import { CloudIcon, SignalIcon, SunIcon, SparklesIcon, ArrowTrendingUpIcon, BeakerIcon } from "@heroicons/react/24/solid";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
@@ -20,16 +21,21 @@ export function Tools() {
     <div className="workspace-stack">
       <fieldset className="min-w-0">
         <legend className="mb-3 text-sm font-semibold">Lớp dữ liệu bản đồ</legend>
-        <div className="grid grid-cols-2 gap-2">
+        <Radio.Group
+          name="map-overlay"
+          value={state.overlay}
+          onChange={({ target }) => dispatch({ type: "setOverlay", payload: target.value })}
+          buttonStyle="solid"
+          className="grid! grid-cols-2 gap-2"
+        >
           {OVERLAYS.map(({ value, label, icon: Icon }) => (
-            <label key={value} className="relative cursor-pointer">
-              <input className="peer sr-only" type="radio" name="map-overlay" value={value} checked={state.overlay === value} onChange={() => dispatch({ type: "setOverlay", payload: value })} />
-              <span className="flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border bg-background px-2 text-xs font-semibold text-muted-foreground transition hover:border-primary/50 peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring">
+            <Radio.Button key={value} value={value} className="flex! min-h-11 items-center justify-center rounded-lg! border-s! before:hidden!">
+              <span className="flex items-center gap-2 text-xs font-semibold">
                 <Icon className="size-4" aria-hidden="true" />{label}
               </span>
-            </label>
+            </Radio.Button>
           ))}
-        </div>
+        </Radio.Group>
       </fieldset>
       <div className="flex items-center justify-between gap-3 rounded-lg border border-border p-3">
         <Label htmlFor="weather-statistics" className="text-xs">Bảng số liệu thời tiết</Label>

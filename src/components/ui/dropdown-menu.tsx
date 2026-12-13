@@ -1,269 +1,206 @@
 "use client"
 
 import * as React from "react"
-import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui"
-
-import { cn } from "@/lib/utils"
+import { Dropdown } from "antd"
+import { Slot } from "./slot"
+import { Button } from "./button"
 import { CheckIcon, ChevronRightIcon } from "@heroicons/react/24/solid"
+import { cn } from "@/lib/utils"
 
-function DropdownMenu({
-  ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
-  return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />
+type DivProps = React.ComponentProps<"div">
+type MenuProps = {
+  children?: React.ReactNode
+  open?: boolean
+  defaultOpen?: boolean
+  onOpenChange?: (open: boolean) => void
+  modal?: boolean
+  dir?: "ltr" | "rtl"
 }
+type TriggerProps = React.ComponentProps<"button"> & { asChild?: boolean; inset?: boolean }
+type ContentProps = DivProps & {
+  align?: "start" | "center" | "end"
+  side?: "top" | "bottom" | "left" | "right"
+  sideOffset?: number
+  loop?: boolean
+}
+const MenuContext = React.createContext({ open: false, last: false, close: () => {} })
 
-function DropdownMenuPortal({
-  ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.Portal>) {
+function DropdownMenu({ children, open, defaultOpen, onOpenChange, dir }: MenuProps) {
+  const [local, setLocal] = React.useState(defaultOpen ?? false)
+  const [last, setLast] = React.useState(false)
+  const visible = open ?? local
+  const triggerRef = React.useRef<HTMLButtonElement>(null)
+  const parent = React.useContext(MenuContext)
+  const parts = React.Children.toArray(children)
+  const trigger = parts.find((part): part is React.ReactElement<TriggerProps> =>
+    React.isValidElement(part) && (part.type === DropdownMenuTrigger || part.type === DropdownMenuSubTrigger))
+  const content = parts.find((part): part is React.ReactElement<ContentProps> =>
+    React.isValidElement(part) && (part.type === DropdownMenuContent || part.type === DropdownMenuSubContent || part.type === DropdownMenuPortal))
+  const { align, side = "bottom", sideOffset = 4 } = content?.props ?? {}
+  const sub = trigger?.type === DropdownMenuSubTrigger
+  function change(next: boolean) {
+    if (open === undefined) setLocal(next)
+    if (!next) setLast(false)
+    onOpenChange?.(next)
+  }
+  function close() {
+    change(false)
+    if (sub) parent.close()
+    else triggerRef.current?.focus()
+  }
+  React.useImperativeHandle(trigger?.props.ref, () => triggerRef.current!, [])
+  if (!trigger) return null
   return (
-    <DropdownMenuPrimitive.Portal data-slot="dropdown-menu-portal" {...props} />
+    <MenuContext.Provider value={{ open: visible, last, close }}>
+      <Dropdown trigger={["click"]} open={visible} onOpenChange={change} destroyOnHidden
+        disabled={trigger.props.disabled}
+        placement={sub ? "rightTop" : side === "left" || side === "right" ? side :
+          align === "center" ? side : `${side}${(align === "end") !== (dir === "rtl") ? "Right" : "Left"}`}
+        align={{ offset: [0, side === "top" ? -sideOffset : sideOffset] }}
+        popupRender={() => content ?? <div />}>
+        {React.cloneElement(trigger, {
+          ref: triggerRef,
+          "aria-haspopup": "menu",
+          "aria-expanded": visible,
+          onKeyDown(event) {
+            trigger.props.onKeyDown?.(event)
+            if (event.defaultPrevented) return
+            if (sub ? event.key === "ArrowRight" : ["ArrowDown", "ArrowUp"].includes(event.key)) {
+              event.preventDefault()
+              setLast(event.key === "ArrowUp")
+              change(true)
+            }
+          },
+        })}
+      </Dropdown>
+    </MenuContext.Provider>
   )
 }
 
-function DropdownMenuTrigger({
-  ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.Trigger>) {
+function DropdownMenuPortal({ children }: { children?: React.ReactNode; container?: Element | null }) {
+  return <>{children}</>
+}
+
+function DropdownMenuTrigger({ asChild, ...props }: TriggerProps) {
+  return asChild ? <Slot data-slot="dropdown-menu-trigger" {...props} /> :
+    <Button type="button" data-slot="dropdown-menu-trigger" {...props} />
+}
+
+function menuItems(menu: HTMLElement) {
+  return Array.from(menu.querySelectorAll<HTMLElement>('[role^="menuitem"]:not([aria-disabled="true"])'))
+}
+
+function DropdownMenuContent({ ref, className, onKeyDown, align, side, sideOffset, loop = true, ...props }: ContentProps) {
+  const { open, last, close } = React.useContext(MenuContext)
+  const menu = React.useRef<HTMLDivElement>(null)
+  React.useImperativeHandle(ref, () => menu.current!, [])
+  React.useEffect(() => {
+    if (open && menu.current) menuItems(menu.current).at(last ? -1 : 0)?.focus()
+  }, [open, last])
   return (
-    <DropdownMenuPrimitive.Trigger
-      data-slot="dropdown-menu-trigger"
-      {...props}
-    />
+    <div {...props} ref={menu} role="menu" data-slot="dropdown-menu-content" data-align={align}
+      data-side={side} data-side-offset={sideOffset}
+      className={cn("max-h-[75vh] min-w-32 overflow-y-auto rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md", className)}
+      onKeyDown={event => {
+        onKeyDown?.(event)
+        if (event.defaultPrevented) return
+        const items = menuItems(event.currentTarget)
+        const current = items.indexOf(event.target as HTMLElement)
+        let next: number
+        switch (event.key) {
+          case "Escape": case "Tab":
+            // Restore the trigger before Tab's default action advances focus.
+            event.stopPropagation()
+            if (event.key === "Escape") event.preventDefault()
+            close()
+            return
+          case "Home": next = 0; break
+          case "End": next = items.length - 1; break
+          case "ArrowUp": next = current - 1; break
+          case "ArrowDown": next = current + 1; break
+          case "Enter": case " ":
+            event.preventDefault()
+            items[current]?.click()
+            return
+          default: return
+        }
+        event.preventDefault()
+        items[loop ? (next + items.length) % items.length : next]?.focus()
+      }} />
   )
 }
 
-function DropdownMenuContent({
-  className,
-  align = "start",
-  sideOffset = 4,
-  ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.Content>) {
-  return (
-    <DropdownMenuPrimitive.Portal>
-      <DropdownMenuPrimitive.Content
-        data-slot="dropdown-menu-content"
-        sideOffset={sideOffset}
-        align={align}
-        className={cn("z-50 max-h-(--radix-dropdown-menu-content-available-height) w-(--radix-dropdown-menu-trigger-width) min-w-32 origin-(--radix-dropdown-menu-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:overflow-hidden data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95", className )}
-        {...props}
-      />
-    </DropdownMenuPrimitive.Portal>
-  )
+function DropdownMenuGroup(props: DivProps) {
+  return <div role="group" data-slot="dropdown-menu-group" {...props} />
 }
 
-function DropdownMenuGroup({
-  ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.Group>) {
-  return (
-    <DropdownMenuPrimitive.Group data-slot="dropdown-menu-group" {...props} />
-  )
-}
-
-function DropdownMenuItem({
-  className,
-  inset,
-  variant = "default",
-  ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.Item> & {
+type ItemProps = Omit<DivProps, "onSelect"> & {
+  disabled?: boolean
   inset?: boolean
+  asChild?: boolean
   variant?: "default" | "destructive"
+  onSelect?: (event: Event) => void
+}
+function DropdownMenuItem({ asChild, disabled, inset, variant, className, onSelect, onClick, ...props }: ItemProps) {
+  const { close } = React.useContext(MenuContext)
+  const Item = asChild ? Slot : "div"
+  return (
+    <Item role="menuitem" tabIndex={-1} data-slot="dropdown-menu-item" {...props}
+      aria-disabled={disabled} data-variant={variant}
+      className={cn("flex min-h-10 cursor-pointer items-center gap-2 rounded-sm px-3 py-2 text-sm outline-none hover:bg-accent focus:bg-accent aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:size-4",
+        inset && "pl-7", variant === "destructive" && "text-destructive", className)}
+      onClick={event => {
+        if (disabled) return
+        onClick?.(event)
+        if (event.defaultPrevented) return
+        const select = new Event("select", { cancelable: true })
+        onSelect?.(select)
+        if (!select.defaultPrevented) close()
+      }} />
+  )
+}
+
+function DropdownMenuCheckboxItem({ checked, onCheckedChange, children, onSelect, ...props }: ItemProps & {
+  checked?: boolean | "indeterminate"; onCheckedChange?: (value: boolean) => void
 }) {
-  return (
-    <DropdownMenuPrimitive.Item
-      data-slot="dropdown-menu-item"
-      data-inset={inset}
-      data-variant={variant}
-      className={cn(
-        "group/dropdown-menu-item relative flex cursor-default items-center gap-2 min-h-10 rounded-sm px-3 py-2 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-inset:pl-7 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg]:text-destructive",
-        className
-      )}
-      {...props}
-    />
-  )
+  return <DropdownMenuItem {...props} role="menuitemcheckbox" aria-checked={checked === "indeterminate" ? "mixed" : !!checked}
+    onSelect={event => { onSelect?.(event); onCheckedChange?.(checked !== true) }}>
+    {children}{checked && <CheckIcon className="ml-auto" />}
+  </DropdownMenuItem>
 }
 
-function DropdownMenuCheckboxItem({
-  className,
-  children,
-  checked,
-  inset,
-  ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.CheckboxItem> & {
-  inset?: boolean
-}) {
-  return (
-    <DropdownMenuPrimitive.CheckboxItem
-      data-slot="dropdown-menu-checkbox-item"
-      data-inset={inset}
-      className={cn(
-        "relative flex cursor-default items-center gap-2 min-h-10 rounded-sm py-2 pr-8 pl-3 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground data-inset:pl-7 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-        className
-      )}
-      checked={checked}
-      {...props}
-    >
-      <span
-        className="pointer-events-none absolute right-2 flex items-center justify-center"
-        data-slot="dropdown-menu-checkbox-item-indicator"
-      >
-        <DropdownMenuPrimitive.ItemIndicator>
-          <CheckIcon
-          />
-        </DropdownMenuPrimitive.ItemIndicator>
-      </span>
-      {children}
-    </DropdownMenuPrimitive.CheckboxItem>
-  )
+type RadioProps = { value?: string; onValueChange?: (value: string) => void }
+const Radio = React.createContext<RadioProps>({})
+function DropdownMenuRadioGroup({ value, onValueChange, ...props }: DivProps & RadioProps) {
+  return <Radio.Provider value={{ value, onValueChange }}><DropdownMenuGroup {...props} /></Radio.Provider>
 }
-
-function DropdownMenuRadioGroup({
-  ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.RadioGroup>) {
-  return (
-    <DropdownMenuPrimitive.RadioGroup
-      data-slot="dropdown-menu-radio-group"
-      {...props}
-    />
-  )
+function DropdownMenuRadioItem({ value, children, onSelect, ...props }: ItemProps & { value: string }) {
+  const group = React.useContext(Radio)
+  return <DropdownMenuItem {...props} role="menuitemradio" aria-checked={value === group.value}
+    onSelect={event => { onSelect?.(event); group.onValueChange?.(value) }}>
+    {children}{value === group.value && <CheckIcon className="ml-auto" />}
+  </DropdownMenuItem>
 }
-
-function DropdownMenuRadioItem({
-  className,
-  children,
-  inset,
-  ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.RadioItem> & {
-  inset?: boolean
-}) {
-  return (
-    <DropdownMenuPrimitive.RadioItem
-      data-slot="dropdown-menu-radio-item"
-      data-inset={inset}
-      className={cn(
-        "relative flex cursor-default items-center gap-2 min-h-10 rounded-sm py-2 pr-8 pl-3 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground data-inset:pl-7 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-        className
-      )}
-      {...props}
-    >
-      <span
-        className="pointer-events-none absolute right-2 flex items-center justify-center"
-        data-slot="dropdown-menu-radio-item-indicator"
-      >
-        <DropdownMenuPrimitive.ItemIndicator>
-          <CheckIcon
-          />
-        </DropdownMenuPrimitive.ItemIndicator>
-      </span>
-      {children}
-    </DropdownMenuPrimitive.RadioItem>
-  )
+function DropdownMenuLabel({ inset, className, ...props }: DivProps & { inset?: boolean }) {
+  return <div className={cn("px-2 py-1 text-xs font-medium text-muted-foreground", inset && "pl-7", className)} {...props} />
 }
-
-function DropdownMenuLabel({
-  className,
-  inset,
-  ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.Label> & {
-  inset?: boolean
-}) {
-  return (
-    <DropdownMenuPrimitive.Label
-      data-slot="dropdown-menu-label"
-      data-inset={inset}
-      className={cn(
-        "px-1.5 py-1 text-xs font-medium text-muted-foreground data-inset:pl-7",
-        className
-      )}
-      {...props}
-    />
-  )
+function DropdownMenuSeparator({ className, ...props }: DivProps) {
+  return <div role="separator" className={cn("my-1 h-px bg-border", className)} {...props} />
 }
-
-function DropdownMenuSeparator({
-  className,
-  ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.Separator>) {
-  return (
-    <DropdownMenuPrimitive.Separator
-      data-slot="dropdown-menu-separator"
-      className={cn("-mx-1 my-1 h-px bg-border", className)}
-      {...props}
-    />
-  )
+function DropdownMenuShortcut({ className, ...props }: React.ComponentProps<"span">) {
+  return <span className={cn("ml-auto text-xs text-muted-foreground", className)} {...props} />
 }
-
-function DropdownMenuShortcut({
-  className,
-  ...props
-}: React.ComponentProps<"span">) {
-  return (
-    <span
-      data-slot="dropdown-menu-shortcut"
-      className={cn(
-        "ml-auto text-xs tracking-widest text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground",
-        className
-      )}
-      {...props}
-    />
-  )
+function DropdownMenuSubTrigger({ children, inset, className, ...props }: TriggerProps) {
+  return <DropdownMenuTrigger role="menuitem" tabIndex={-1} className={cn("flex w-full items-center gap-2 p-2", inset && "pl-7", className)} {...props}>
+    {children}<ChevronRightIcon className="ml-auto size-4" />
+  </DropdownMenuTrigger>
 }
-
-function DropdownMenuSub({
-  ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.Sub>) {
-  return <DropdownMenuPrimitive.Sub data-slot="dropdown-menu-sub" {...props} />
-}
-
-function DropdownMenuSubTrigger({
-  className,
-  inset,
-  children,
-  ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.SubTrigger> & {
-  inset?: boolean
-}) {
-  return (
-    <DropdownMenuPrimitive.SubTrigger
-      data-slot="dropdown-menu-sub-trigger"
-      data-inset={inset}
-      className={cn(
-        "flex cursor-default items-center gap-2 min-h-10 rounded-sm px-3 py-2 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-inset:pl-7 data-open:bg-accent data-open:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-        className
-      )}
-      {...props}
-    >
-      {children}
-      <ChevronRightIcon className="ml-auto" />
-    </DropdownMenuPrimitive.SubTrigger>
-  )
-}
-
-function DropdownMenuSubContent({
-  className,
-  ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.SubContent>) {
-  return (
-    <DropdownMenuPrimitive.SubContent
-      data-slot="dropdown-menu-sub-content"
-      className={cn("z-50 min-w-[96px] origin-(--radix-dropdown-menu-content-transform-origin) overflow-hidden rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95", className )}
-      {...props}
-    />
-  )
-}
+const DropdownMenuSub = DropdownMenu
+const DropdownMenuSubContent = DropdownMenuContent
 
 export {
-  DropdownMenu,
-  DropdownMenuPortal,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuLabel,
-  DropdownMenuItem,
-  DropdownMenuCheckboxItem,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
-  DropdownMenuShortcut,
-  DropdownMenuSub,
-  DropdownMenuSubTrigger,
-  DropdownMenuSubContent,
+  DropdownMenu, DropdownMenuPortal, DropdownMenuTrigger, DropdownMenuContent,
+  DropdownMenuGroup, DropdownMenuLabel, DropdownMenuItem, DropdownMenuCheckboxItem,
+  DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut,
+  DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent,
 }

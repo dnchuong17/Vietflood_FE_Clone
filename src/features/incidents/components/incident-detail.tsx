@@ -799,13 +799,14 @@ function FactList({
           <li key={f.id} className="text-sm leading-6">
             <p>{f.text}</p>
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <button
+              <Button
+                variant="ghost"
                 type="button"
-                className="font-medium text-primary underline underline-offset-4"
+                className="h-auto min-h-0 p-0 text-xs font-medium text-primary underline underline-offset-4"
                 onClick={() => onSource(f.reportId)}
               >
                 Báo cáo #{f.reportId}
-              </button>
+              </Button>
               <Badge variant={verifiedIds.has(f.id) ? "success" : "outline"}>
                 {verifiedIds.has(f.id) ? "Đã kiểm chứng" : "Người dân báo cáo"}
               </Badge>

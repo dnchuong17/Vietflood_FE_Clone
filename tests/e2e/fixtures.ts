@@ -126,7 +126,7 @@ export async function choose(page: Page, id: string, query: string, name: string
   await expect(page.locator(`#${id}`)).toHaveValue(name);
 }
 export async function selectStatus(page: Page, value: string) {
-  await page.locator('#relief-filter-status').click();
+  await page.getByRole('combobox', { name: 'Trạng thái báo cáo', exact: true }).click();
   await page.getByRole('option', { name: value, exact: true }).click();
 }
 export const apply = (page: Page) => page.getByRole('button', { name: 'Áp dụng bộ lọc', exact: true }).click();

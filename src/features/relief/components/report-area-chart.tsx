@@ -69,14 +69,14 @@ export function ReportAreaChart({ areas, total, selectedArea, onSelectArea }: Pr
         <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Bảng xếp hạng đầy đủ</p>
         <ol aria-label="Xếp hạng khu vực theo báo cáo" className="max-h-[440px] space-y-2 overflow-y-auto overscroll-contain p-1">
           {ranked.map((area, index) => <li key={area.key} data-testid="area-ranking-item" data-area-total={area.total}>
-            <button type="button" aria-label={`Xem khu vực ${area.label}`} aria-pressed={selectedArea === area.key} onClick={() => select(area.key)}
-              className="flex min-h-16 w-full items-start gap-3 rounded-xl border border-transparent bg-muted/30 p-3 text-left transition-colors hover:border-primary/30 hover:bg-accent aria-pressed:border-primary aria-pressed:bg-primary/10">
+            <Button variant="ghost" type="button" aria-label={`Xem khu vực ${area.label}`} aria-pressed={selectedArea === area.key} onClick={() => select(area.key)}
+              className="flex h-auto min-h-16 w-full whitespace-normal text-foreground items-start gap-3 rounded-xl border border-transparent bg-muted/30 p-3 text-left transition-colors hover:border-primary/30 hover:bg-accent aria-pressed:border-primary aria-pressed:bg-primary/10">
               <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-background text-xs font-bold tabular-nums text-muted-foreground">{index + 1}</span>
               <span className="min-w-0 flex-1"><span className="block text-sm font-semibold [overflow-wrap:anywhere]">{area.label}</span>
                 <span className="mt-1 block text-xs leading-5 text-muted-foreground">{number.format(area.open)} chưa hoàn tất</span></span>
               <span className="shrink-0 text-right"><span className="block text-lg font-bold tabular-nums">{number.format(area.total)}</span>
                 <span className="text-xs tabular-nums text-muted-foreground">{total ? number.format(Math.round(area.total / total * 100)) : 0}%</span></span>
-            </button>
+            </Button>
           </li>)}
         </ol>
       </div>

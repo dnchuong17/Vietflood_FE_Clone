@@ -12,7 +12,7 @@ import {
   type ChangeEvent,
 } from "react";
 import Link from "next/link";
-import { createPortal } from "react-dom";
+import { Drawer, Modal } from "antd";
 import {
   ArrowDownIcon,
   ArrowUpIcon,
@@ -34,7 +34,9 @@ import {
 } from "@heroicons/react/24/outline";
 
 import { Button } from "@/components/ui/button";
-import { MotionPresence, prefersReducedMotion } from "@/components/motion/gsap-motion";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { prefersReducedMotion } from "@/components/motion/gsap-motion";
 import {
   ChatApiError,
   deleteChatSession,
@@ -128,7 +130,6 @@ export function ChatWorkspace() {
   const [errorAction, setErrorAction] = useState<"sessions" | "messages" | "older" | "send" | "delete" | null>(null);
   const [retryDraft, setRetryDraft] = useState<string | null>(null);
   const [sessionToDelete, setSessionToDelete] = useState<ChatSession | null>(null);
-  const [displaySessionToDelete, setDisplaySessionToDelete] = useState<ChatSession | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const isDeletingRef = useRef(false);
   const [isAtBottom, setIsAtBottom] = useState(true);
@@ -139,8 +140,7 @@ export function ChatWorkspace() {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const evidenceInputRef = useRef<HTMLInputElement>(null);
   const historyTriggerRef = useRef<HTMLButtonElement>(null);
-  const historyDialogRef = useRef<HTMLElement>(null);
-  const deleteDialogRef = useRef<HTMLDivElement>(null);
+  const historyPanelRef = useRef<HTMLDivElement>(null);
   const deleteCancelRef = useRef<HTMLButtonElement>(null);
   const activeSessionRef = useRef<string | null>(null);
   const sessionsCursorRef = useRef<string | null>(null);
@@ -241,82 +241,9 @@ export function ChatWorkspace() {
     if (shouldFollowRef.current) list.scrollTop = list.scrollHeight;
   }, [messages, isSending]);
 
-  useEffect(() => {
-    if (!isHistoryOpen) return;
-    const dialog = historyDialogRef.current;
-    const trigger = historyTriggerRef.current;
-    const focusable = () => Array.from(dialog?.querySelectorAll<HTMLElement>(
-      'button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
-    ) ?? []);
-    focusable()[0]?.focus();
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        setIsHistoryOpen(false);
-      }
-      if (event.key !== "Tab") return;
-      const controls = focusable();
-      if (controls.length === 0) return;
-      const first = controls[0];
-      const last = controls[controls.length - 1];
-      if (!dialog?.contains(document.activeElement)) {
-        event.preventDefault();
-        first.focus();
-      } else if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-      trigger?.focus({ preventScroll: true });
-    };
-  }, [isHistoryOpen]);
-
   useEffect(() => () => {
     if (copyTimeoutRef.current !== null) window.clearTimeout(copyTimeoutRef.current);
   }, []);
-
-  useEffect(() => {
-    isDeletingRef.current = isDeleting;
-  }, [isDeleting]);
-
-  useEffect(() => {
-    if (!sessionToDelete) return;
-    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const dialog = deleteDialogRef.current;
-    deleteCancelRef.current?.focus();
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !isDeletingRef.current) {
-        event.preventDefault();
-        setSessionToDelete(null);
-      }
-      if (event.key !== "Tab" || !dialog) return;
-      const controls = Array.from(dialog.querySelectorAll<HTMLButtonElement>('button:not([disabled])'));
-      if (controls.length === 0) return;
-      const first = controls[0];
-      const last = controls[controls.length - 1];
-      if (!dialog.contains(document.activeElement)) {
-        event.preventDefault();
-        first.focus();
-      } else if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-      previousFocus?.focus({ preventScroll: true });
-    };
-  }, [sessionToDelete]);
 
   const scrollToLatest = (smooth = false) => {
     const list = messageListRef.current;
@@ -692,7 +619,7 @@ export function ChatWorkspace() {
         </Button>
         <label className={styles.historySearch}>
           <MagnifyingGlassIcon className="size-4 shrink-0" aria-hidden="true" />
-          <input data-testid="chat-history-search" type="search" value={historySearch} onChange={(event) => setHistorySearch(event.target.value)} placeholder="Tìm cuộc trò chuyện" aria-label="Tìm trong lịch sử đã tải" />
+          <Input className="border-0 px-0 shadow-none focus-visible:ring-0" data-testid="chat-history-search" type="search" value={historySearch} onChange={(event) => setHistorySearch(event.target.value)} placeholder="Tìm cuộc trò chuyện" aria-label="Tìm trong lịch sử đã tải" />
         </label>
         {sessionsCursor ? <p className="text-xs leading-5 text-muted-foreground">Chỉ tìm trong lịch sử đã tải. Tải thêm để tìm các hội thoại cũ hơn.</p> : null}
       </div>
@@ -714,11 +641,17 @@ export function ChatWorkspace() {
                     ? "border-primary bg-primary/10 text-sidebar-foreground"
                     : "border-transparent text-sidebar-foreground hover:bg-sidebar-accent",
                 )}>
-                  <button type="button" disabled={isSending} className="min-w-0 flex-1 rounded-md py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60" onClick={() => void openSession(session)} aria-current={activeSessionId === session.sessionId ? "page" : undefined}>
+                  <Button variant="ghost" type="button" disabled={isSending} className="block h-auto min-w-0 flex-1 rounded-md px-0 py-2 text-left text-sidebar-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60" onClick={() => void openSession(session)} aria-current={activeSessionId === session.sessionId ? "page" : undefined}>
                     <span className="block truncate text-sm font-semibold">{session.title || "Cuộc trò chuyện mới"}</span>
                     <span className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground"><ClockIcon className="size-3.5" aria-hidden="true" />{formatSessionDate(session.updatedAt || session.createdAt)}</span>
-                  </button>
-                  <Button type="button" variant="ghost" size="icon" className="size-11 shrink-0 text-muted-foreground hover:text-destructive lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100" onClick={() => { if (mobile) setIsHistoryOpen(false); setDisplaySessionToDelete(session); setSessionToDelete(session); }} disabled={isSending || isDeleting} aria-label={`Xóa hội thoại: ${session.title}`}>
+                  </Button>
+                  <Button type="button" variant="ghost" size="icon" className="size-11 shrink-0 text-muted-foreground hover:text-destructive lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100" onClick={() => {
+                    if (mobile) {
+                      setIsHistoryOpen(false);
+                      historyTriggerRef.current?.focus({ preventScroll: true });
+                    }
+                    setSessionToDelete(session);
+                   }} disabled={isSending || isDeleting} aria-label={`Xóa hội thoại: ${session.title}`}>
                     <TrashIcon className="size-4" aria-hidden="true" />
                   </Button>
                 </div>
@@ -741,12 +674,28 @@ export function ChatWorkspace() {
         {historyPanel(false)}
       </aside>
 
-      <MotionPresence open={isHistoryOpen} mode="sheet" className="absolute inset-0 z-30 lg:hidden">
-          <button type="button" className="absolute inset-0 bg-foreground/35" onClick={() => setIsHistoryOpen(false)} aria-label="Đóng lịch sử hội thoại" />
-          <aside ref={historyDialogRef} data-motion-panel role="dialog" aria-modal="true" aria-label="Lịch sử hội thoại" className="absolute inset-y-0 left-0 flex w-[min(88vw,340px)] flex-col border-r border-border bg-sidebar shadow-2xl">
-            {historyPanel(true)}
-          </aside>
-      </MotionPresence>
+      <Drawer
+        open={isHistoryOpen}
+        placement="left"
+        size="min(88vw, 340px)"
+        aria-label="Lịch sử hội thoại"
+        closable={false}
+        destroyOnHidden
+        styles={{ body: { padding: 0 } }}
+        focusable={{ trap: true, focusTriggerAfterClose: false }}
+        onClose={() => setIsHistoryOpen(false)}
+        afterOpenChange={(open) => {
+          if (open) {
+            historyPanelRef.current?.querySelector<HTMLElement>("button:not([disabled]), input:not([disabled])")?.focus();
+          } else if (!sessionToDelete) {
+            historyTriggerRef.current?.focus({ preventScroll: true });
+          }
+        }}
+      >
+        <div ref={historyPanelRef} className="flex h-full min-h-0 flex-col bg-sidebar">
+          {historyPanel(true)}
+        </div>
+      </Drawer>
 
       <div className="flex min-h-0 min-w-0 flex-col">
         <header className="flex min-h-16 items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-6">
@@ -797,11 +746,11 @@ export function ChatWorkspace() {
                   <div className={styles.starterGrid}>
                     {STARTER_PROMPTS.map((prompt, index) => {
                       const Icon = STARTER_ICONS[index];
-                      return <button data-testid={index === 0 ? "chat-prompt-create-report" : undefined} key={prompt} type="button" onClick={() => { setDraft(prompt); textareaRef.current?.focus({ preventScroll: true }); }} className={styles.starterCard}>
+                      return <Button variant="ghost" data-testid={index === 0 ? "chat-prompt-create-report" : undefined} key={prompt} type="button" onClick={() => { setDraft(prompt); textareaRef.current?.focus({ preventScroll: true }); }} className={cn(styles.starterCard, "h-auto flex-col items-start justify-start gap-3 whitespace-normal border p-4 text-left text-foreground")}>
                         <Icon className="size-5 text-primary" aria-hidden="true" />
                         <span className="text-sm font-semibold leading-5">{prompt}</span>
                         <span className="text-xs leading-5 text-muted-foreground">{STARTER_DETAILS[index]}</span>
-                      </button>;
+                      </Button>;
                     })}
                   </div>
                   <p className="mt-4 text-xs leading-5 text-muted-foreground">Chọn gợi ý để soạn tin nhắn. Bạn có thể chỉnh sửa trước khi gửi.</p>
@@ -822,10 +771,10 @@ export function ChatWorkspace() {
                         <div className={cn("mt-1.5 flex min-h-11 items-center gap-2 px-1 text-xs text-muted-foreground", isUser ? "justify-end" : "justify-start")}>
                           <span>{isUser ? "Bạn" : "Trợ lý"}{message.createdAt ? ` · ${formatTime(message.createdAt)}` : ""}</span>
                           {!isUser ? (
-                            <button type="button" onClick={() => void copyReply(message)} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={`Sao chép câu trả lời lúc ${formatTime(message.createdAt)}`}>
+                            <Button variant="ghost" type="button" onClick={() => void copyReply(message)} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={`Sao chép câu trả lời lúc ${formatTime(message.createdAt)}`}>
                               {feedback === "Đã sao chép" ? <CheckIcon className="size-4" aria-hidden="true" /> : <ClipboardDocumentIcon className="size-4" aria-hidden="true" />}
                               {feedback || "Sao chép"}
-                            </button>
+                            </Button>
                           ) : null}
                         </div>
                       </div>
@@ -892,7 +841,7 @@ export function ChatWorkspace() {
                   {reportEvidence.map((file, index) => (
                     <li key={`${file.name}-${file.lastModified}-${index}`} className="flex items-center gap-2 rounded-md border bg-background px-2 py-1 text-xs">
                       <span className="max-w-48 truncate">{file.name}</span>
-                      <button type="button" className="inline-flex min-h-11 items-center rounded-lg px-2 font-semibold text-destructive focus-visible:outline-2 focus-visible:outline-ring" disabled={isSending} onClick={() => setReportEvidence((current) => current.filter((_, itemIndex) => itemIndex !== index))} aria-label={`Gỡ ảnh ${file.name}`}>Gỡ</button>
+                      <Button variant="ghost" type="button" className="inline-flex min-h-11 items-center rounded-lg px-2 font-semibold text-destructive focus-visible:outline-2 focus-visible:outline-ring" disabled={isSending} onClick={() => setReportEvidence((current) => current.filter((_, itemIndex) => itemIndex !== index))} aria-label={`Gỡ ảnh ${file.name}`}>Gỡ</Button>
                     </li>
                   ))}
                 </ul>
@@ -908,7 +857,7 @@ export function ChatWorkspace() {
           <form id="chat-composer" onSubmit={submitMessage} className="mx-auto w-full min-w-0 max-w-[760px]">
             <label htmlFor="chat-message" className="sr-only">Tin nhắn của bạn</label>
             <div className="flex items-end gap-2 rounded-xl border border-input bg-background p-2 transition-colors focus-within:border-primary/70 focus-within:ring-2 focus-within:ring-primary/15">
-              <textarea
+              <Textarea
                 id="chat-message"
                 data-testid="chat-message-input"
                 ref={textareaRef}
@@ -923,7 +872,7 @@ export function ChatWorkspace() {
                 maxLength={MESSAGE_LIMIT}
                 rows={1}
                 placeholder="Nhập câu hỏi của bạn..."
-                className="max-h-36 min-h-11 flex-1 resize-y bg-transparent px-2 py-2.5 text-base leading-6 text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-0 sm:text-sm"
+                className="max-h-36 min-h-11 flex-1 resize-y border-0 shadow-none focus-visible:outline-none bg-transparent px-2 py-2.5 text-base leading-6 text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-0 sm:text-sm"
                 readOnly={isSending}
               />
               <Button data-testid="chat-send-button" type="submit" size="icon" className="size-11 shrink-0 rounded-[10px]" disabled={isSending || !draft.trim()} aria-label="Gửi tin nhắn">
@@ -937,19 +886,36 @@ export function ChatWorkspace() {
           </form>
         </footer>
       </div>
-      {typeof document !== "undefined" ? createPortal(
-        <MotionPresence open={!!sessionToDelete} onExitComplete={() => setDisplaySessionToDelete(null)} className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/45 px-4" onMouseDown={(event) => { if (event.target === event.currentTarget && !isDeleting) setSessionToDelete(null); }}>
-          {displaySessionToDelete ? <div ref={deleteDialogRef} data-motion-panel role="alertdialog" aria-modal="true" aria-labelledby="chat-delete-title" aria-describedby="chat-delete-description" className="w-full max-w-md rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-2xl">
-            <div className="mb-4 flex size-11 items-center justify-center rounded-xl bg-destructive/10 text-destructive"><TrashIcon className="size-5" aria-hidden="true" /></div>
-            <h2 id="chat-delete-title" className="text-lg font-bold">Xóa cuộc trò chuyện?</h2>
-            <p id="chat-delete-description" className="mt-2 text-sm leading-6 text-muted-foreground">Tin nhắn trong <strong className="text-card-foreground">{displaySessionToDelete.title || "cuộc trò chuyện này"}</strong> sẽ bị xóa vĩnh viễn.</p>
-            <div className="mt-6 flex flex-wrap justify-end gap-2">
-              <Button ref={deleteCancelRef} type="button" variant="outline" className={cn("min-h-11", isDeleting && "opacity-50")} onClick={() => { if (!isDeleting) setSessionToDelete(null); }} aria-disabled={isDeleting}>Hủy</Button>
-              <Button type="button" variant="destructive" className={cn("min-h-11", isDeleting && "opacity-60")} onClick={() => { if (!isDeleting) void confirmDelete(); }} aria-disabled={isDeleting}>{isDeleting ? "Đang xóa..." : "Xóa hội thoại"}</Button>
-            </div>
-          </div> : null}
-        </MotionPresence>, document.body,
-      ) : null}
+      <Modal
+        open={!!sessionToDelete}
+        centered
+        width={448}
+        closable={false}
+        footer={null}
+        destroyOnHidden
+        keyboard={!isDeleting}
+        mask={{ closable: !isDeleting }}
+        onCancel={() => { if (!isDeletingRef.current) setSessionToDelete(null); }}
+        afterOpenChange={(open) => {
+          if (open) deleteCancelRef.current?.focus({ preventScroll: true });
+        }}
+        title={
+          <h2 id="chat-delete-title" className="text-lg font-bold" ref={(title) => {
+            // Ant fixes its panel role to dialog. Keep role="alertdialog" on that same panel.
+            const panel = title?.closest('[aria-modal="true"]');
+            panel?.setAttribute("role", "alertdialog");
+            panel?.setAttribute("aria-describedby", "chat-delete-description");
+          }}>
+            Xóa cuộc trò chuyện?
+          </h2>
+        }
+      >
+        <p id="chat-delete-description" className="mt-2 text-sm leading-6 text-muted-foreground">Tin nhắn trong <strong className="text-card-foreground">{sessionToDelete?.title || "cuộc trò chuyện này"}</strong> sẽ bị xóa vĩnh viễn.</p>
+        <div className="mt-6 flex flex-wrap justify-end gap-2">
+          <Button ref={deleteCancelRef} type="button" variant="outline" className={cn("min-h-11", isDeleting && "opacity-50")} onClick={() => { if (!isDeletingRef.current) setSessionToDelete(null); }} aria-disabled={isDeleting}>Hủy</Button>
+          <Button type="button" variant="destructive" className={cn("min-h-11", isDeleting && "opacity-60")} onClick={() => void confirmDelete()} aria-disabled={isDeleting}>{isDeleting ? "Đang xóa..." : "Xóa hội thoại"}</Button>
+        </div>
+      </Modal>
     </section>
   );
 }

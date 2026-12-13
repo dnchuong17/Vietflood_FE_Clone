@@ -2,6 +2,7 @@
 
 import { useState, useRef, useId } from "react";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { incidentGet, incidentChange, incidentDate, type IncidentDetail, type SummaryEdit, type Page } from "../api/incidents";
 
@@ -39,7 +40,7 @@ export function IncidentSummaryEditor({ incident, admin, onSaved }: { incident: 
     {edit ? <article className="space-y-3 rounded-xl border bg-background p-4"><h4 className="font-semibold">{edit.title}</h4><p className="whitespace-pre-wrap text-sm">{edit.body}</p><EditProvenance edit={edit} />{(edit.stale || edit.pipeline !== "incidents-v2" || edit.evidenceVersion !== incident.evidence_version) && <p className="text-sm text-amber-700 dark:text-amber-300">Bản biên tập cũ — cần đối chiếu bằng chứng mới / pipeline mới.</p>}</article> : <p className="text-sm">Chưa có bản biên tập Admin.</p>}
     {admin && !incident.merged_into && <details><summary className="cursor-pointer text-sm font-semibold">Biên tập tóm tắt</summary><div className="mt-4 grid gap-4 border-t border-border pt-4">
       <div className="grid gap-1 text-sm"><label htmlFor={`${id}-title`}>Tiêu đề biên tập</label><Input id={`${id}-title`} value={title} minLength={3} maxLength={200} onChange={e => setTitle(e.target.value)} /></div>
-      <div className="grid gap-1 text-sm"><label htmlFor={`${id}-body`}>Nội dung biên tập</label><textarea id={`${id}-body`} className="min-h-36 rounded-xl border border-input bg-background p-3 text-sm leading-6 focus-visible:outline-2 focus-visible:outline-ring" value={body} minLength={3} maxLength={4000} onChange={e => setBody(e.target.value)} /></div>
+      <div className="grid gap-1 text-sm"><label htmlFor={`${id}-body`}>Nội dung biên tập</label><Textarea id={`${id}-body`} className="min-h-36 rounded-xl border border-input bg-background p-3 text-sm leading-6 focus-visible:outline-2 focus-visible:outline-ring" value={body} minLength={3} maxLength={4000} onChange={e => setBody(e.target.value)} /></div>
       <div className="grid gap-1 text-sm"><label htmlFor={`${id}-reason`}>Lý do biên tập</label><Input id={`${id}-reason`} value={reason} minLength={3} maxLength={1000} onChange={e => setReason(e.target.value)} /></div>
       <Button disabled={busy || title.trim().length < 3 || title.trim().length > 200 || body.trim().length < 3 || body.trim().length > 4000 || reason.trim().length < 3} onClick={() => void save()}>Lưu bản biên tập</Button>
     </div></details>}

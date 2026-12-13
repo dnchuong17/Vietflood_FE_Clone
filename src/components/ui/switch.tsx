@@ -1,33 +1,58 @@
 "use client"
 
 import * as React from "react"
-import { Switch as SwitchPrimitive } from "radix-ui"
-
+import { Switch as AntSwitch } from "antd"
 import { cn } from "@/lib/utils"
 
-function Switch({
-  className,
-  size = "default",
-  ...props
-}: React.ComponentProps<typeof SwitchPrimitive.Root> & {
+type SwitchProps = Omit<React.ComponentProps<"button">, "onChange" | "type" | "value" | "defaultValue"> & {
   size?: "sm" | "default"
-}) {
-  return (
-    <SwitchPrimitive.Root
-      data-slot="switch"
-      data-size={size}
-      className={cn(
-        "peer group/switch relative inline-flex shrink-0 items-center rounded-full border border-transparent transition-colors outline-none after:absolute after:-inset-x-3 after:-inset-y-3 focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-[size=default]:h-6 data-[size=default]:w-11 data-[size=sm]:h-5 data-[size=sm]:w-9 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:bg-primary data-unchecked:bg-input dark:data-unchecked:bg-input/80 data-disabled:cursor-not-allowed data-disabled:opacity-50",
-        className
-      )}
-      {...props}
-    >
-      <SwitchPrimitive.Thumb
-        data-slot="switch-thumb"
-        className="pointer-events-none block rounded-full bg-primary-foreground ring-0 transition-transform group-data-[size=default]/switch:size-5 group-data-[size=sm]/switch:size-4 group-data-[size=default]/switch:data-checked:translate-x-[calc(100%+2px)] group-data-[size=sm]/switch:data-checked:translate-x-[calc(100%+2px)] dark:data-checked:bg-primary-foreground group-data-[size=default]/switch:data-unchecked:translate-x-0 group-data-[size=sm]/switch:data-unchecked:translate-x-0 data-unchecked:bg-card"
-      />
-    </SwitchPrimitive.Root>
-  )
+  checked?: boolean
+  required?: boolean
+  value?: string
+  onCheckedChange?: (checked: boolean) => void
 }
 
-export { Switch }
+export function Switch({
+  ref, size = "default", checked, defaultChecked = false, onCheckedChange,
+  onClick, className, name, value = "on", required, form, disabled, ...props
+}: SwitchProps) {
+  const button = React.useRef<HTMLButtonElement>(null)
+  React.useImperativeHandle(ref, () => button.current!, [])
+  const [local, setLocal] = React.useState(defaultChecked)
+  const current = checked ?? local
+
+  React.useEffect(() => {
+    const owner = button.current?.form
+    const reset = () => setLocal(defaultChecked)
+    owner?.addEventListener("reset", reset)
+    return () => owner?.removeEventListener("reset", reset)
+  }, [defaultChecked, form])
+
+  return (
+    <>
+      <AntSwitch
+        {...{ ...props, form }}
+        ref={button}
+        disabled={disabled}
+        aria-required={required}
+        data-slot="switch"
+        data-size={size}
+        data-state={current ? "checked" : "unchecked"}
+        className={cn("peer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring", className)}
+        size={size === "sm" ? "small" : "medium"}
+        checked={current}
+        onChange={(next) => {
+          if (checked === undefined) setLocal(next)
+          onCheckedChange?.(next)
+        }}
+        onClick={(_, event) => { if ("button" in event) onClick?.(event) }}
+      />
+      {/* Ant Switch is a button, so mirror the value for submission and validation. */}
+      {(name || required) && (
+        <input type="checkbox" className="sr-only pointer-events-none" tabIndex={-1} aria-hidden
+          name={name} value={value} form={form} required={required} disabled={disabled}
+          checked={current} onChange={() => {}} onFocus={() => button.current?.focus()} />
+      )}
+    </>
+  )
+}

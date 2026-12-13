@@ -110,9 +110,9 @@ export function RegisterForm() {
           <FieldLabel className={styles.fieldLabel} htmlFor="register-password">Mật khẩu</FieldLabel>
           <div className={styles.inputShell}>
             <Input className={styles.input} id="register-password" name="new-password" value={form.password} onChange={(event) => updateField("password", event.target.value)} type={showPassword ? "text" : "password"} autoComplete="new-password" placeholder="Tối thiểu 6 ký tự" minLength={6} required />
-            <button type="button" className={styles.eyeButton} onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"} aria-pressed={showPassword}>
+            <Button variant="ghost" size="icon" type="button" className={styles.eyeButton} onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"} aria-pressed={showPassword}>
               {showPassword ? <EyeSlashIcon aria-hidden="true" /> : <EyeIcon aria-hidden="true" />}
-            </button>
+            </Button>
           </div>
         </Field>
 

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
+import { Flex } from "antd";
 import { usePathname, useRouter } from "next/navigation";
 import { useRef, useState, type ComponentType, type SVGProps } from "react";
 import {
@@ -119,7 +120,7 @@ export function SiteHeader() {
             </nav>
           ) : null}
 
-          <div className="flex items-center justify-end min-w-0 gap-2">
+          <Flex align="center" justify="end" gap={8} className="min-w-0">
             <ThemeToggle />
             {identity ? (
               <span className="hidden max-w-28 truncate rounded-lg border bg-background px-2.5 py-2 text-xs font-semibold text-muted-foreground xl:inline-block" title={identity.displayName}>
@@ -149,7 +150,7 @@ export function SiteHeader() {
                 </Link>
               </Button>
             )}
-          </div>
+          </Flex>
         </div>
       </header>
 

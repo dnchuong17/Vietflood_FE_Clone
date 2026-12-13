@@ -1,5 +1,6 @@
 "use client";
 
+import { Checkbox } from "antd";
 import Link from "next/link";
 import { useEffect, useMemo, useState, type ComponentType, type SVGProps } from "react";
 import {
@@ -26,6 +27,7 @@ import { ConfirmDialog } from "@/components/feedback/confirm-dialog";
 import { LoadingBar } from "@/components/feedback/loading-bar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { OperationsBanner } from "@/components/ui/operations-banner";
 import { Card, CardContent } from "@/components/ui/card";
 import { Field, FieldLabel } from "@/components/ui/field";
@@ -392,24 +394,21 @@ function ReportForm({
         </legend>
         <div className="mt-2 flex flex-wrap gap-2">
           {CATEGORY_OPTIONS.map((option) => (
-            <label
+            <Checkbox
               key={option.value}
+              checked={values.categories.includes(option.value)}
+              onChange={() => toggleCategory(option.value)}
               className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-semibold text-foreground"
             >
-              <input
-                type="checkbox"
-                checked={values.categories.includes(option.value)}
-                onChange={() => toggleCategory(option.value)}
-              />
               {option.label}
-            </label>
+            </Checkbox>
           ))}
         </div>
       </fieldset>
 
       <label className="grid gap-1.5 text-sm font-semibold text-foreground">
         Mô tả
-        <textarea
+        <Textarea
           value={values.description}
           onChange={(event) => setField("description", event.target.value)}
           rows={4}
@@ -437,23 +436,24 @@ function ReportForm({
 
       <label className="grid gap-1.5 text-sm font-semibold text-foreground">
         Địa chỉ
-          <input
-            value={values.addressLine}
-            onChange={(event) => setManualLocationField("addressLine", event.target.value)}
+        <Input
+          value={values.addressLine}
+          onChange={(event) => setManualLocationField("addressLine", event.target.value)}
           className="rounded-lg border border-input px-3 py-2 outline-none bg-background text-foreground focus-visible:outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
           placeholder="Số nhà, tên đường"
         />
         {addressSuggestions.length > 0 ? (
           <div className="flex flex-wrap gap-2">
             {addressSuggestions.map((suggestion) => (
-              <button
+              <Button
+                variant="outline"
                 key={suggestion}
                 type="button"
                 onClick={() => setManualLocationField("addressLine", suggestion)}
                 className="min-h-10 rounded-lg border border-border px-3 py-2 text-xs font-semibold text-primary hover:bg-accent"
               >
                 {suggestion}
-              </button>
+              </Button>
             ))}
           </div>
         ) : null}
@@ -475,7 +475,8 @@ function ReportForm({
             Dữ liệu địa lý: {locationAttributionLabel} / OpenStreetMap
           </a>
         </div>
-        <button
+        <Button
+          variant="outline"
           type="button"
           onClick={fillCurrentLocation}
           disabled={isLocating}
@@ -484,7 +485,7 @@ function ReportForm({
         >
           <LocateFixed className="h-4 w-4" aria-hidden="true" />
           {isLocating ? "Đang lấy vị trí…" : "Dùng GPS"}
-        </button>
+        </Button>
       </div>
 
       <div className="grid gap-3">
@@ -503,23 +504,24 @@ function ReportForm({
       </div>
 
       <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
-        <button
+        <Button
+          variant="outline"
           type="button"
           onClick={onCancel}
           className="rounded-lg border border-input px-4 py-2 text-sm font-semibold text-foreground hover:bg-accent"
           disabled={isSubmitting}
         >
-          <X className="mr-2 inline size-4 align-[-0.125em]" aria-hidden="true" />
+          <X className="size-4" aria-hidden="true" />
           Huỷ
-        </button>
-        <button
+        </Button>
+        <Button
           type="submit"
           className="min-h-11 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-70"
           disabled={isSubmitting}
         >
-          <Send className="mr-2 inline size-4 align-[-0.125em]" aria-hidden="true" />
+          <Send className="size-4" aria-hidden="true" />
           {isSubmitting ? "Đang lưu..." : submitLabel}
-        </button>
+        </Button>
       </div>
       </form>
       <ConfirmDialog

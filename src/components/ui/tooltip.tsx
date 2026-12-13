@@ -1,57 +1,66 @@
 "use client"
 
 import * as React from "react"
-import { Tooltip as TooltipPrimitive } from "radix-ui"
-
+import { Tooltip as AntTooltip } from "antd"
+import { Slot } from "./slot"
+import { Button } from "./button"
 import { cn } from "@/lib/utils"
 
-function TooltipProvider({
-  delayDuration = 0,
-  ...props
-}: React.ComponentProps<typeof TooltipPrimitive.Provider>) {
+type Options = { children?: React.ReactNode; delayDuration?: number; disableHoverableContent?: boolean }
+const Delay = React.createContext(0)
+
+export function TooltipProvider({ children, delayDuration = 0 }: Options & { skipDelayDuration?: number }) {
+  return <Delay.Provider value={delayDuration}>{children}</Delay.Provider>
+}
+
+type ContentProps = React.ComponentProps<"div"> & {
+  side?: "top" | "bottom" | "left" | "right"
+  align?: "start" | "center" | "end"
+  sideOffset?: number
+}
+
+export function Tooltip({ children, delayDuration, open, defaultOpen, onOpenChange, disableHoverableContent }:
+  Options & { open?: boolean; defaultOpen?: boolean; onOpenChange?: (open: boolean) => void }) {
+  const delay = React.useContext(Delay)
+  const parts = React.Children.toArray(children)
+  const trigger = parts.find((part): part is React.ReactElement => React.isValidElement(part) && part.type === TooltipTrigger)
+  const content = parts.find((part): part is React.ReactElement<ContentProps> => React.isValidElement(part) && part.type === TooltipContent)
+  const [local, setLocal] = React.useState(defaultOpen ?? false)
+  const visible = open ?? local
+  function change(next: boolean) {
+    if (open === undefined) setLocal(next)
+    onOpenChange?.(next)
+  }
+  React.useEffect(() => {
+    if (!visible) return
+    function dismiss(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        if (open === undefined) setLocal(false)
+        onOpenChange?.(false)
+      }
+    }
+    document.addEventListener("keydown", dismiss)
+    return () => document.removeEventListener("keydown", dismiss)
+  }, [visible, open, onOpenChange])
+  if (!trigger) return null
+  const { side = "top", align = "center" } = content?.props ?? {}
   return (
-    <TooltipPrimitive.Provider
-      data-slot="tooltip-provider"
-      delayDuration={delayDuration}
-      {...props}
-    />
+    <AntTooltip title={content} trigger={["hover", "focus"]}
+      placement={align === "center" ? side : side === "top" || side === "bottom"
+        ? `${side}${align === "start" ? "Left" : "Right"}`
+        : `${side}${align === "start" ? "Top" : "Bottom"}`}
+      mouseEnterDelay={(delayDuration ?? delay) / 1000} open={visible} onOpenChange={change}
+      styles={{ root: { pointerEvents: disableHoverableContent ? "none" : undefined } }}>
+      {trigger}
+    </AntTooltip>
   )
 }
 
-function Tooltip({
-  ...props
-}: React.ComponentProps<typeof TooltipPrimitive.Root>) {
-  return <TooltipPrimitive.Root data-slot="tooltip" {...props} />
+export function TooltipTrigger({ asChild, ...props }: React.ComponentProps<"button"> & { asChild?: boolean }) {
+  return asChild ? <Slot data-slot="tooltip-trigger" {...props} /> : <Button type="button" data-slot="tooltip-trigger" {...props} />
 }
 
-function TooltipTrigger({
-  ...props
-}: React.ComponentProps<typeof TooltipPrimitive.Trigger>) {
-  return <TooltipPrimitive.Trigger data-slot="tooltip-trigger" {...props} />
+export function TooltipContent({ side, align, sideOffset, style, className, ...props }: ContentProps) {
+  return <div data-slot="tooltip-content" data-side={side} data-align={align}
+    className={cn("max-w-xs text-xs", className)} style={{ margin: sideOffset, ...style }} {...props} />
 }
-
-function TooltipContent({
-  className,
-  sideOffset = 0,
-  children,
-  ...props
-}: React.ComponentProps<typeof TooltipPrimitive.Content>) {
-  return (
-    <TooltipPrimitive.Portal>
-      <TooltipPrimitive.Content
-        data-slot="tooltip-content"
-        sideOffset={sideOffset}
-        className={cn(
-          "z-50 inline-flex w-fit max-w-xs origin-(--radix-tooltip-content-transform-origin) items-center gap-1.5 rounded-md bg-foreground px-3 py-1.5 text-xs text-background has-data-[slot=kbd]:pr-1.5 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-sm data-[state=delayed-open]:animate-in data-[state=delayed-open]:fade-in-0 data-[state=delayed-open]:zoom-in-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
-          className
-        )}
-        {...props}
-      >
-        {children}
-        <TooltipPrimitive.Arrow className="z-50 size-2.5 translate-y-[calc(-50%_-_2px)] rotate-45 rounded-[2px] bg-foreground fill-foreground" />
-      </TooltipPrimitive.Content>
-    </TooltipPrimitive.Portal>
-  )
-}
-
-export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger }

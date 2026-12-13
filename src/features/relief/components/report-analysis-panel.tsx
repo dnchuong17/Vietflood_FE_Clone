@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { ChartBarIcon, DocumentTextIcon, CheckCircleIcon, MapPinIcon } from "@heroicons/react/24/outline";
 import { Badge } from "@/components/ui/badge";
 import type { ReportStatus } from "@/features/reports/api/reports";
@@ -62,11 +63,11 @@ export function ReportAnalysisPanel({ analysis, areas, selectedArea, onSelectAre
         <h4 id="report-status-heading" className="font-semibold">Trạng thái báo cáo</h4>
         <p className="mt-1 text-xs leading-5 text-muted-foreground">Chọn một trạng thái để áp dụng nhanh vào bộ lọc và danh sách.</p>
         <div className="mt-4 space-y-2">
-          {statusOrder.map(status => <button key={status} type="button" aria-label={`Lọc trạng thái ${getReportStatusLabel(status)}`} aria-pressed={selectedStatus === status}
-            onClick={() => onSelectStatus(status)} className="group w-full rounded-lg border border-transparent p-2.5 text-left transition-colors hover:border-border hover:bg-accent aria-pressed:font-semibold aria-pressed:border-primary aria-pressed:bg-primary/5">
+          {statusOrder.map(status => <Button variant="ghost" key={status} type="button" aria-label={`Lọc trạng thái ${getReportStatusLabel(status)}`} aria-pressed={selectedStatus === status}
+            onClick={() => onSelectStatus(status)} className="group block h-auto w-full whitespace-normal text-foreground rounded-lg border border-transparent p-2.5 text-left transition-colors hover:border-border hover:bg-accent aria-pressed:font-semibold aria-pressed:border-primary aria-pressed:bg-primary/5">
             <span className="flex items-center justify-between gap-3 text-sm"><span>{getReportStatusLabel(status)}</span><span className="font-semibold tabular-nums">{number.format(analysis.statuses[status])}</span></span>
             <span aria-hidden="true" className="mt-2 block h-1.5 overflow-hidden rounded-full bg-muted"><span className={`block h-full rounded-full ${status === "rejected" ? "bg-muted-foreground" : status === "resolved" ? "bg-success" : "bg-primary"}`} style={{ width: `${analysis.total ? analysis.statuses[status] / analysis.total * 100 : 0}%` }} /></span>
-          </button>)}
+          </Button>)}
         </div>
         {analysis.statuses.unknown > 0 ? <p className="mt-3 text-xs text-muted-foreground">Chưa rõ trạng thái: {number.format(analysis.statuses.unknown)} báo cáo (vẫn tính trong tổng).</p> : null}
       </section>
@@ -86,15 +87,15 @@ export function ReportAnalysisPanel({ analysis, areas, selectedArea, onSelectAre
         </div>
         {analysis.locations.length ? <ul className="max-h-96 divide-y overflow-y-auto overscroll-contain p-2" aria-label="Các địa điểm không lặp">
           {priorityLocations.map(location => <li key={location.key}>
-            <button type="button" aria-label={`Xem báo cáo tại ${location.label}`} aria-pressed={selectedLocation === location.key} onClick={() => onSelectLocation(location.key)}
-              className="flex w-full items-start gap-3 rounded-lg p-3 text-left transition-colors hover:bg-accent aria-pressed:bg-primary/10">
+            <Button variant="ghost" type="button" aria-label={`Xem báo cáo tại ${location.label}`} aria-pressed={selectedLocation === location.key} onClick={() => onSelectLocation(location.key)}
+              className="flex h-auto w-full items-start gap-3 whitespace-normal rounded-lg p-3 text-left text-foreground transition-colors hover:bg-accent aria-pressed:bg-primary/10">
               <MapPinIcon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
               <span className="min-w-0 flex-1 space-y-1.5">
                 <span className="block text-sm font-semibold [overflow-wrap:anywhere]">{location.label}</span>
                 <span className="block text-xs leading-5 text-muted-foreground">{location.precision === "address" ? "Địa chỉ đầy đủ" : "Tọa độ GPS chính xác"} · {location.open} chưa hoàn tất</span>
               </span>
               <span className="shrink-0 rounded-lg border bg-background px-2.5 py-1 text-sm font-bold tabular-nums" aria-label={`${location.reports.length} báo cáo`}>{number.format(location.reports.length)}</span>
-            </button>
+            </Button>
           </li>)}
         </ul> : <p className="p-5 text-sm text-muted-foreground">Chưa đủ địa chỉ hoặc GPS hợp lệ để xác định địa điểm.</p>}
         <p className="border-t bg-muted/30 p-4 text-xs leading-5 text-muted-foreground">{number.format(analysis.unknownLocationReports)} báo cáo chưa đủ vị trí được giữ riêng trong danh sách; không gom cả phường/xã thành một điểm.</p>

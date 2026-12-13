@@ -1,13 +1,7 @@
 "use client";
 
-import type { CSSProperties } from "react";
-import BarLoader from "react-spinners/BarLoader";
-
+import { Spin } from "antd";
 import { cn } from "@/lib/utils";
-
-const barLoaderStyle = {
-  borderRadius: 9999,
-} satisfies CSSProperties;
 
 type LoadingBarProps = {
   title: string;
@@ -25,21 +19,14 @@ export function LoadingBar({ title, description, className }: LoadingBarProps) {
         className,
       )}
     >
-      <div className="flex flex-col gap-3">
+      <div className="flex items-center gap-3">
+        <Spin aria-hidden="true" />
         <div>
           <p className="text-sm font-semibold">{title}</p>
           {description ? (
             <p className="mt-1 text-xs text-muted-foreground">{description}</p>
           ) : null}
         </div>
-        <BarLoader
-          aria-hidden="true"
-          color="var(--primary)"
-          cssOverride={barLoaderStyle}
-          height={4}
-          speedMultiplier={0.85}
-          width="100%"
-        />
       </div>
     </div>
   );

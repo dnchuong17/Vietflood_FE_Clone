@@ -11,6 +11,8 @@ for (const role of [null, 'relief', 'admin'] as const) {
       const targets = role ? ['form button[type=submit]', 'article[data-report-id] h3'] : ['main a[href="/trang-chu"]'];
       for (const selector of targets) await expect(page.locator(selector).first()).toBeVisible();
       await page.evaluate(async () => { await document.fonts.ready; });
+      await expect(page.locator('.ant-btn').first()).toBeAttached();
+      if (role) await expect(page.locator('form .ant-select')).toBeVisible();
       await page.screenshot({ path: info.outputPath('initial.png') });
       const geometry = await page.evaluate(selectors => {
         const bottom = document.querySelector('nav.fixed')?.getBoundingClientRect();

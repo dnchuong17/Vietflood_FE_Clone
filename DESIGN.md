@@ -106,7 +106,9 @@ Controls and standard panels use 12px radii; compact controls use 8px; large mod
 
 ## Components
 
-Reuse shadcn/Radix on web and the existing React Native/NativeWind primitives on mobile. Keep props and variants backward compatible. Use one deliberate high-emphasis action in a local task group; do not globally reinterpret `default` button behavior without auditing consumers. Secondary actions are legible outlined or ghost controls with visible hover/pressed states. Destructive actions remain clearly identified and confirmed where already required.
+Use Ant Design through `src/components/ui` for shared controls and directly for specialized overlays. Keep visible controls separate from hidden native form mirrors. File pickers remain native for device access; Leaflet, Windy and Recharts own their specialized rendering. Keep Next links, headings, landmarks, and accessible listbox semantics. Reduced motion must use zero transition duration so popup position measurements are synchronous.
+
+Use Ant Design 6.7.3 on web through the shared components, Vietnamese ConfigProvider and Next.js style registry and the existing React Native/NativeWind primitives on mobile. Keep props and variants backward compatible. Use one deliberate high-emphasis action in a local task group; do not globally reinterpret `default` button behavior without auditing consumers. Secondary actions are legible outlined or ghost controls with visible hover/pressed states. Destructive actions remain clearly identified and confirmed where already required.
 
 Forms retain labels, required markers, inline validation, passwords, address picker semantics and submission rules. Pending, disabled, empty, error/retry, success and no-results states are real states, not invented data. Dialogs retain accessible names, focus containment and return focus. Preserve keyboard focus on buttons, links and tabs even if upstream styling examples remove it. Respect reduced motion; avoid animating layout or content on each tab switch.
 

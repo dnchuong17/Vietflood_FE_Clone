@@ -166,13 +166,17 @@ function check(label){checks.push(label);}
   const scopedAnalytics=page.waitForResponse(r=>{const u=new URL(r.url());return u.pathname==="/incidents/analytics"&&u.searchParams.get("ward")==="Phường Hải Châu";});
   await page.getByRole("button",{name:"Áp dụng bộ lọc"}).click();await scopedAnalytics;
   await page.getByText("Hiển thị 2/17 sự cố",{exact:false}).waitFor();
-  await page.getByLabel("Kỳ báo cáo",{exact:true}).selectOption("week");await page.getByLabel("Tuần ISO",{exact:true}).fill("2020-W01");await page.getByRole("button",{name:"Tổng hợp báo cáo",exact:true}).click();await page.getByText("Chốt dữ liệu",{exact:false}).waitFor();
+  const choosePeriod = async name => {
+    await page.getByRole('combobox', {name:'Kỳ báo cáo', exact:true}).click();
+    await page.getByRole('option', {name, exact:true}).click();
+  };
+  await choosePeriod('Tuần ISO');await page.getByLabel("Tuần ISO",{exact:true}).fill("2020-W01");await page.getByRole("button",{name:"Tổng hợp báo cáo",exact:true}).click();await page.getByText("Chốt dữ liệu",{exact:false}).waitFor();
   const weekly=new URLSearchParams(requests.filter(r=>r.path==="/incidents/report").at(-1).query);assert.equal(weekly.get("from"),"2019-12-29T17:00:00.000Z");assert.equal(weekly.get("to"),"2020-01-05T16:59:59.999Z");assert.equal(weekly.get("province"),"Thành phố Đà Nẵng");assert.equal(weekly.get("ward"),"Phường Hải Châu");
   check("geography scope and ISO week year boundary reach analytics/report in VN timezone");
   await page.getByLabel("Tuần ISO",{exact:true}).fill("2020-W02");assert.equal(await page.getByText("Chốt dữ liệu",{exact:false}).count(),0);check("changing report period clears prior snapshot instead of mislabeling stale data");
-  await page.getByLabel("Kỳ báo cáo",{exact:true}).selectOption("area");await page.getByLabel("Ngày báo cáo",{exact:true}).fill("2026-01-01");await page.getByLabel("Ngày kết thúc báo cáo",{exact:true}).fill("2026-02-01");
+  await choosePeriod('Khu vực / khoảng ngày');await page.getByLabel("Ngày báo cáo",{exact:true}).fill("2026-01-01");await page.getByLabel("Ngày kết thúc báo cáo",{exact:true}).fill("2026-02-01");
   const before=requests.filter(r=>r.path==="/incidents/report").length;await page.getByRole("button",{name:"Tổng hợp báo cáo",exact:true}).click();await page.getByRole("alert").filter({hasText:"tối đa 31 ngày"}).waitFor();assert.equal(requests.filter(r=>r.path==="/incidents/report").length,before);check("oversize report interval rejected locally without request");
-  await page.getByLabel("Kỳ báo cáo",{exact:true}).selectOption("day");await page.getByLabel("Ngày báo cáo",{exact:true}).fill("2026-11-06");
+  await choosePeriod('Ngày');await page.getByLabel("Ngày báo cáo",{exact:true}).fill("2026-11-06");
   for(const [mode,message] of [["large","Báo cáo quá lớn"],["invalid","Tệp PDF không hợp lệ"]]){state.pdf=mode;await page.getByRole("button",{name:"Tải PDF có xác thực"}).click();await page.getByRole("alert").filter({hasText:message}).waitFor();check(`${mode} PDF response surfaces an accessible error, no successful download`);}
   state.analytics="error";await page.getByRole("button",{name:"Tải lại phân tích"}).click();await page.getByRole("alert").filter({hasText:"Phân tích fixture"}).waitFor();await screenshot(page,"analytics-error");check("analytics service error remains visible and retryable");
   state.analytics="empty";await page.getByRole("button",{name:"Tải lại phân tích"}).click();await page.getByText("Không có dữ liệu trong phạm vi bộ lọc.",{exact:true}).waitFor();await page.getByRole("button",{name:"Tổng hợp báo cáo",exact:true}).click();await page.getByText("Không có sự cố trong kỳ báo cáo.",{exact:true}).waitFor();await screenshot(page,"analytics-empty");check("empty analytics/map/report retain zero totals and missing-GPS guidance");

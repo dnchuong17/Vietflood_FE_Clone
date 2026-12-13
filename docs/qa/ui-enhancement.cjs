@@ -194,6 +194,7 @@ async function main() {
           const focus = await focusCheck(page);
           if (route.path === '/cuu-tro') {
             const filters = page.getByRole('form', {name:'Bộ lọc báo cáo'});
+            assert(await filters.locator('.ant-select').isVisible(), 'Expected Ant status filter');
             assert(await filters.getByRole('button', {name:'Áp dụng bộ lọc'}).isVisible());
           }
           const evidence = await picture(page,`${s.label}${route.path==='/'?'-landing':route.path}`);

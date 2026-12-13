@@ -104,7 +104,9 @@ export function ReportReliefDashboard() {
     }
   }
 
-  function reset() {
+  function reset(event?: React.SyntheticEvent) {
+    // Controlled filters own reset; native reset would clear the mirrored status field.
+    event?.preventDefault();
     setDraft(emptyReportFilters());
     setApplied(emptyReportFilters());
     setFilterError(null);

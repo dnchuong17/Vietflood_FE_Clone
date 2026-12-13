@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { incidentGet, incidentPdf, incidentDate, type Filters, type IncidentReport, SEVERITY_LABELS, STATUS_LABELS } from "../api/incidents";
@@ -54,7 +55,17 @@ function ReportExportForm({ filters }: { filters: Filters }) {
     <h3 className="text-base font-semibold">Báo cáo theo yêu cầu</h3>
     <p className="text-xs text-muted-foreground">Ngày/tuần ISO theo Việt Nam (UTC+7). Dùng khu vực, mức độ, trạng thái và phân công đang lọc; khoảng ngày báo cáo chọn bên dưới. Tối đa 31 ngày, 1.000 sự cố; máy chủ từ chối nếu quá lớn. Không có lịch tự động.</p>
     <div className="workspace-toolbar grid items-end gap-4 sm:grid-cols-2 xl:grid-cols-3">
-      <label className="grid gap-1 text-sm min-w-0">Kỳ báo cáo<select aria-label="Kỳ báo cáo" className="min-h-11 rounded-xl border border-input bg-background px-3 py-2 focus-visible:outline-2 focus-visible:outline-ring" value={mode} onChange={e => { changed(); setMode(e.target.value); }}><option value="day">Ngày</option><option value="week">Tuần ISO</option><option value="area">Khu vực / khoảng ngày</option></select></label>
+      <div className="grid gap-1 text-sm min-w-0">
+        <label htmlFor="incident-period">Kỳ báo cáo</label>
+        <Select value={mode} onValueChange={next => { changed(); setMode(next); }}>
+          <SelectTrigger id="incident-period" className="w-full"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="day">Ngày</SelectItem>
+            <SelectItem value="week">Tuần ISO</SelectItem>
+            <SelectItem value="area">Khu vực / khoảng ngày</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
       {mode === "week" ? <label className="grid gap-1 text-sm min-w-0">Tuần ISO<Input type="week" value={week} onChange={e => { changed(); setWeek(e.target.value); }} /></label> : <label className="grid gap-1 text-sm min-w-0">Ngày báo cáo<Input type="date" value={date} onChange={e => { changed(); setDate(e.target.value); }} /></label>}
       {mode === "area" && <label className="grid gap-1 text-sm min-w-0">Ngày kết thúc báo cáo<Input type="date" value={end} min={date} onChange={e => { changed(); setEnd(e.target.value); }} /></label>}
       <Button disabled={busy} onClick={() => void generate()}>Tổng hợp báo cáo</Button><Button variant="outline" disabled={busy} onClick={() => void generate(true)}>Tải PDF có xác thực</Button>

@@ -1,6 +1,6 @@
+@layer theme, base, antd, components, utilities;
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -333,7 +333,8 @@
       scroll-behavior: auto !important;
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
+      /* Even a tiny transition on inset breaks Ant popup measurements. */
+      transition-duration: 0s !important;
     }
   }
 }
@@ -380,4 +381,17 @@
   .dark :where(.border-slate-300) {
     border-color: var(--border);
   }
+}
+@layer components {
+  .ant-btn { height: auto; min-height: 44px; white-space: normal; }
+  .ant-btn:focus-visible, .ant-select:focus-within, .ant-switch:focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .ant-card > .ant-card-body { padding: 0; min-width: 0; height: 100%; }
+  .ant-tag { margin-inline-end: 0; white-space: normal; overflow-wrap: anywhere; }
+  .ant-alert .ant-alert-content { min-width: 0; overflow-wrap: anywhere; }
+  .ant-form-item.vf-field { margin-bottom: 0; min-width: 0; }
+  .ant-select { min-width: 0; max-width: 100%; }
+  .ant-modal { max-width: calc(100vw - 2rem); }
 }
