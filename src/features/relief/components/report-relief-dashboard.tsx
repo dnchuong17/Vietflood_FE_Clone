@@ -219,31 +219,31 @@ export function ReportReliefDashboard() {
   return (
     <div className="workspace-stack report-workspace max-sm:gap-3" data-testid="report-relief-workspace">
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-xl font-semibold">Báo cáo người dân</h2>
+        <h2 className="text-base sm:text-xl font-semibold">Báo cáo người dân</h2>
         <div className="flex flex-wrap items-center gap-2">
           {hasData && <Button type="button" variant="outline" size="sm" onClick={() => {
             const heading = document.getElementById("relief-report-results");
             heading?.focus({ preventScroll: true });
             heading?.scrollIntoView({ block: "start" });
-          }}>Xem danh sách ({scoped.length})</Button>}
+          }}><span className="max-sm:sr-only">Xem danh sách</span><span aria-hidden="true" className="sm:hidden">Xem</span> ({scoped.length})</Button>}
           <Button type="button" variant="ghost" size="sm" className="min-w-11" disabled={isLoading} onClick={() => setRevision(value => value + 1)}>
             <ArrowPathIcon className="size-4" aria-hidden="true" /><span className="max-sm:sr-only">Làm mới</span>
           </Button>
         </div>
       </header>
 
-      <form aria-label="Bộ lọc báo cáo" onSubmit={apply} onReset={reset} className="workspace-toolbar grid items-end gap-3 max-sm:gap-y-2 max-sm:p-3 min-[380px]:grid-cols-2 lg:grid-cols-4 [&_input]:min-h-11 [&_button]:min-h-11 [&_button]:min-w-11 [&_input[role=combobox]]:pr-11">
+      <form aria-label="Bộ lọc báo cáo" onSubmit={apply} onReset={reset} className="workspace-toolbar grid items-end gap-3 max-sm:gap-y-2 max-sm:p-3 min-[360px]:grid-cols-2 lg:grid-cols-4 [&_input]:min-h-11 [&_button]:min-h-11 [&_button]:min-w-11 [&_input[role=combobox]]:pr-11 [&_input[role=combobox]:placeholder-shown]:px-2">
         <VietnamAddressPicker idPrefix="relief-filter" value={{ province: draft.province, ward: draft.ward }}
-          onChange={address => setDraft(value => ({ ...value, ...address }))} className="min-[380px]:col-span-2 max-sm:gap-2" />
+          onChange={address => setDraft(value => ({ ...value, ...address }))} className="min-[360px]:col-span-2 min-[360px]:grid-cols-2 max-sm:gap-2" />
         {(["from", "to"] as const).map(field => <div key={field} className="grid min-w-0 self-start gap-1.5">
           <label className="text-sm font-semibold" htmlFor={`relief-filter-${field}`}>{field === "from" ? "Từ ngày" : "Đến ngày"}</label>
-          <DatePicker id={`relief-filter-${field}`} name={field} className="min-w-0 w-full" placeholder="DD/MM/YYYY"
+          <DatePicker id={`relief-filter-${field}`} name={field} className="min-w-0 w-full max-sm:px-2" placeholder="DD/MM/YYYY"
             format="DD/MM/YYYY" previewValue={false}
             onKeyDown={event => { if (event.key === "Enter") event.preventDefault(); }}
             value={draft[field] ? dayjs(draft[field]) : null}
             onChange={date => setDraft(value => ({ ...value, [field]: date?.format("YYYY-MM-DD") ?? "" }))} />
         </div>)}
-        <label className="grid min-w-0 gap-1.5 text-sm font-semibold min-[380px]:col-span-2 lg:col-span-1 xl:col-span-2" htmlFor="relief-filter-search">Tìm báo cáo
+        <label className="grid min-w-0 gap-1.5 text-sm font-semibold min-[360px]:col-span-2" htmlFor="relief-filter-search">Tìm báo cáo
           <Input id="relief-filter-search" name="query" value={draft.query} placeholder="Nội dung, địa chỉ hoặc người báo"
             onChange={event => setDraft(value => ({ ...value, query: event.target.value }))} />
         </label>
@@ -257,9 +257,9 @@ export function ReportReliefDashboard() {
             </SelectContent>
           </Select>
         </div>
-        <div className="flex flex-wrap items-center gap-2 min-[380px]:col-span-2 lg:justify-end xl:col-span-1">
-          <Button type="submit" aria-label="Áp dụng bộ lọc">Áp dụng</Button>
-          <Button type="reset" variant="ghost" aria-label="Xóa bộ lọc">Xóa lọc</Button>
+        <div className="flex flex-wrap items-center gap-2 min-[360px]:col-span-2 lg:justify-end lg:col-span-1 lg:max-xl:gap-1">
+          <Button type="submit" className="lg:max-xl:px-2" aria-label="Áp dụng bộ lọc">Áp dụng</Button>
+          <Button type="reset" variant="ghost" className="lg:max-xl:px-2" aria-label="Xóa bộ lọc">Xóa lọc</Button>
         </div>
       </form>
       {isFiltered && (

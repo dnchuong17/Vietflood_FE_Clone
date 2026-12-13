@@ -436,3 +436,10 @@
   .atlas-filter-tags .ant-tag { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
   .atlas-metric .ant-statistic-content { font-variant-numeric: tabular-nums; }
 }
+@layer components {
+  .report-workspace .workspace-toolbar [aria-live] button {
+    height: auto;
+    white-space: normal;
+    text-wrap: pretty;
+  }
+}

@@ -22,17 +22,20 @@ for (const role of [null, 'relief', 'admin'] as const) {
       await page.screenshot({ path: info.outputPath('initial.png') });
       const geometry = await page.evaluate(selectors => {
         const bottom = document.querySelector('nav.fixed')?.getBoundingClientRect();
-        const edge = bottom?.height ? bottom.top : innerHeight;
+        const scroller = document.querySelector('[data-motion-scroller]')?.getBoundingClientRect();
+        const top = document.querySelector('header[data-motion], header.sticky')?.getBoundingClientRect().bottom ?? 0;
+        const edge = Math.min(innerHeight, scroller?.bottom ?? innerHeight, bottom?.height ? bottom.top : innerHeight);
         const tasks = selectors.map(selector => {
           const node = document.querySelector<HTMLElement>(selector)!;
           const r = node.getBoundingClientRect();
           const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
-          return { selector, visible: r.bottom <= edge && r.top >= 0 && node.contains(hit),
+          return { selector, visible: r.bottom <= edge && r.top >= top && r.left >= 0 && r.right <= innerWidth && node.contains(hit),
             scroll: Math.max(0, Math.ceil(r.bottom - edge)) };
         });
-        const controls = [...document.querySelectorAll<HTMLElement>('a[href],button,input:not([type=hidden]),select,textarea')]
+        const elements = [...document.querySelectorAll<HTMLElement>('a[href],button,input:not([type=hidden]),select,textarea')]
           .filter(n => n.checkVisibility() && !n.matches('.skip-link,:disabled,[tabindex="-1"]'))
-          .map(n => {
+          .map(n => n.closest<HTMLElement>('.ant-select, .ant-picker') ?? n);
+        const controls = [...new Set(elements)].map(n => {
             const { width, height } = n.getBoundingClientRect();
             return { label: (n.getAttribute('aria-label') || n.innerText || n.id).trim().slice(0, 40), width, height };
           });
@@ -101,3 +104,70 @@ test.describe('Narrow report filters', () => {
     await expect(filters).toHaveCount(0);
   });
 });
+
+// Split widths across the two viewport projects; both run light and dark.
+for (const role of [null, 'admin'] as const) {
+  test.describe(`Responsive detail: ${role ?? 'guest'}`, () => {
+    test.use({ role });
+    test('breakpoints, labels, usable controls and focus', async ({ page, colorScheme }, info) => {
+      test.setTimeout(90000);
+      const widths = page.viewportSize()!.width < 600 ? [360, 390, 768] : [991, 992, 1023, 1024, 1440];
+      const results = [];
+      for (const width of widths) {
+        const height = width <= 390 ? 800 : 900;
+        await page.setViewportSize({ width, height });
+        for (const route of role ? ['/cuu-tro'] : ['/', '/dang-nhap']) {
+          await page.goto(route);
+          await expect(page.locator('html')).toHaveClass(new RegExp(colorScheme!));
+          const task = route === '/' ? 'main a[href="/trang-chu"]' : 'form button[type=submit]';
+          await expect(page.locator(task).first()).toBeVisible();
+          if (role) {
+            await expect(page.locator(width >= 992 ? 'tr[data-report-id]' : 'article[data-report-id]').first()).toBeVisible();
+            await expect(page.locator(width >= 1024 ? '.ant-layout-sider' : 'nav.fixed')).toBeVisible();
+          }
+          await page.evaluate(async () => { await document.fonts.ready; });
+          const name = `${width}-${route.slice(1) || 'landing'}`;
+          const measure = await page.evaluate(selector => {
+            const bar = document.querySelector('nav.fixed')?.getBoundingClientRect();
+            const box = document.querySelector('[data-motion-scroller]')?.getBoundingClientRect();
+            const edge = Math.min(innerHeight, box?.bottom ?? innerHeight, bar?.height ? bar.top : innerHeight);
+            const target = document.querySelector(selector)!.getBoundingClientRect();
+            const nodes = [...document.querySelectorAll<HTMLElement>('html,[data-motion-scroller],form,nav a,header,button,.ant-select,.ant-picker,th,td,form label')]
+              .filter(el => el.clientWidth && el.checkVisibility());
+            const clipped = nodes.filter(el => el.scrollWidth > el.clientWidth + 1)
+              .map(el => `${el.tagName} ${el.innerText.trim().slice(0, 28)} +${el.scrollWidth-el.clientWidth}`);
+            const canvas = document.createElement('canvas').getContext('2d')!;
+            for (const input of document.querySelectorAll<HTMLInputElement>('form input[placeholder]:placeholder-shown')) {
+              if (!input.clientWidth || !input.placeholder || input.closest('.ant-select')) continue;
+              const style = getComputedStyle(input, '::placeholder');
+              const field = getComputedStyle(input);
+              canvas.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+              const usable = input.clientWidth - parseFloat(field.paddingLeft) - parseFloat(field.paddingRight);
+              if (canvas.measureText(input.placeholder).width > usable + 1) clipped.push(input.id);
+            }
+            const small = nodes.filter(el => el.matches('button:enabled,nav a,.ant-select:not(.ant-select-disabled),.ant-picker') && (el.offsetWidth < 44 || el.offsetHeight < 44))
+              .map(el => `${el.tagName} ${el.innerText.trim().slice(0, 24)} ${el.offsetWidth}x${el.offsetHeight}`);
+            return { edge, scroll: Math.max(0, Math.ceil(target.bottom - edge)), clipped, small };
+          }, task);
+          await page.screenshot({path: info.outputPath(`${name}.png`)});
+          results.push({ width, height, route, ...measure });
+          expect.soft(measure.clipped, name).toEqual([]);
+          expect.soft(measure.small, name).toEqual([]);
+          expect.soft(measure.scroll, name).toBe(0);
+          if (role) {
+            const preview = page.getByRole('button', {name: 'Xem nhanh #101', exact: true});
+            await preview.focus();
+            await preview.press('Enter');
+            const dialog = page.getByRole('dialog', {name:'Báo cáo #101'});
+            await expect(dialog).toBeVisible();
+            await expect(dialog.getByRole('link')).toBeInViewport({ratio: 1});
+            await page.screenshot({path: info.outputPath(`${name}-drawer.png`)});
+            await page.keyboard.press('Escape');
+            await expect(preview).toBeFocused();
+          }
+        }
+      }
+      await writeFile(info.outputPath('details.json'), JSON.stringify({colorScheme, results}, null, 2));
+    });
+  });
+}
