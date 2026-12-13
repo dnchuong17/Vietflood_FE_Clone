@@ -36,7 +36,7 @@ export function ReportAnalysisPanel({ analysis, areas, selectedArea, onSelectAre
     { id: "locations", label: "Điểm được định danh", value: analysis.locations.length, hint: `${number.format(analysis.unknownLocationReports)} báo cáo thiếu vị trí cụ thể`, icon: MapPinIcon, tone: "text-primary" },
   ];
 
-  return <section data-testid="report-analysis-panel" aria-labelledby="report-analysis-title" className="space-y-5">
+  return <section data-testid="report-analysis-panel" aria-labelledby="report-analysis-title" className="space-y-5 [&_button]:min-h-11">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div>
         <h3 id="report-analysis-title" className="text-base font-semibold">Phân tích nhanh</h3>
@@ -44,14 +44,14 @@ export function ReportAnalysisPanel({ analysis, areas, selectedArea, onSelectAre
       </div>
       <Badge variant="outline">Quản trị · Chỉ đọc</Badge>
     </div>
-    <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-      {metrics.map(({ id, label, value, hint, icon: Icon, tone }) => <div key={id} className="min-w-0 rounded-xl border bg-card p-4 sm:p-5">
+    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border xl:grid-cols-4">
+      {metrics.map(({ id, label, value, hint, icon: Icon, tone }) => <div key={id} className="grid min-w-0 grid-rows-subgrid row-span-3 gap-1 bg-card p-3 sm:p-5">
         <div className="flex items-start justify-between gap-2">
           <p className="text-sm font-medium text-muted-foreground">{label}</p>
-          <Icon className={`size-5 shrink-0 ${tone}`} aria-hidden="true" />
+          <Icon className={`hidden size-5 shrink-0 sm:block ${tone}`} aria-hidden="true" />
         </div>
-        <p data-testid={`analysis-${id}`} className="mt-3 text-3xl font-bold tabular-nums tracking-tight text-card-foreground">{number.format(value)}</p>
-        <p className="mt-2 text-xs leading-5 text-muted-foreground">{hint}</p>
+        <p data-testid={`analysis-${id}`} className="text-2xl sm:text-3xl font-bold tabular-nums tracking-tight text-card-foreground">{number.format(value)}</p>
+        <p className="text-xs leading-5 text-muted-foreground">{hint}</p>
       </div>)}
     </div>
 
@@ -63,7 +63,7 @@ export function ReportAnalysisPanel({ analysis, areas, selectedArea, onSelectAre
         <p className="mt-1 text-xs leading-5 text-muted-foreground">Chọn một trạng thái để áp dụng nhanh vào bộ lọc và danh sách.</p>
         <div className="mt-4 space-y-2">
           {statusOrder.map(status => <button key={status} type="button" aria-label={`Lọc trạng thái ${getReportStatusLabel(status)}`} aria-pressed={selectedStatus === status}
-            onClick={() => onSelectStatus(status)} className="group w-full rounded-lg border border-transparent p-2.5 text-left transition-colors hover:border-border hover:bg-accent aria-pressed:border-primary aria-pressed:bg-primary/5">
+            onClick={() => onSelectStatus(status)} className="group w-full rounded-lg border border-transparent p-2.5 text-left transition-colors hover:border-border hover:bg-accent aria-pressed:font-semibold aria-pressed:border-primary aria-pressed:bg-primary/5">
             <span className="flex items-center justify-between gap-3 text-sm"><span>{getReportStatusLabel(status)}</span><span className="font-semibold tabular-nums">{number.format(analysis.statuses[status])}</span></span>
             <span aria-hidden="true" className="mt-2 block h-1.5 overflow-hidden rounded-full bg-muted"><span className={`block h-full rounded-full ${status === "rejected" ? "bg-muted-foreground" : status === "resolved" ? "bg-success" : "bg-primary"}`} style={{ width: `${analysis.total ? analysis.statuses[status] / analysis.total * 100 : 0}%` }} /></span>
           </button>)}

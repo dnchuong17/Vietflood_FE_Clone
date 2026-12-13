@@ -71,6 +71,9 @@ async function picture(page, name) {
   await page.screenshot({ path: path.join(output, screenshot), fullPage: true, caret: 'initial' });
   const size = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
   assert(size.scroll <= size.client + 1, `Document overflow ${JSON.stringify(size)}`);
+  const clipped = await page.locator('[data-testid="landing-operations-preview"], [aria-label="Bộ lọc báo cáo"], [data-report-id], nav a[aria-current="page"]').evaluateAll(nodes =>
+    nodes.filter(n => n.clientWidth && n.scrollWidth > n.clientWidth + 1).map(n => n.tagName));
+  assert.deepEqual(clipped, [], 'Clipped map, report or navigation content');
   const scroller=page.locator('[data-motion-scroller]').first();
   const extraScreenshots=[];
   if(await scroller.count()) {
@@ -189,6 +192,10 @@ async function main() {
             for (const badge of ['Khẩn cấp', 'khẩn cấp']) assert.equal(await page.getByText(badge,{exact:true}).count(),0,'Unexpected urgency badge');
           }
           const focus = await focusCheck(page);
+          if (route.path === '/cuu-tro') {
+            const filters = page.getByRole('form', {name:'Bộ lọc báo cáo'});
+            assert(await filters.getByRole('button', {name:'Áp dụng bộ lọc'}).isVisible());
+          }
           const evidence = await picture(page,`${s.label}${route.path==='/'?'-landing':route.path}`);
           if (route.path === '/phan-cong' || route.path.startsWith('/su-co/')) assert.deepEqual(s.state.emergencyRequests,[],'Emergency API invoked on '+route.path);
           return {...evidence,focus};

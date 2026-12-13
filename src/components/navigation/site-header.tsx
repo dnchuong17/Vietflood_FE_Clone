@@ -84,7 +84,7 @@ export function SiteHeader() {
         <div className="mx-auto grid h-[var(--navbar-height)] max-w-[1440px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-4 sm:gap-4 sm:px-6">
           <Link
             href="/"
-            className="inline-flex min-w-0 items-center gap-2.5 font-bold"
+            className="inline-flex min-h-11 min-w-11 items-center gap-2.5 font-bold"
             aria-label="Trang chủ VietFlood"
           >
             <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground"><ShieldCheckIcon className="size-6" aria-hidden="true" /></span>
@@ -104,9 +104,9 @@ export function SiteHeader() {
                     key={tab.href}
                     href={tab.href}
                     className={cn(
-                      "shrink-0 rounded-sm px-2.5 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-ring focus-visible:-outline-offset-2 sm:px-3",
+                      "inline-flex min-h-11 shrink-0 items-center rounded-lg px-2.5 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-ring focus-visible:-outline-offset-2 sm:px-3",
                       active
-                        ? "bg-accent text-primary"
+                        ? "bg-accent text-primary underline decoration-2 underline-offset-4"
                         : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
                     )}
                     aria-current={active ? "page" : undefined}
@@ -131,6 +131,7 @@ export function SiteHeader() {
                 type="button"
                 variant="outline"
                 size="sm"
+                className="min-h-11 min-w-11"
                 onClick={handleLogout}
                 disabled={isLoggingOut}
                 aria-label="Đăng xuất"
@@ -180,13 +181,13 @@ export function SiteHeader() {
                   className={cn(
                     "flex min-h-16 min-w-0 flex-col items-center justify-center gap-1 rounded-sm px-1 py-2 text-[11px] leading-4 font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-ring focus-visible:-outline-offset-2",
                     active
-                      ? "bg-primary/10 text-primary"
+                      ? "bg-primary/10 text-primary shadow-[inset_0_3px_currentColor]"
                       : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
                   )}
                   aria-current={active ? "page" : undefined}
                 >
                   <Icon className="size-5" aria-hidden="true" />
-                  <span className="max-w-full text-center break-words">{tab.label}</span>
+                  <span className="max-w-full text-center text-balance [overflow-wrap:anywhere]">{tab.label}</span>
                 </Link>
               );
             })}

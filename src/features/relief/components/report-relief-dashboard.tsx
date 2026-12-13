@@ -131,32 +131,35 @@ export function ReportReliefDashboard() {
   }
 
   return (
-    <div className="workspace-stack" data-testid="report-relief-workspace">
-      <header className="workspace-header flex flex-wrap items-start justify-between gap-4">
-        <div>
-          {isAdmin ? <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-primary">Tổng quan điều phối</p> : null}
-          <h2 className="workspace-title">Báo cáo người dân</h2>
-          <p className="workspace-description mt-1">Xem trực tiếp báo cáo đã gửi. Không cần chờ AI phân tích hoặc chuyển sang đã xử lý.</p>
+    <div className="workspace-stack report-workspace max-sm:gap-3" data-testid="report-relief-workspace">
+      <header className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-lg font-semibold">Báo cáo người dân</h2>
+        <div className="flex flex-wrap items-center gap-2">
+          {hasData && <Button type="button" variant="outline" onClick={() => {
+            const heading = document.getElementById("relief-report-results");
+            heading?.focus({ preventScroll: true });
+            heading?.scrollIntoView({ block: "start" });
+          }}>Xem danh sách ({scoped.length})</Button>}
+          <Button type="button" variant="ghost" disabled={isLoading} onClick={() => setRevision(value => value + 1)}>
+            <ArrowPathIcon className="size-4" aria-hidden="true" />Làm mới
+          </Button>
         </div>
-        <Button type="button" variant="outline" disabled={isLoading} onClick={() => setRevision(value => value + 1)}>
-          <ArrowPathIcon className="size-4" aria-hidden="true" />Làm mới
-        </Button>
       </header>
 
-      <form onSubmit={apply} onReset={reset} className="workspace-toolbar grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <form aria-label="Bộ lọc báo cáo" onSubmit={apply} onReset={reset} className="workspace-toolbar grid items-end gap-3 max-sm:gap-y-2 max-sm:p-3 min-[380px]:grid-cols-2 lg:grid-cols-4 [&_input]:min-h-11 [&_button]:min-h-11 [&_button]:min-w-11 [&_input[role=combobox]]:pr-11">
         <VietnamAddressPicker idPrefix="relief-filter" value={{ province: draft.province, ward: draft.ward }}
-          onChange={address => setDraft(value => ({ ...value, ...address }))} className="sm:col-span-2" />
-        <label className="grid gap-1.5 text-sm font-semibold" htmlFor="relief-filter-from">Từ ngày
-          <Input id="relief-filter-from" name="from" type="date" value={draft.from} onChange={event => setDraft(value => ({ ...value, from: event.target.value }))} />
+          onChange={address => setDraft(value => ({ ...value, ...address }))} className="min-[380px]:col-span-2 max-sm:gap-2" />
+        <label className="grid min-w-0 self-start gap-1.5 text-sm font-semibold" htmlFor="relief-filter-from">Từ ngày
+          <Input id="relief-filter-from" name="from" className="px-2" type="date" value={draft.from} onChange={event => setDraft(value => ({ ...value, from: event.target.value }))} />
         </label>
-        <label className="grid gap-1.5 text-sm font-semibold" htmlFor="relief-filter-to">Đến ngày
-          <Input id="relief-filter-to" name="to" type="date" value={draft.to} onChange={event => setDraft(value => ({ ...value, to: event.target.value }))} />
+        <label className="grid min-w-0 self-start gap-1.5 text-sm font-semibold" htmlFor="relief-filter-to">Đến ngày
+          <Input id="relief-filter-to" name="to" className="px-2" type="date" value={draft.to} onChange={event => setDraft(value => ({ ...value, to: event.target.value }))} />
         </label>
-        <label className="grid gap-1.5 text-sm font-semibold sm:col-span-2" htmlFor="relief-filter-search">Tìm báo cáo
+        <label className="grid gap-1.5 text-sm font-semibold min-[380px]:col-span-2" htmlFor="relief-filter-search">Tìm báo cáo
           <Input id="relief-filter-search" name="query" value={draft.query} placeholder="Nội dung, địa chỉ hoặc người báo"
             onChange={event => setDraft(value => ({ ...value, query: event.target.value }))} />
         </label>
-        <div className="grid gap-1.5">
+        <div className="grid gap-1.5 max-lg:col-span-full">
           <label htmlFor="relief-filter-status" className="text-sm font-semibold">Trạng thái báo cáo</label>
           <Select name="status" value={draft.status} onValueChange={status => setDraft(value => ({ ...value, status: status as ReportFilters["status"] }))}>
             <SelectTrigger id="relief-filter-status" className="w-full"><SelectValue /></SelectTrigger>
@@ -166,7 +169,7 @@ export function ReportReliefDashboard() {
             </SelectContent>
           </Select>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2 min-[380px]:col-span-2 lg:col-span-full lg:justify-end lg:border-t lg:pt-4 xl:col-span-1 xl:border-0 xl:pt-0">
           <Button type="submit">Áp dụng bộ lọc</Button>
           <Button type="reset" variant="ghost">Xóa bộ lọc</Button>
         </div>
@@ -190,8 +193,8 @@ export function ReportReliefDashboard() {
 
         onSelectLocation={selectLocation} onSelectStatus={quickStatus} /></div> : null}
       {hasData ? <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-5">
-        <div><h3 id="relief-report-results" tabIndex={-1} className="text-base font-semibold">Danh sách báo cáo gốc</h3>
-          <p role="status" className="mt-1 text-sm text-muted-foreground">{scoped.length} / {reports.length} báo cáo</p></div>
+        <div><h3 id="relief-report-results" tabIndex={-1} className="scroll-mt-20 text-base font-semibold">Danh sách báo cáo gốc</h3>
+          <p role="status" className="mt-1 text-sm font-medium tabular-nums text-primary">{scoped.length} / {reports.length} báo cáo</p></div>
         {scoped.length > REPORTS_PER_PAGE ? <p className="text-xs text-muted-foreground">Trang {currentPage}/{pages} · {REPORTS_PER_PAGE} báo cáo mỗi trang</p> : null}
       </div> : null}
       {selectedArea ? <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/30 bg-primary/5 p-4">
@@ -208,18 +211,18 @@ export function ReportReliefDashboard() {
       </CardContent></Card> : null}
       {!isLoading && !error && hasData && reports.length === 0 ? <Card><CardContent className="p-6 text-sm">Chưa có báo cáo người dân.</CardContent></Card> : null}
       {!isLoading && !error && reports.length > 0 && visible.length === 0 ? <Card><CardContent className="space-y-3 p-6 text-sm"><p>Không có báo cáo phù hợp với bộ lọc.</p><Button type="button" variant="outline" onClick={reset}>Xóa bộ lọc</Button></CardContent></Card> : null}
-      <div className="workspace-stack">
-        {paginated.map((report, index) => <article key={`report-${report.id ?? "missing"}-${index}`} data-report-id={report.id} className="min-w-0 rounded-xl border bg-card p-4 text-card-foreground">
+      <div className="grid min-w-0 gap-3">
+        {paginated.map((report, index) => <article key={`report-${report.id ?? "missing"}-${index}`} data-report-id={report.id} className="min-w-0 rounded-xl border bg-card p-4 text-card-foreground [overflow-wrap:anywhere] focus-within:border-primary sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap gap-2">
-              <Badge variant="outline">#{report.id ?? "—"}</Badge>
+              <Badge className="tabular-nums" variant="outline">#{report.id ?? "—"}</Badge>
               <Badge variant={report.status === "resolved" ? "success" : "secondary"}>{statusLabel(report)}</Badge>
             </div>
-            <p className="text-xs text-muted-foreground">{createdLabel(report)}</p>
+            <p className="text-xs tabular-nums text-muted-foreground">{createdLabel(report)}</p>
           </div>
-          <h3 className="mt-3 break-words text-base font-semibold">{report.description || "Chưa có mô tả"}</h3>
-          <p className="mt-2 flex min-w-0 items-start gap-2 text-sm text-muted-foreground"><MapPinIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" /><span className="break-words">{[report.addressLine ?? report.address_line, report.ward, report.province].filter(Boolean).join(", ") || "Chưa có địa chỉ"}</span></p>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+          <h3 className="mt-3 max-w-prose text-base leading-7 font-semibold">{report.description || "Chưa có mô tả"}</h3>
+          <p className="mt-2 flex min-w-0 items-start gap-2 text-sm text-muted-foreground"><MapPinIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" /><span className="min-w-0">{[report.addressLine ?? report.address_line, report.ward, report.province].filter(Boolean).join(", ") || "Chưa có địa chỉ"}</span></p>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-3">
             <p className="break-words text-sm text-muted-foreground">Người báo: {report.user?.name || report.user?.username || report.userId || report.user_id || "Chưa có thông tin"}</p>
             {report.id ? <Button asChild variant="outline"><Link href={`/bao-cao/${report.id}`}>Chi tiết báo cáo</Link></Button> : null}
           </div>

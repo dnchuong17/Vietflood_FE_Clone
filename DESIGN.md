@@ -82,6 +82,10 @@ Source guidance: `evondev/evondevKit`, `skills/ui-ux`, revision `9c03553222592e4
 
 Use the existing semantic token system, synchronized to the normative palette above for shared surfaces/text/brand. Emergency, warning, success and AI/unverified states retain distinct semantic colors and text labels; they are not decorative competing accents. Never make an urgent state neutral merely to achieve a one-accent aesthetic. Ensure normal text contrast at least 4.5:1 and meaningful controls/focus indicators at least 3:1 against adjacent surfaces. Measure rendered combinations in both themes, including muted and disabled states where actionable information remains.
 
+## Web task hierarchy
+
+TidyGlyph v3.0.0 (`396891640a8ed7594a96f716cf3cc4fc13a07221`): lead residents to the field map before sign-in, with one explicitly illustrative diagram. Mark current destinations by shape as well as color. For coordinators, group related counts on one surface and keep filter actions together. Preserve the existing motion budget and reduced-motion behavior.
+
 ## Typography
 
 Retain Be Vietnam Pro on web and Mulish on native. Use a restrained title/section/body/caption hierarchy, not oversized dashboard hero headings. Native body text is 15–16pt, page titles 22–24pt, section labels 16–18pt; support font scaling. Do not truncate critical location/severity content or Vietnamese diacritics. Use tabular figures for comparative operational metrics where appropriate.
