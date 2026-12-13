@@ -1,5 +1,6 @@
 "use client";
 
+import { Flex, Statistic } from "antd";
 import {
   useCallback,
   useMemo,
@@ -175,30 +176,29 @@ export function IncidentDashboard({
           ].map(([label, count]) => (
             <Card key={label}>
               <CardContent className="p-4">
-                <p className="text-xs text-muted-foreground">{label}</p>
-                <p className="mt-2 text-2xl font-bold tabular-nums">{count}</p>
+                <Statistic title={label} value={count} />
               </CardContent>
             </Card>
           ))}
         </div>
       ) : !error ? (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-          {[1, 2, 3, 4, 5].map((n) => (
+        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          {[1, 2, 3, 4].map((n) => (
             <Skeleton key={n} className="h-24" />
           ))}
         </div>
       ) : null}
-      <div className="workspace-toolbar flex flex-wrap gap-2" aria-label="Chế độ xem cứu trợ">
+      <Flex wrap gap={8} align="center" className="workspace-toolbar" role="group" aria-label="Chế độ xem cứu trợ">
         <Button
-          variant={view === "incidents" ? "default" : "outline"}
+          aria-pressed={view === "incidents"} variant={view === "incidents" ? "default" : "outline"}
           onClick={() => setView("incidents")}
         >
           Sự cố
         </Button>
-        <Button variant={view === "analytics" ? "default" : "outline"} onClick={() => setView("analytics")}>AI Flood Intelligence</Button>
+        <Button aria-pressed={view === "analytics"} variant={view === "analytics" ? "default" : "outline"} onClick={() => setView("analytics")}>AI Flood Intelligence</Button>
         {!assignments ? (
           <Button
-            variant={view === "reports" ? "default" : "outline"}
+            aria-pressed={view === "reports"} variant={view === "reports" ? "default" : "outline"}
             onClick={() => setView("reports")}
           >
             Từng báo cáo
@@ -206,7 +206,7 @@ export function IncidentDashboard({
         ) : null}
         {admin ? (
           <Button
-            variant={view === "review" ? "default" : "outline"}
+            aria-pressed={view === "review"} variant={view === "review" ? "default" : "outline"}
             onClick={() => setView("review")}
           >
             Duyệt ghép nhóm{" "}
@@ -215,12 +215,12 @@ export function IncidentDashboard({
         ) : null}
         <Link
           href="/phan-cong"
-          className="ml-auto inline-flex items-center gap-1 text-sm font-semibold text-primary"
+          className="ml-auto inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary"
         >
           Phân công
           <ArrowRightIcon className="size-4" />
         </Link>
-      </div>
+      </Flex>
       {error ? (
         <Alert variant="destructive">
           <AlertDescription>
@@ -315,7 +315,7 @@ export function IncidentDashboard({
             <div className="grid gap-3">
               {data.items.map((item) => (
                 <Card key={item.id}>
-                  <CardContent className="grid min-w-0 gap-4 p-4 md:grid-cols-[minmax(0,1fr)_auto]">
+                  <CardContent className="grid min-w-0 gap-4 p-4 [overflow-wrap:anywhere] md:grid-cols-[minmax(0,1fr)_auto]">
                     <div>
                       <IncidentLink id={item.id}>{item.title}</IncidentLink>
                       <p className="workspace-description mt-1">

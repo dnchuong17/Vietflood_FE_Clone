@@ -1,6 +1,6 @@
 "use client";
 
-import { Checkbox } from "antd";
+import { Checkbox, Flex, Statistic } from "antd";
 import Link from "next/link";
 import { useEffect, useMemo, useState, type ComponentType, type SVGProps } from "react";
 import {
@@ -450,7 +450,7 @@ function ReportForm({
                 key={suggestion}
                 type="button"
                 onClick={() => setManualLocationField("addressLine", suggestion)}
-                className="min-h-10 rounded-lg border border-border px-3 py-2 text-xs font-semibold text-primary hover:bg-accent"
+                style={{ height: "auto", whiteSpace: "normal" }}
               >
                 {suggestion}
               </Button>
@@ -742,37 +742,25 @@ export function ReportWorkspace() {
             </Badge>
           </div>
 
-          <div className="grid gap-2 sm:grid-cols-3">
-            <div className="rounded-md border border-border bg-muted/30 p-3">
-              <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-                <ClipboardList className="h-4 w-4" aria-hidden="true" />
-                Tổng báo cáo
-              </div>
-              <p className="mt-2 text-2xl font-bold text-card-foreground">
-                {reportsOverview.total}
-              </p>
-            </div>
-            <div className="rounded-md border border-border bg-muted/30 p-3">
-              <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-                <RefreshCw className="h-4 w-4" aria-hidden="true" />
-                Đang hiển thị
-              </div>
-              <p className="mt-2 text-2xl font-bold text-card-foreground">
-                {reportsOverview.filtered}
-              </p>
-            </div>
-            <div className="rounded-md border border-border bg-muted/30 p-3">
-              <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-                <Clock3 className="h-4 w-4" aria-hidden="true" />
-                {getReportStatusLabel("pending")}
-              </div>
-              <p className="mt-2 text-2xl font-bold text-card-foreground">
-                {reportsOverview.pending}
-              </p>
-            </div>
+          <div className="grid grid-cols-3 gap-3">
+            <Statistic
+              title="Tổng báo cáo"
+              value={reportsOverview.total}
+              prefix={<ClipboardList className="hidden size-5 text-primary sm:inline" aria-hidden="true" />}
+            />
+            <Statistic
+              title="Đang hiển thị"
+              value={reportsOverview.filtered}
+              prefix={<RefreshCw className="hidden size-5 text-primary sm:inline" aria-hidden="true" />}
+            />
+            <Statistic
+              title={getReportStatusLabel("pending")}
+              value={reportsOverview.pending}
+              prefix={<Clock3 className="hidden size-5 text-primary sm:inline" aria-hidden="true" />}
+            />
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <Flex wrap gap={8}>
             <Badge variant="default" className="gap-1.5">
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
               {getReportStatusLabel("verified")}: {reportsOverview.verified}
@@ -785,16 +773,16 @@ export function ReportWorkspace() {
               <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
               {getReportStatusLabel("rejected")}: {reportsOverview.rejected}
             </Badge>
-          </div>
+          </Flex>
         </CardContent>
       </Card>
 
-      <div className="workspace-toolbar grid gap-3 md:grid-cols-[minmax(0,1fr)_auto_auto] md:items-end">
+      <div className="workspace-toolbar grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto_auto] lg:items-end">
         <Field>
           <FieldLabel htmlFor="report-search">Tìm kiếm</FieldLabel>
           <div className="relative">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+              className="pointer-events-none absolute z-10 left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
               aria-hidden="true"
             />
             <Input
@@ -802,7 +790,7 @@ export function ReportWorkspace() {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Mã, vị trí, loại báo cáo, mô tả"
-              className="pl-9"
+              style={{ paddingInlineStart: 36 }}
             />
           </div>
         </Field>
@@ -827,7 +815,7 @@ export function ReportWorkspace() {
             </SelectContent>
           </Select>
         </Field>
-        <div className="flex gap-2">
+        <Flex wrap gap={8}>
           <Button
             type="button"
             variant="outline"
@@ -848,7 +836,7 @@ export function ReportWorkspace() {
               Tạo mới
             </Button>
           ) : null}
-        </div>
+        </Flex>
       </div>
 
       {isCreating ? (
@@ -891,7 +879,7 @@ export function ReportWorkspace() {
         {filteredReports.map((report) => (
           <article
             key={report.id ?? `${report.description}-${report.createdAt}`}
-            className="min-w-0 rounded-xl border bg-card p-4"
+            className="min-w-0 rounded-lg border bg-card p-4 [overflow-wrap:anywhere]"
           >
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
@@ -902,11 +890,9 @@ export function ReportWorkspace() {
                   {categoryText(report)}
                 </h2>
               </div>
-              <div className="flex flex-wrap gap-2">
-                <Badge variant={statusBadgeVariant(statusOf(report))}>
-                  {getReportStatusLabel(statusOf(report))}
-                </Badge>
-              </div>
+              <Badge variant={statusBadgeVariant(statusOf(report))}>
+                {getReportStatusLabel(statusOf(report))}
+              </Badge>
             </div>
 
             <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">

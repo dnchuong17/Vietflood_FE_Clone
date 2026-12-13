@@ -1,6 +1,13 @@
 import { existsSync, readFileSync } from "node:fs";
 
-import { describe, expect, it } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import LandingPage from "./page";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("@/features/auth/lib/use-auth-identity", () => ({
+  useAuthIdentityState: () => ({ identity: null, hasRestoredIdentity: true }),
+}));
 
 const source = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
 const motionSourceUrl = new URL(
@@ -9,6 +16,18 @@ const motionSourceUrl = new URL(
 );
 
 describe("landing page UI", () => {
+  it("opens the map from both the primary action and the illustrative preview", () => {
+    const html = renderToStaticMarkup(createElement(LandingPage));
+    const hero = html.split("<main")[1].split("</section>")[0];
+    expect(hero.match(/href="\/trang-chu"/g)).toHaveLength(2);
+    expect(hero.indexOf("Mở bản đồ hiện trường")).toBeGreaterThan(0);
+    expect(hero.indexOf("Mở bản đồ hiện trường")).toBeLessThan(hero.indexOf('href="/dang-nhap"'));
+    expect(hero).toContain('data-testid="landing-operations-preview"');
+    expect(hero).toContain("không phải dữ liệu trực tiếp");
+    expect(hero).toMatch(/<a[^>]+aria-label="Xem bản đồ hiện trường"[^>]*>[\s\S]*?river-channel[\s\S]*?<\/a>/);
+    expect(hero).toContain("Điểm hỗ trợ");
+  });
+
   it("uses the shared theme toggle and semantic background tokens", () => {
     expect(source).toContain("ThemeToggle");
     expect(source).toContain("bg-background");

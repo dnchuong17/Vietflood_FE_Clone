@@ -7,16 +7,12 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex items-center rounded-sm border px-2 py-1 text-xs leading-4 font-semibold transition-colors",
+  "inline-flex items-center gap-1 text-xs leading-5",
   {
     variants: {
       variant: {
-        default: "border-transparent bg-primary text-primary-foreground",
-        secondary: "border-transparent bg-secondary text-secondary-foreground",
-        outline: "border-border bg-background text-foreground",
-        success: "border-success/20 bg-success/10 text-success",
-        warning: "border-warning/25 bg-warning/15 text-warning-foreground dark:text-warning",
-        critical: "border-critical/25 bg-critical/10 text-critical",
+        default: "vf-status-default", secondary: "vf-status-secondary", outline: "vf-status-outline",
+        success: "vf-status-success", warning: "vf-status-warning", critical: "vf-status-critical",
       },
     },
     defaultVariants: {
@@ -30,7 +26,8 @@ export interface BadgeProps
     VariantProps<typeof badgeVariants> {}
 
 function Badge({ className, variant, ...props }: BadgeProps) {
-  return <Tag className={cn(badgeVariants({ variant }), className)} {...props} />;
+  const colors = { default: "processing", success: "success", warning: "warning", critical: "error", outline: "default", secondary: "default" };
+  return <Tag color={colors[variant ?? "default"]} variant={variant === "outline" ? "outlined" : "filled"} className={cn(badgeVariants({ variant }), className)} {...props} />;
 }
 
 export { Badge, badgeVariants };

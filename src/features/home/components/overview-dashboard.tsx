@@ -1,5 +1,6 @@
 "use client";
 
+import { Statistic } from "antd";
 import { useEffect, useMemo, useState } from "react";
 import {
   BellAlertIcon,
@@ -103,9 +104,7 @@ export function OverviewDashboard() {
               <ClipboardDocumentCheckIcon className="size-4 text-primary" aria-hidden="true" />
               <span>Công việc đang mở</span>
             </div>
-            <p className="mt-2 text-2xl font-bold tabular-nums text-card-foreground">
-              {summary.openTasks}
-            </p>
+            <Statistic className="mt-2 tabular-nums" value={summary.openTasks} groupSeparator="." />
             <p className="mt-1 text-xs text-muted-foreground">
               Báo cáo đang chờ xử lý, đã xác minh hoặc đang thực hiện.
             </p>
@@ -118,9 +117,7 @@ export function OverviewDashboard() {
               <BellAlertIcon className="size-4 text-primary" aria-hidden="true" />
               <span>Cảnh báo chưa đọc</span>
             </div>
-            <p className="mt-2 text-2xl font-bold tabular-nums text-card-foreground">
-              {summary.unreadAlerts}
-            </p>
+            <Statistic className="mt-2 tabular-nums" value={summary.unreadAlerts} groupSeparator="." />
             <p className="mt-1 text-xs text-muted-foreground">
               Báo cáo mới còn ở trạng thái chờ xử lý.
             </p>

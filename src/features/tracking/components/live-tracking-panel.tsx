@@ -1,5 +1,6 @@
 "use client";
 
+import { Descriptions, Flex } from "antd";
 import { useCallback, useEffect, useRef } from "react";
 import {
   ArrowPathIcon as RefreshCw,
@@ -376,7 +377,7 @@ export function LiveTrackingPanel() {
       </OperationsBanner>
       <Card>
         <CardHeader>
-          <div className="flex items-start justify-between gap-3">
+          <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex items-center gap-2">
               <RadioTower className="text-primary size-5 shrink-0" aria-hidden="true" />
               <CardTitle>Chia sẻ vị trí</CardTitle>
@@ -390,30 +391,24 @@ export function LiveTrackingPanel() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <dl className="grid gap-3 divide-y divide-border text-sm text-muted-foreground [&>div]:pt-3 [&>div:first-child]:pt-0">
-            <div className="flex justify-between gap-3">
-              <dt>Kết nối</dt>
-              <dd className="font-semibold text-foreground">
-                {isConnected ? "đã kết nối" : "mất kết nối"}
-              </dd>
-            </div>
-            <div className="flex justify-between gap-3">
-              <dt>Chia sẻ</dt>
-              <dd>{isSharing ? "đang bật" : "đã tắt"}</dd>
-            </div>
-            <div className="flex justify-between gap-3">
-              <dt>Kênh truyền</dt>
-              <dd>Tự động</dd>
-            </div>
-            <div className="flex justify-between gap-3">
-              <dt>GPS gần nhất</dt>
-              <dd>
-                {lastShared
+          <Descriptions
+            bordered
+            size="small"
+            column={1}
+            styles={{ content: { overflowWrap: "anywhere" } }}
+            items={[
+              { key: "connection", label: "Kết nối", children: isConnected ? "đã kết nối" : "mất kết nối" },
+              { key: "sharing", label: "Chia sẻ", children: isSharing ? "đang bật" : "đã tắt" },
+              { key: "channel", label: "Kênh truyền", children: "Tự động" },
+              {
+                key: "gps",
+                label: "GPS gần nhất",
+                children: lastShared
                   ? `${formatCoordinate(getLat(lastShared), 5)}, ${formatCoordinate(getLng(lastShared), 5)}`
-                  : "-"}
-              </dd>
-            </div>
-          </dl>
+                  : "-",
+              },
+            ]}
+          />
           {socketHint ? (
             <Alert className="mt-3 border-warning/25 bg-warning/15 text-warning-foreground">
               <AlertDescription>{socketHint}</AlertDescription>
@@ -451,7 +446,7 @@ export function LiveTrackingPanel() {
                   : "Người dân có thể chia sẻ vị trí với đội cứu trợ và quản trị viên."}
               </CardDescription>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
+            <Flex wrap align="center" gap={8}>
               {canMonitor ? (
                 <Button
                   type="button"
@@ -471,7 +466,7 @@ export function LiveTrackingPanel() {
                 <RadioTower className="size-3.5" aria-hidden="true" />
                 {locations.length} đang hoạt động
               </Badge>
-            </div>
+            </Flex>
           </div>
         </CardHeader>
         <CardContent>
@@ -518,9 +513,9 @@ export function LiveTrackingPanel() {
               return (
                 <article
                   key={id}
-                  className="grid min-w-0 gap-3 rounded-xl border bg-card p-4 text-sm xl:grid-cols-[minmax(0,1fr)_auto] xl:items-start"
+                  className="flex min-w-0 flex-wrap items-center justify-between gap-3 border-b py-3 text-sm last:border-0"
                 >
-                  <div>
+                  <div className="min-w-0 [overflow-wrap:anywhere]">
                     <p className="font-bold text-foreground">
                       {getDisplayName(location, `Vị trí ${index + 1}`)}
                     </p>
@@ -533,7 +528,7 @@ export function LiveTrackingPanel() {
                     </p>
                   </div>
                   {hasValidCoordinate(location) ? (
-                    <div className="flex flex-wrap gap-2 md:justify-end">
+                    <Flex wrap gap={8}>
                       <Button
                         type="button"
                         onClick={() => openPoint(location)}
@@ -550,7 +545,7 @@ export function LiveTrackingPanel() {
                         <Navigation data-icon="inline-start" aria-hidden="true" />
                         {isRouting ? "Đang dẫn đường..." : "Dẫn đường"}
                       </Button>
-                    </div>
+                    </Flex>
                   ) : null}
                 </article>
               );

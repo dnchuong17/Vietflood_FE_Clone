@@ -3,18 +3,18 @@ version: alpha
 name: VietFlood Operations
 description: Calm, legible blue-brand flood reporting and relief coordination.
 colors:
-  primary: "#1266A8"
+  primary: "#0958D9"
   primary-foreground: "#FFFFFF"
-  background: "#F5F7FA"
+  background: "#F5F5F5"
   surface: "#FFFFFF"
-  foreground: "#172B3A"
+  foreground: "#172033"
   muted-foreground: "#526477"
-  border: "#DCE3E9"
-  dark-background: "#101923"
-  dark-surface: "#172532"
+  border: "#E1E5EB"
+  dark-background: "#101418"
+  dark-surface: "#1B2028"
   dark-foreground: "#EDF3F8"
   dark-muted-foreground: "#AABAC8"
-  dark-primary: "#7DC7F4"
+  dark-primary: "#69B1FF"
   dark-primary-foreground: "#102B40"
 typography:
   title:
@@ -33,9 +33,9 @@ typography:
     fontWeight: 400
     lineHeight: 1.6
 rounded:
-  sm: 8px
-  md: 12px
-  lg: 16px
+  sm: 4px
+  md: 6px
+  lg: 8px
 spacing:
   xs: 4px
   sm: 8px
@@ -86,11 +86,19 @@ Use the existing semantic token system, synchronized to the normative palette ab
 
 TidyGlyph v3.0.0 (`396891640a8ed7594a96f716cf3cc4fc13a07221`): lead residents to the field map before sign-in, with one explicitly illustrative diagram. Mark current destinations by shape as well as color. For coordinators, group related counts on one surface and keep filter actions together. Preserve the existing motion budget and reduced-motion behavior.
 
+## River Atlas
+
+Use Ant Design’s Layout, Menu, Table and Form patterns, with UI UX Pro Max’s single-family typography and 8px spacing rhythm. Use deep marine blue for staff navigation and teal for wayfinding, not severity. The river artwork is schematic: do not imply a live sensor feed. Keep applied filters visible independently of draft edits. Preserve 44px controls and test 360px wrapping.
+
 ## Typography
 
 Retain Be Vietnam Pro on web and Mulish on native. Use a restrained title/section/body/caption hierarchy, not oversized dashboard hero headings. Native body text is 15–16pt, page titles 22–24pt, section labels 16–18pt; support font scaling. Do not truncate critical location/severity content or Vietnamese diacritics. Use tabular figures for comparative operational metrics where appropriate.
 
 ## Layout
+
+Staff work from a collapsible side menu on wide screens. Residents start from the map. On phones, keep the main destinations accessible at the bottom. Use compact summary cards instead of a horizontally squeezed report table. Keep report filtering explicit and calendar dates local to Vietnam. Use the detail drawer for a quick look and keep the permanent detail link.
+
+Ant owns control fills, status tags, field borders, notifications, selection states and surfaces. Tailwind controls responsive composition, spacing, type scale and accessible focus. Use the shared card for legacy composed bodies; direct Ant cards keep their native padding.
 
 Use 4/8/16/24/32 spacing steps, 16px narrow gutters and 24px desktop section padding. Screen headers pair a compact title and useful description with one prominent action. Related records belong in coherent rows or grids rather than a card around every label. Keep controls in logical reading/focus order; filters wrap cleanly and preserve draft/apply/reset semantics. At narrow widths, rearrange content before shrinking it or relying on horizontal scrolling. Only genuinely wide data tables may scroll within a labelled container.
 
@@ -102,7 +110,7 @@ Prefer opaque theme surfaces, subtle boundaries and whitespace. Remove decorativ
 
 ## Shapes
 
-Controls and standard panels use 12px radii; compact controls use 8px; large modal/panel shells may use 16px. Avatars and status dots remain circular. Native targets are at least 44pt, normally 48pt for important actions. Do not reduce hit areas to make dense layouts fit.
+Use Ant’s 6px controls, 4px compact controls and 8px cards. Avatars and status dots remain circular. Native targets are at least 44pt, normally 48pt for important actions. Do not reduce hit areas to make dense layouts fit.
 
 ## Components
 

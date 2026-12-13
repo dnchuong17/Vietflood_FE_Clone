@@ -18,12 +18,12 @@ describe("dark-mode theme shell", () => {
   it("defines VietFlood semantic tokens for both light and dark mode", () => {
     const light = globalsSource.split(":root {")[1].split("}")[0];
     const dark = globalsSource.split(".dark {")[1].split("}")[0];
-    expect(light).toContain("--primary: #1266A8");
-    expect(light).toContain("--background: #F5F7FA");
+    expect(light).toContain("--primary: #0958D9");
+    expect(light).toContain("--background: #F5F5F5");
     expect(globalsSource).toContain("--success: oklch(0.47 0.1 180)");
     expect(globalsSource).toContain("--warning: oklch(0.74 0.15 75)");
-    expect(dark).toContain("--primary: #7DC7F4");
-    expect(dark).toContain("--background: #101923");
+    expect(dark).toContain("--primary: #69B1FF");
+    expect(dark).toContain("--background: #101418");
   });
 
   it("bridges legacy Tailwind slate utilities into dark mode", () => {
@@ -32,7 +32,7 @@ describe("dark-mode theme shell", () => {
     expect(globalsSource).toContain(".dark :where(.border-slate-200)");
   });
 
-  it("exposes a shadcn-compatible theme toggle", () => {
+  it("exposes a Ant Design theme toggle", () => {
     expect(existsSync(themeProviderPath)).toBe(true);
     expect(existsSync(themeTogglePath)).toBe(true);
 

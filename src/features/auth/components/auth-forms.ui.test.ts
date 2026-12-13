@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { LoginForm } from "./login-form";
 import { RegisterForm } from "./register-form";
 import { AuthFormCard } from "./auth-form-card";
 import { useAuthFormStore, resetAuthFormStore } from "@/features/auth/store/auth-form-store";
@@ -15,18 +16,28 @@ describe("auth form UI", () => {
   it("renders a task-first auth heading and form before supporting content on narrow screens", () => {
     const props = { title: "Đăng nhập", description: "Tiếp tục hỗ trợ", mode: "login" as const, children: null };
     const html = renderToStaticMarkup(createElement(AuthFormCard, props, createElement("form", { "aria-label": "Đăng nhập" })));
-    expect(html).toContain('class="workspace-title">Đăng nhập</h1>');
+    expect(html).toMatch(/<h1[^>]*>Đăng nhập<\/h1>/);
     expect(html).toContain('aria-label="Đăng nhập"');
-    expect(html).toContain("order-1");
-    expect(html).toContain("order-2");
+    expect(html.indexOf("<form")).toBeLessThan(html.indexOf("<aside"));
+    expect(html).toContain('href="/trang-chu"');
     expect(authCardSource).not.toContain("auth-experience.module.css");
   });
 
-  it("uses shadcn form primitives for login and registration", () => {
-    for (const source of [loginSource, registerSource]) {
-      expect(source).toContain("@/components/ui/button");
-      expect(source).toContain("@/components/ui/input");
-      expect(source).toContain("@/components/ui/field");
+  it("renders labelled Ant forms with native constraints and accessible password controls", () => {
+    for (const [Component, prefix] of [[LoginForm, "login"], [RegisterForm, "register"]] as const) {
+      const html = renderToStaticMarkup(createElement(Component));
+      expect(html).toContain("ant-form-vertical");
+      expect(html).toContain("ant-form-item-required");
+      for (const field of ["username", "password"]) {
+        expect(html).toContain(`for="${prefix}-${field}"`);
+        const input = html.match(new RegExp(`<input[^>]*id="${prefix}-${field}"[^>]*>`))?.[0];
+        expect(input).toContain('required=""');
+        if (field === "password") {
+          expect(input).toContain('type="password"');
+          if (prefix === "register") expect(input).toMatch(/minlength="6"/i);
+        }
+      }
+      expect(html).toContain('aria-label="Hiện mật khẩu"');
     }
   });
 
@@ -37,10 +48,16 @@ describe("auth form UI", () => {
   });
 
   it("gives both authentication pages a semantic main heading", () => {
-    expect(authCardSource).toContain('<h1 className={styles.formTitle}>{title}</h1>');
+    for (const mode of ["login", "register"] as const) {
+      const title = mode === "login" ? "Đăng nhập" : "Tạo tài khoản";
+      const props = { mode, title, description: "", children: createElement("form") };
+      const html = renderToStaticMarkup(createElement(AuthFormCard, props));
+      expect(html.match(/<h1[^>]*>/g)).toHaveLength(1);
+      expect(html).toContain(`${title}</h1>`);
+    }
   });
 
-  it("shows BarLoader feedback while login and registration submit", () => {
+  it("shows loading feedback while login and registration submit", () => {
     for (const source of [loginSource, registerSource]) {
       expect(source).toContain("@/components/feedback/loading-bar");
       expect(source).toContain("<LoadingBar");

@@ -117,7 +117,7 @@ export const test = base.extend<{ scenario: Scenario; role: Role | null }>({
 });
 export { expect };
 export async function expectIds(page: Page, ids: number[], total = reports.length) {
-  await expect.poll(async () => page.locator('article[data-report-id]').evaluateAll(elements => elements.map(element => Number(element.getAttribute('data-report-id'))).sort((a, b) => a - b))).toEqual([...ids].sort((a, b) => a - b));
+  await expect.poll(async () => page.locator('[data-report-id]').evaluateAll(elements => elements.map(element => Number(element.getAttribute('data-report-id'))).sort((a, b) => a - b))).toEqual([...ids].sort((a, b) => a - b));
   await expect(page.getByText(new RegExp(`^${ids.length}\\s*/\\s*${total}\\s+báo cáo$`)).first()).toBeVisible();
 }
 export async function choose(page: Page, id: string, query: string, name: string) {
@@ -131,3 +131,16 @@ export async function selectStatus(page: Page, value: string) {
 }
 export const apply = (page: Page) => page.getByRole('button', { name: 'Áp dụng bộ lọc', exact: true }).click();
 export const reset = (page: Page) => page.locator('form').getByRole('button', { name: 'Xóa bộ lọc', exact: true }).click();
+export async function setReportDate(page: Page, field: 'from' | 'to', iso: string) {
+  const input = page.locator(`#relief-filter-${field}`);
+  const date = iso.split('-').reverse().join('/');
+  if (date) {
+    await input.fill(date);
+    await input.press('Enter');
+  } else if (await input.inputValue()) {
+    const picker = page.locator('.ant-picker').filter({ has: input });
+    await picker.hover();
+    await picker.locator('.ant-picker-clear').click();
+  }
+  await expect(input).toHaveValue(date);
+}

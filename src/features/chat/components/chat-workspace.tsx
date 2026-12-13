@@ -641,7 +641,7 @@ export function ChatWorkspace() {
                     ? "border-primary bg-primary/10 text-sidebar-foreground"
                     : "border-transparent text-sidebar-foreground hover:bg-sidebar-accent",
                 )}>
-                  <Button variant="ghost" type="button" disabled={isSending} className="block h-auto min-w-0 flex-1 rounded-md px-0 py-2 text-left text-sidebar-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60" onClick={() => void openSession(session)} aria-current={activeSessionId === session.sessionId ? "page" : undefined}>
+                  <Button variant="ghost" type="button" disabled={isSending} className="block! h-auto! min-w-0 flex-1 rounded-md px-0! py-2 text-left! text-sidebar-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60" onClick={() => void openSession(session)} aria-current={activeSessionId === session.sessionId ? "page" : undefined}>
                     <span className="block truncate text-sm font-semibold">{session.title || "Cuộc trò chuyện mới"}</span>
                     <span className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground"><ClockIcon className="size-3.5" aria-hidden="true" />{formatSessionDate(session.updatedAt || session.createdAt)}</span>
                   </Button>
@@ -669,7 +669,7 @@ export function ChatWorkspace() {
   );
 
   return (
-    <section data-testid="chat-workspace" className={cn(styles.chatFrame, "relative grid grid-cols-1 overflow-hidden rounded-2xl border border-border bg-card lg:grid-cols-[260px_minmax(0,1fr)]")} aria-label="Trợ lý VietFlood">
+    <section data-testid="chat-workspace" className={cn(styles.chatFrame, "relative grid min-w-0 grid-cols-1 overflow-hidden rounded-xl border border-border bg-card lg:grid-cols-[224px_minmax(0,1fr)] xl:grid-cols-[260px_minmax(0,1fr)]")} aria-label="Trợ lý VietFlood">
       <aside className="hidden min-h-0 flex-col border-r border-border/70 bg-sidebar lg:flex" aria-label="Lịch sử hội thoại">
         {historyPanel(false)}
       </aside>
@@ -698,12 +698,12 @@ export function ChatWorkspace() {
       </Drawer>
 
       <div className="flex min-h-0 min-w-0 flex-col">
-        <header className="flex min-h-16 items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-6">
+        <header className="flex min-h-14 items-center justify-between gap-2 border-b border-border px-2 py-2 sm:px-5">
           <div className="flex min-w-0 items-center gap-3">
             <Button data-testid="chat-history-toggle" ref={historyTriggerRef} variant="ghost" size="icon" className="size-11 shrink-0 lg:hidden" onClick={() => setIsHistoryOpen(true)} aria-label="Mở lịch sử hội thoại" aria-expanded={isHistoryOpen}>
               <Squares2X2Icon aria-hidden="true" />
             </Button>
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><ChatBubbleLeftRightIcon className="size-5" aria-hidden="true" /></span>
+            <span className="hidden size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary sm:flex"><ChatBubbleLeftRightIcon className="size-5" aria-hidden="true" /></span>
             <div className="min-w-0">
               <h1 className="truncate text-base font-semibold tracking-tight">Trợ lý VietFlood</h1>
               <p className="truncate text-xs text-muted-foreground">{activeSession?.title || "Hỏi đáp về an toàn lũ và dịch vụ VietFlood"}</p>
@@ -721,7 +721,7 @@ export function ChatWorkspace() {
         ) : null}
 
         <div className="relative min-h-0 flex-1">
-          <div ref={messageListRef} className="h-full overflow-y-auto overscroll-contain bg-background/40 px-3 py-5 sm:px-6 sm:py-6" aria-label="Tin nhắn hội thoại">
+          <div ref={messageListRef} className="h-full overflow-y-auto overscroll-contain bg-background/60 px-3 py-3 sm:px-5 sm:py-5" aria-label="Tin nhắn hội thoại">
             {activeSessionId && messagesCursor ? (
               <div className="mb-7 flex justify-center">
                 <Button variant="outline" className="min-h-11 rounded-xl" onClick={() => void loadOlderMessages()} disabled={isLoadingOlderMessages}>
@@ -743,10 +743,10 @@ export function ChatWorkspace() {
                   <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-primary">An toàn · Chuẩn bị · Ứng phó</p>
                   <h2 className="workspace-title text-center">Cùng bạn chủ động trước lũ</h2>
                   <p className="mt-3 max-w-md text-sm leading-6 text-muted-foreground">Bắt đầu từ một câu hỏi hoặc ghi nhận tình hình ngập lụt tại khu vực của bạn.</p>
-                  <div className={styles.starterGrid}>
+                  <div className={cn(styles.starterGrid, "lg:max-xl:grid-cols-1!")}>
                     {STARTER_PROMPTS.map((prompt, index) => {
                       const Icon = STARTER_ICONS[index];
-                      return <Button variant="ghost" data-testid={index === 0 ? "chat-prompt-create-report" : undefined} key={prompt} type="button" onClick={() => { setDraft(prompt); textareaRef.current?.focus({ preventScroll: true }); }} className={cn(styles.starterCard, "h-auto flex-col items-start justify-start gap-3 whitespace-normal border p-4 text-left text-foreground")}>
+                      return <Button variant="ghost" data-testid={index === 0 ? "chat-prompt-create-report" : undefined} key={prompt} type="button" onClick={() => { setDraft(prompt); textareaRef.current?.focus({ preventScroll: true }); }} className={cn(styles.starterCard, "h-auto! min-w-0 items-start! justify-start! whitespace-normal! border-border! bg-card! text-left! text-foreground hover:border-primary! max-sm:grid! lg:max-xl:grid! lg:max-xl:grid-cols-[20px_minmax(0,1fr)] lg:max-xl:gap-y-1! lg:max-xl:[&_svg]:row-span-2")}>
                         <Icon className="size-5 text-primary" aria-hidden="true" />
                         <span className="text-sm font-semibold leading-5">{prompt}</span>
                         <span className="text-xs leading-5 text-muted-foreground">{STARTER_DETAILS[index]}</span>
@@ -805,7 +805,7 @@ export function ChatWorkspace() {
         <p className="sr-only" aria-live="polite">{announcement}</p>
         <p className="sr-only" role="status">{copyFeedback?.text ?? ""}</p>
 
-        <footer className="shrink-0 space-y-4 border-t border-border bg-card px-4 py-4 sm:px-6">
+        <footer className="shrink-0 space-y-3 border-t border-border bg-card p-3 sm:px-5">
           {pendingAction ? (
             <section data-testid="chat-report-task" className={styles.reportTask} aria-label={pendingAction.intent === "create_report" ? "Tùy chọn báo cáo" : "Xác nhận thao tác"} aria-busy={actionDecision !== null}>
               <div className={styles.reportTaskBody}>

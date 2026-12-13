@@ -1,5 +1,6 @@
 "use client";
 
+import { Statistic } from "antd";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -380,7 +381,7 @@ export function UserManagement() {
               </Badge>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-5">
               {[
                 {
                   label: "Tổng người dùng",
@@ -407,35 +408,21 @@ export function UserManagement() {
                   value: overviewSummary.admin,
                   icon: ShieldCheck,
                 },
-              ].map((item) => {
-                const Icon = item.icon;
-
-                return (
-                  <div
-                    key={item.label}
-                    className="rounded-md border bg-muted/40 p-3"
-                  >
-                    <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-                      <Icon aria-hidden="true" />
-                      <span>{item.label}</span>
-                    </div>
-                    <p className="mt-2 text-2xl font-bold text-card-foreground">
-                      {item.value}
-                    </p>
-                  </div>
-                );
-              })}
+              ].map(({ label, value, icon: Icon }) => (
+                <Statistic
+                  key={label}
+                  title={label}
+                  value={value}
+                  prefix={<Icon className="size-5 text-primary" aria-hidden="true" />}
+                />
+              ))}
             </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="workspace-toolbar grid gap-4 p-4 md:grid-cols-[minmax(0,1fr)_auto_auto] md:items-end">
+            <div className="workspace-toolbar grid gap-4 border-t pt-4 lg:grid-cols-[minmax(0,1fr)_auto_auto] lg:items-end">
             <Field>
               <FieldLabel htmlFor="user-search">Tìm người dùng</FieldLabel>
               <div className="relative">
                 <Search
-                  className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                  className="pointer-events-none absolute z-10 left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
                   aria-hidden="true"
                 />
                 <Input
@@ -443,7 +430,7 @@ export function UserManagement() {
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder="Tên, tên đăng nhập, thư điện tử, số điện thoại"
-                  className="pl-9"
+                  style={{ paddingInlineStart: 36 }}
                 />
               </div>
             </Field>
@@ -473,11 +460,12 @@ export function UserManagement() {
               <RefreshCw data-icon="inline-start" aria-hidden="true" />
               Làm mới
             </Button>
+            </div>
           </CardContent>
         </Card>
 
         <Card className="overflow-hidden">
-          <div className="grid grid-cols-[2.5rem_minmax(0,1fr)_6rem] border-b border-border bg-muted px-3 py-2 text-xs font-bold uppercase tracking-[0.08em] text-muted-foreground md:grid-cols-[3rem_minmax(0,1fr)_minmax(0,1fr)_8rem]">
+          <div className="grid grid-cols-[2.5rem_minmax(0,1fr)_6rem] gap-2 border-b border-border bg-muted px-3 py-2 text-xs font-bold uppercase tracking-[0.08em] text-muted-foreground md:grid-cols-[3rem_minmax(0,1fr)_minmax(0,1fr)_8rem]">
             <span>Mã</span>
             <span className="inline-flex items-center gap-1.5">
               <UserRound className="size-3.5" aria-hidden="true" />
@@ -505,30 +493,34 @@ export function UserManagement() {
                   key={user.id ?? user.username}
                   type="button"
                   onClick={() => selectUser(user)}
+                  aria-pressed={selectedUser?.id === user.id}
+                  style={{ height: "auto", whiteSpace: "normal", textAlign: "left" }}
                   className={cn(
-                    "grid h-auto w-full items-start whitespace-normal rounded-none text-foreground font-normal grid-cols-[2.5rem_minmax(0,1fr)_6rem] gap-2 border-b border-border px-3 py-3 text-left text-sm transition last:border-b-0 hover:bg-accent md:grid-cols-[3rem_minmax(0,1fr)_minmax(0,1fr)_8rem]",
+                    "w-full border-b py-3 last:border-b-0",
                     selectedUser?.id === user.id && "bg-accent",
                   )}
                 >
-                  <span className="font-semibold text-muted-foreground">
-                    {user.id ?? "-"}
-                  </span>
-                  <span>
-                    <span className="block break-words font-semibold text-foreground">
-                      {displayName(user)}
+                  <span className="grid w-full min-w-0 grid-cols-[2.5rem_minmax(0,1fr)_6rem] items-start gap-2 py-2 [overflow-wrap:anywhere] md:grid-cols-[3rem_minmax(0,1fr)_minmax(0,1fr)_8rem]">
+                    <span className="font-semibold text-muted-foreground">
+                      {user.id ?? "-"}
                     </span>
-                    <span className="text-muted-foreground">@{user.username}</span>
-                  </span>
-                  <span className="hidden text-muted-foreground md:block">
-                    {user.email ?? "-"}
-                    <br />
-                    {user.phone ?? "-"}
-                  </span>
-                  <span>
-                    <Badge variant="secondary" className="gap-1.5">
-                      <ShieldCheck className="size-3.5" aria-hidden="true" />
-                      {getUserRoleLabel(userRole)}
-                    </Badge>
+                    <span>
+                      <span className="block break-words font-semibold text-foreground">
+                        {displayName(user)}
+                      </span>
+                      <span className="text-muted-foreground">@{user.username}</span>
+                    </span>
+                    <span className="hidden text-muted-foreground md:block">
+                      {user.email ?? "-"}
+                      <br />
+                      {user.phone ?? "-"}
+                    </span>
+                    <span>
+                      <Badge variant="secondary" className="gap-1.5">
+                        <ShieldCheck className="size-3.5" aria-hidden="true" />
+                        {getUserRoleLabel(userRole)}
+                      </Badge>
+                    </span>
                   </span>
                 </Button>
               );

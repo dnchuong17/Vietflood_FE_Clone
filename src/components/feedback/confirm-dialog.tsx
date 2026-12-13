@@ -9,7 +9,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { LoadingBar } from "@/components/feedback/loading-bar";
-import { Modal } from "antd";
+import { Modal, Typography } from "antd";
 
 const subscribe = () => () => {};
 const clientSnapshot = () => true;
@@ -89,7 +89,7 @@ export function ConfirmDialog({
                     Xác nhận hành động
                 </span>
             </p>
-            <h3 id={titleId} className="mt-2 text-lg font-semibold text-foreground">{title}</h3>
+            <Typography.Title level={4} id={titleId} className="mt-2 mb-0">{title}</Typography.Title>
             <div id={descriptionId} className="mt-2 text-sm leading-6 text-muted-foreground">{description}</div>
 
             {isConfirming ? (
@@ -100,7 +100,7 @@ export function ConfirmDialog({
                 />
             ) : null}
 
-            <div className="mt-5 flex flex-wrap items-center justify-end gap-2">
+            <div className="mt-6 flex flex-wrap items-center justify-end gap-2 border-t pt-4">
                 <Button
                     ref={cancelButtonRef}
                     type="button"

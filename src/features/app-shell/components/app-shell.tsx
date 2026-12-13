@@ -8,7 +8,7 @@ import {
   ChatBubbleLeftRightIcon,
   ClipboardDocumentCheckIcon,
   DocumentTextIcon,
-  HomeIcon,
+  MapIcon,
   LifebuoyIcon,
   RadioIcon,
   UserCircleIcon,
@@ -33,7 +33,7 @@ type AppShellProps = {
 type HeroIcon = ComponentType<SVGProps<SVGSVGElement>>;
 
 const ROUTE_TITLE_ICONS: Record<string, HeroIcon> = {
-  "/trang-chu": HomeIcon,
+  "/trang-chu": MapIcon,
   "/bao-cao": DocumentTextIcon,
   "/theo-doi": RadioIcon,
   "/cuu-tro": LifebuoyIcon,
@@ -51,6 +51,7 @@ export function AppShell({ children, allowedRoles, title }: AppShellProps) {
   const { identity, hasRestoredIdentity } = useAuthIdentityState();
   const role = normalizeRole(identity?.role);
   const isAllowed = role && (!allowedRoles || allowedRoles.includes(role));
+  const isMap = pathname === "/trang-chu";
   const context = getWorkspaceContext(pathname);
   const TitleIcon = title
     ? ROUTE_TITLE_ICONS[
@@ -91,28 +92,28 @@ export function AppShell({ children, allowedRoles, title }: AppShellProps) {
     <main id="main-content" tabIndex={-1} className="operations-surface min-h-dvh bg-background pb-24 pt-[var(--navbar-height)] text-foreground lg:pb-8">
       <MotionEnter
         distance={0}
-        className="mx-auto w-full max-w-[1440px] px-4 py-5 sm:px-6 lg:py-6"
+        className="mx-auto w-full max-w-[1440px] px-3 py-3 sm:px-5 lg:py-4 [&>.workspace-header]:mb-4 [&>.workspace-header]:gap-2 [&>.workspace-header]:pb-3"
       >
         {title ? (
           <div className="workspace-header">
-            <div className="flex min-w-0 items-center gap-3">
+            <div className="flex min-w-0 items-center gap-3 sm:flex-1 sm:basis-72">
               {TitleIcon ? (
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-md border border-border bg-card text-primary">
+                <span className="hidden size-10 shrink-0 items-center justify-center rounded-lg bg-[var(--atlas-shore)] text-[var(--atlas-teal)] sm:flex">
                   <TitleIcon className="size-5" aria-hidden="true" />
                 </span>
               ) : null}
               <div className="min-w-0">
-                <p className="text-xs font-medium text-muted-foreground">
+                <p className="hidden text-xs font-semibold tracking-wide text-[var(--atlas-teal)] sm:block">
                   {context.label} · {getUserRoleLabel(role)}
                 </p>
-                <h1 className="workspace-title mt-1">{title}</h1>
-                <p className="workspace-description">{context.description}</p>
+                <h1 className="workspace-title sm:mt-1">{title}</h1>
+                {!isMap && <p className={`workspace-description mt-1! ${pathname === "/theo-doi" ? "" : "hidden lg:block"}`}>{context.description}</p>}
               </div>
             </div>
-            <nav className="flex flex-wrap gap-2" aria-label="Thao tác nhanh">
-              {pathname !== "/trang-chu" ? <Button asChild variant="outline" size="sm"><Link href="/trang-chu">Bản đồ hiện trường</Link></Button> : null}
+            <nav className="flex max-w-full flex-wrap items-center gap-2" aria-label="Thao tác nhanh">
+              {!isMap ? <Button asChild variant="outline" size="sm"><Link href="/trang-chu">Bản đồ hiện trường</Link></Button> : null}
               <Button asChild variant="outline" size="sm"><Link href="/huong-dan">Hướng dẫn</Link></Button>
-              {role === "citizen" && !pathname.startsWith("/bao-cao") ? (
+              {role === "citizen" && !isMap && !pathname.startsWith("/bao-cao") ? (
                 <Button asChild size="sm"><Link href="/bao-cao">Báo cáo sự cố</Link></Button>
               ) : null}
             </nav>

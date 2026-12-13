@@ -32,7 +32,9 @@ describe("direct report relief page wiring", () => {
   it("deduplicates before filtering and analysis, but paginates only the report list", () => {
     expect(source).toContain("deduplicateReports(rawReports)");
     expect(source).toContain("analyzeReports(visible)");
-    expect(source).toContain("paginated.map");
+    expect(source).toContain("const paginated = scoped.slice(");
+    expect(source).toContain("<ReportResults reports={paginated}");
+    expect(source).toContain("const rows = reports.map(");
     expect(source).toContain("hasData && isAdmin");
     expect(source).toContain("report-dedup-notice");
     expect(source).toContain("selectedReports.has(report)");

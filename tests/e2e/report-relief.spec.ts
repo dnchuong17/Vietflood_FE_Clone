@@ -1,4 +1,4 @@
-import { test, expect, reports, allIds, expectIds, choose, selectStatus, apply, reset } from './fixtures';
+import { test, expect, reports, allIds, expectIds, choose, selectStatus, setReportDate, apply, reset } from './fixtures';
 
 for (const role of ['admin', 'relief'] as const) {
   test.describe(`${role} direct report list`, () => {
@@ -12,10 +12,10 @@ for (const role of ['admin', 'relief'] as const) {
       await expect(page.getByRole('heading', { name: 'Báo cáo người dân', exact: true })).toBeVisible();
       await expect(page.locator('html')).toHaveClass(colorScheme === 'dark' ? /dark/ : /light/);
       for (const [id, label] of [[101, 'Chờ xử lý'], [102, 'Đã xác minh'], [103, 'Đã xử lý'], [104, 'Từ chối']] as const) {
-        await expect(page.locator(`article[data-report-id="${id}"]`).getByText(label, { exact: true })).toBeVisible();
+        await expect(page.locator(`[data-report-id="${id}"]`).getByText(label, { exact: true })).toBeVisible();
       }
-      await expect(page.locator('article[data-report-id]').getByText('Khẩn cấp', { exact: true })).toHaveCount(0);
-      for (const id of [106, 107]) await expect(page.locator(`article[data-report-id="${id}"]`).getByText('Chưa có ngày gửi', { exact: true })).toBeVisible();
+      await expect(page.locator('[data-report-id]').getByText('Khẩn cấp', { exact: true })).toHaveCount(0);
+      for (const id of [106, 107]) await expect(page.locator(`[data-report-id="${id}"]`).getByText('Chưa có ngày gửi', { exact: true })).toBeVisible();
       await expect(page.locator('a[href^="/su-co/"]')).toHaveCount(0);
       expect(scenario.requests.some(request => request.path === '/reports' && request.method === 'GET')).toBe(true);
       expect(scenario.incidents).toEqual([]);
@@ -28,8 +28,8 @@ for (const role of ['admin', 'relief'] as const) {
       await page.locator('#relief-filter-search').fill('SYNTHETIC-NO-MATCH');
       await expectIds(page, allIds);
       await apply(page); await expectIds(page, []);
-      await page.locator('#relief-filter-from').fill('2026-10-16');
-      await page.locator('#relief-filter-to').fill('2026-11-01');
+      await setReportDate(page, 'from', '2026-10-16');
+      await setReportDate(page, 'to', '2026-11-01');
       await choose(page, 'relief-filter-province', 'hcm', 'Thành phố Hồ Chí Minh');
       await choose(page, 'relief-filter-ward', 'tang nhon phu', 'Phường Tăng Nhơn Phú');
       await selectStatus(page, 'Chờ xử lý');
@@ -41,8 +41,8 @@ for (const role of ['admin', 'relief'] as const) {
 
     test('canonical HCM and ward with October16–November1 UTC+7 inclusive', async ({ page }) => {
       await expectIds(page, allIds);
-      await page.locator('#relief-filter-from').fill('2026-10-16');
-      await page.locator('#relief-filter-to').fill('2026-11-01');
+      await setReportDate(page, 'from', '2026-10-16');
+      await setReportDate(page, 'to', '2026-11-01');
       await choose(page, 'relief-filter-province', 'hcm', 'Thành phố Hồ Chí Minh');
       await choose(page, 'relief-filter-ward', 'tang nhon phu', 'Phường Tăng Nhơn Phú');
       await expectIds(page, allIds);
@@ -63,7 +63,7 @@ for (const role of ['admin', 'relief'] as const) {
     test('UTC+7 edge dates, open range, missing dates and reversed range', async ({ page }) => {
       await expectIds(page, allIds);
       const dates = async (from: string, to: string, ids: number[]) => {
-        await page.locator('#relief-filter-from').fill(from); await page.locator('#relief-filter-to').fill(to);
+        await setReportDate(page, 'from', from); await setReportDate(page, 'to', to);
         await apply(page); await expectIds(page, ids);
       };
       await dates('2026-10-16', '2026-10-16', [101]);
@@ -89,9 +89,30 @@ for (const role of ['admin', 'relief'] as const) {
       await apply(page); await expectIds(page, []);
     });
 
+    test('quick view preserves the report list and restores keyboard focus', async ({ page }) => {
+      await expectIds(page, allIds);
+      const trigger = page.getByRole('button', { name: 'Xem nhanh #101', exact: true });
+      await trigger.focus();
+      await trigger.press('Enter');
+      const drawer = page.getByRole('dialog', { name: 'Báo cáo #101', exact: true });
+      await expect(drawer).toBeVisible();
+      await expect(drawer).toContainText(reports[0].description);
+      await expect(drawer).toContainText('12 đường kiểm thử');
+      await expect(drawer.getByRole('link')).toHaveAttribute('href', '/bao-cao/101');
+      await expect(page.locator('[data-report-id="101"]')).toHaveCount(1);
+      await page.keyboard.press('Escape');
+      await expect(drawer).toHaveCount(0);
+      await expect(trigger).toBeFocused();
+      await trigger.click();
+      await drawer.getByRole('button', { name: 'Đóng', exact: true }).click();
+      await expect(drawer).toHaveCount(0);
+      await expectIds(page, allIds);
+      await expect(page).toHaveURL(/\/cuu-tro$/);
+    });
+
     test('actual detail route renders report from detail API without a write', async ({ page, scenario }) => {
       await expectIds(page, allIds);
-      await page.locator('article[data-report-id="101"] a[href="/bao-cao/101"]').click();
+      await page.locator('[data-report-id="101"] a[href="/bao-cao/101"]').click();
       await expect(page).toHaveURL(/\/bao-cao\/101$/);
       await expect(page.getByText(reports[0].description, { exact: true }).first()).toBeVisible();
       await expect(page.getByText('Báo cáo #101', { exact: true }).first()).toBeVisible();
@@ -104,7 +125,7 @@ for (const role of ['admin', 'relief'] as const) {
       scenario.mode = 'error';
       await page.reload();
       await expect(page.getByText(/SYNTHETIC reports outage/).first()).toBeVisible();
-      await expect(page.locator('article[data-report-id]')).toHaveCount(0);
+      await expect(page.locator('[data-report-id]')).toHaveCount(0);
       scenario.mode = 'data';
       await page.getByRole('button', { name: 'Thử lại', exact: true }).click(); await expectIds(page, allIds);
       const before = scenario.requests.filter(request => request.path === '/reports').length;

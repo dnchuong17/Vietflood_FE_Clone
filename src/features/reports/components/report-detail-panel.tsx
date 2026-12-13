@@ -1,5 +1,6 @@
 "use client";
 
+import { Descriptions } from "antd";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -137,7 +138,7 @@ export function ReportDetailPanel({ reportId }: { reportId: number }) {
   }
 
   return (
-    <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
+    <div className="grid items-start gap-4 [overflow-wrap:anywhere] xl:grid-cols-[minmax(0,1fr)_20rem]">
       <Card>
         <CardHeader>
           <div className="flex flex-wrap items-start justify-between gap-3">
@@ -155,34 +156,49 @@ export function ReportDetailPanel({ reportId }: { reportId: number }) {
             {report.description || "Chưa có mô tả."}
           </p>
 
-          <div className="grid gap-4 border-y border-border py-4 sm:grid-cols-2">
-            <div className="min-w-0 space-y-2">
-              <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-                <MapPin className="size-4 text-primary" aria-hidden="true" />
-                Vị trí
-              </div>
-              <p className="mt-2 text-sm text-muted-foreground">{detail.address}</p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {detail.coordinates
-                  ? `${detail.coordinates.latitude}, ${detail.coordinates.longitude}`
-                  : "Chưa có toạ độ hợp lệ"}
-              </p>
-            </div>
-            {identity?.role !== "citizen" && (
-              <div className="min-w-0 space-y-2">
-                <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-                  <UserRound className="size-4 text-primary" aria-hidden="true" />
-                  Người báo
-                </div>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  {detail.reporter.name}
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {detail.reporter.contact}
-                </p>
-              </div>
-            )}
-          </div>
+          <Descriptions
+            bordered
+            size="small"
+            layout="vertical"
+            column={identity?.role === "citizen" ? 1 : { xs: 1, sm: 2 }}
+            styles={{ content: { overflowWrap: "anywhere" } }}
+            items={[
+              {
+                key: "location",
+                label: (
+                  <span className="flex items-center gap-2">
+                    <MapPin className="size-4 text-primary" aria-hidden="true" />
+                    Vị trí
+                  </span>
+                ),
+                children: (
+                  <div>
+                    {detail.address}
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {detail.coordinates
+                        ? `${detail.coordinates.latitude}, ${detail.coordinates.longitude}`
+                        : "Chưa có toạ độ hợp lệ"}
+                    </p>
+                  </div>
+                ),
+              },
+              ...(identity?.role !== "citizen" ? [{
+                key: "reporter",
+                label: (
+                  <span className="flex items-center gap-2">
+                    <UserRound className="size-4 text-primary" aria-hidden="true" />
+                    Người báo
+                  </span>
+                ),
+                children: (
+                  <div>
+                    {detail.reporter.name}
+                    <p className="mt-1 text-xs text-muted-foreground">{detail.reporter.contact}</p>
+                  </div>
+                ),
+              }] : []),
+            ]}
+          />
 
           <div className="min-w-0 space-y-2">
             <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
@@ -197,7 +213,7 @@ export function ReportDetailPanel({ reportId }: { reportId: number }) {
                     href={url}
                     target="_blank"
                     rel="noreferrer"
-                    className="truncate rounded-md border bg-background px-3 py-2 text-sm text-primary hover:bg-accent"
+                    className="min-h-11 truncate rounded-md border bg-background px-3 py-3 text-sm text-primary hover:bg-accent"
                   >
                     {url}
                   </a>
@@ -221,21 +237,34 @@ export function ReportDetailPanel({ reportId }: { reportId: number }) {
               <CardTitle>Thông tin vận hành</CardTitle>
             </div>
           </CardHeader>
-          <CardContent className="grid gap-3 text-sm">
-            <div>
-              <p className="font-semibold text-foreground">Thời gian tạo</p>
-              <p className="mt-1 flex items-center gap-2 text-muted-foreground">
-                <CalendarClock className="size-4" aria-hidden="true" />
-                {formatReportDateTime(report.createdAt)}
-              </p>
-            </div>
-            <div>
-              <p className="font-semibold text-foreground">Mức độ</p>
-              <p className="mt-1 flex items-center gap-2 text-muted-foreground">
-                <AlertTriangle className="size-4" aria-hidden="true" />
-                {report.severity ?? "-"}
-              </p>
-            </div>
+          <CardContent>
+            <Descriptions
+              column={1}
+              layout="vertical"
+              size="small"
+              items={[
+                {
+                  key: "created",
+                  label: "Thời gian tạo",
+                  children: (
+                    <span className="flex items-center gap-2">
+                      <CalendarClock className="size-4 text-primary" aria-hidden="true" />
+                      {formatReportDateTime(report.createdAt)}
+                    </span>
+                  ),
+                },
+                {
+                  key: "severity",
+                  label: "Mức độ",
+                  children: (
+                    <span className="flex items-center gap-2">
+                      <AlertTriangle className="size-4 text-primary" aria-hidden="true" />
+                      {report.severity ?? "-"}
+                    </span>
+                  ),
+                },
+              ]}
+            />
           </CardContent>
         </Card>
 

@@ -1,3 +1,4 @@
+import { Card, Flex } from "antd";
 import {
   ClipboardDocumentListIcon as ClipboardList,
   Cog6ToothIcon as UserCog,
@@ -11,14 +12,6 @@ import {
 } from "@heroicons/react/24/solid";
 
 import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 import { MotionReveal } from "@/components/motion/gsap-motion";
 import { getUserRoleLabel } from "@/features/auth/lib/roles";
 import { GUIDE_SECTIONS, ROLE_GUIDES } from "../lib/guide-content";
@@ -42,7 +35,7 @@ export function UserGuide() {
   return (
     <div className="workspace-stack">
       <MotionReveal><section className="workspace-section">
-        <div className="workspace-header flex flex-wrap items-start justify-between gap-4">
+        <Flex wrap align="start" justify="space-between" gap={16}>
           <div className="flex max-w-3xl flex-col gap-2">
             <Badge className="w-fit gap-1.5" variant="secondary">
               <LifeBuoy className="size-3.5" aria-hidden="true" />
@@ -60,7 +53,7 @@ export function UserGuide() {
             <ListChecks className="size-4" aria-hidden="true" />
             {GUIDE_SECTIONS.length} khu vực hướng dẫn
           </div>
-        </div>
+        </Flex>
       </section></MotionReveal>
 
       <MotionReveal><section className="grid gap-4 xl:grid-cols-3">
@@ -68,62 +61,49 @@ export function UserGuide() {
           const Icon = ROLE_ICONS[guide.role];
 
           return (
-            <Card key={guide.role}>
-              <CardHeader>
-                <div className="flex items-center gap-2">
-                  <span className="flex size-9 items-center justify-center rounded-lg bg-muted text-primary">
-                    <Icon className="size-4" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <CardTitle>{guide.label}</CardTitle>
-                    <CardDescription>{getUserRoleLabel(guide.role)}</CardDescription>
-                  </div>
-                </div>
-              </CardHeader>
-              <CardContent className="flex flex-col gap-3">
+            <Card
+              key={guide.role}
+              size="small"
+              className="min-w-0"
+              styles={{ title: { whiteSpace: "normal" } }}
+              title={
+                <Flex align="center" gap={8} wrap>
+                  <Icon className="size-5 text-primary" aria-hidden="true" />
+                  <h3>{guide.label}</h3>
+                  <Badge variant="secondary">{getUserRoleLabel(guide.role)}</Badge>
+                </Flex>
+              }
+            >
                 <p className="text-sm leading-6 text-muted-foreground">{guide.summary}</p>
-                <ul className="flex flex-col gap-3 text-sm leading-6 text-foreground">
-                  {guide.responsibilities.map((item) => (
-                    <li key={item} className="flex gap-2">
-                      <span className="mt-2 size-1.5 shrink-0 rounded-full bg-primary" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
+                <ul className="mt-3 list-disc space-y-2 pl-5 marker:text-primary">
+                  {guide.responsibilities.map((item) => <li key={item}>{item}</li>)}
                 </ul>
-              </CardContent>
             </Card>
           );
         })}
       </section></MotionReveal>
 
-      <MotionReveal><section className="grid gap-4 xl:grid-cols-2">
+      <MotionReveal><section className="grid gap-4 lg:grid-cols-2">
         {GUIDE_SECTIONS.map((section, index) => {
           const Icon = SECTION_ICONS[index] ?? ListChecks;
 
           return (
-            <Card key={section.title}>
-              <CardHeader>
-                <div className="flex items-start gap-3">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-primary">
-                    <Icon className="size-5" aria-hidden="true" />
-                  </span>
-                  <div className="flex flex-col gap-1">
-                    <CardTitle>{section.title}</CardTitle>
-                    <CardDescription>{section.description}</CardDescription>
-                  </div>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <Separator className="mb-4" />
-                <ul className="flex flex-col gap-3 text-sm leading-6 text-foreground">
-                  {section.points.map((point) => (
-                    <li key={point} className="flex gap-2">
-                      <span className="mt-2 size-1.5 shrink-0 rounded-full bg-primary" />
-                      <span>{point}</span>
-                    </li>
-                  ))}
-                </ul>
-              </CardContent>
+            <Card
+              key={section.title}
+              className="min-w-0"
+              size="small"
+              styles={{ title: { whiteSpace: "normal" } }}
+              title={
+                <Flex align="center" gap={8}>
+                  <Icon className="size-5 shrink-0 text-primary" aria-hidden="true" />
+                  <h3>{section.title}</h3>
+                </Flex>
+              }
+            >
+              <p className="leading-6 text-muted-foreground">{section.description}</p>
+              <ul className="mt-3 list-disc space-y-2 pl-5 marker:text-primary">
+                {section.points.map((point) => <li key={point}>{point}</li>)}
+              </ul>
             </Card>
           );
         })}

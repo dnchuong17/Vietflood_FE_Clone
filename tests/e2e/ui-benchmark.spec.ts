@@ -8,11 +8,17 @@ for (const role of [null, 'relief', 'admin'] as const) {
     test('task visibility, control geometry and text contrast', async ({ page, colorScheme }, info) => {
       await page.goto(role ? '/cuu-tro' : '/');
       await expect(page.locator('html')).toHaveClass(new RegExp(colorScheme!));
-      const targets = role ? ['form button[type=submit]', 'article[data-report-id] h3'] : ['main a[href="/trang-chu"]'];
+      const targets = role ? ['form button[type=submit]', '[data-report-id] h3'] : ['main a[href="/trang-chu"]'];
       for (const selector of targets) await expect(page.locator(selector).first()).toBeVisible();
       await page.evaluate(async () => { await document.fonts.ready; });
       await expect(page.locator('.ant-btn').first()).toBeAttached();
-      if (role) await expect(page.locator('form .ant-select')).toBeVisible();
+      if (role) {
+        await expect(page.locator('form .ant-select')).toBeVisible();
+        await expect(page.locator('form .ant-picker')).toHaveCount(2);
+        const desktop = page.viewportSize()!.width >= 992;
+        await expect(page.locator(desktop ? '.ant-table tr[data-report-id]' : 'article[data-report-id]').first()).toBeVisible();
+        await expect(page.locator(desktop ? 'article[data-report-id]' : '.ant-table tr[data-report-id]')).toHaveCount(0);
+      }
       await page.screenshot({ path: info.outputPath('initial.png') });
       const geometry = await page.evaluate(selectors => {
         const bottom = document.querySelector('nav.fixed')?.getBoundingClientRect();
@@ -47,6 +53,18 @@ for (const role of [null, 'relief', 'admin'] as const) {
       expect(geometry.small).toEqual([]);
       expect(contrast.failed).toEqual([]);
       if (role) {
+        if (page.viewportSize()!.width >= 1024) {
+          const sidebar = page.locator('.ant-layout-sider');
+          const collapse = page.getByRole('button', { name: 'Thu gọn điều hướng' });
+          await collapse.focus();
+          await page.keyboard.press('Enter');
+          await expect(sidebar).toHaveClass(/ant-layout-sider-collapsed/);
+          await expect(sidebar.locator('a[aria-current=page]')).toHaveAttribute('href', '/cuu-tro');
+          await page.getByRole('button', { name: 'Mở rộng điều hướng' }).click();
+          await expect(sidebar).not.toHaveClass(/ant-layout-sider-collapsed/);
+        } else {
+          await expect(page.locator('nav.fixed a[aria-current=page]')).toHaveAttribute('href', '/cuu-tro');
+        }
         const jump = page.getByRole('button', { name: /Xem danh sách/ });
         await expect(jump).toBeInViewport({ ratio: 1 });
         await jump.focus();
@@ -62,3 +80,24 @@ for (const role of [null, 'relief', 'admin'] as const) {
     });
   });
 }
+
+test.describe('Narrow report filters', () => {
+  test.use({ role: 'relief', viewport: { width: 360, height: 800 } });
+  test('shows only applied conditions, even while editing the next search', async ({ page }) => {
+    await page.goto('/cuu-tro');
+    const query = page.locator('#relief-filter-search');
+    const filters = page.getByRole('group', { name: 'Bộ lọc đang áp dụng' });
+    await expect(page.locator('[data-report-id]').first()).toBeVisible();
+    await query.fill('Đường ngập');
+    await expect(filters).toHaveCount(0);
+    await page.getByRole('button', {name:'Áp dụng bộ lọc'}).click();
+    await expect(filters).toContainText('Đường ngập');
+    await query.fill('Tìm kiếm khác');
+    await expect(filters).toContainText('Đường ngập');
+    await expect(filters).not.toContainText('Tìm kiếm khác');
+    const scroller = page.locator('[data-motion-scroller]');
+    expect(await scroller.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    await page.locator('form').getByRole('button', {name:'Xóa bộ lọc'}).click();
+    await expect(filters).toHaveCount(0);
+  });
+});

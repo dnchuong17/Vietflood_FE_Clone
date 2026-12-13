@@ -18,26 +18,26 @@ const OVERLAYS = [
 export function Tools() {
   const { state, dispatch } = useHomeDisplayState();
   return (
-    <div className="workspace-stack">
+    <div className="grid min-w-0 gap-3">
       <fieldset className="min-w-0">
-        <legend className="mb-3 text-sm font-semibold">Lớp dữ liệu bản đồ</legend>
+        <legend className="mb-2 text-sm font-semibold">Lớp dữ liệu bản đồ</legend>
         <Radio.Group
           name="map-overlay"
           value={state.overlay}
           onChange={({ target }) => dispatch({ type: "setOverlay", payload: target.value })}
           buttonStyle="solid"
-          className="grid! grid-cols-2 gap-2"
+          className="grid! grid-cols-2 gap-2 min-[380px]:grid-cols-3 lg:grid-cols-2"
         >
           {OVERLAYS.map(({ value, label, icon: Icon }) => (
-            <Radio.Button key={value} value={value} className="flex! min-h-11 items-center justify-center rounded-lg! border-s! before:hidden!">
-              <span className="flex items-center gap-2 text-xs font-semibold">
+            <Radio.Button key={value} value={value} className="flex! min-h-11 min-w-0 items-center justify-center rounded-lg! border-s! px-1! before:hidden!">
+              <span className="flex items-center gap-1.5 text-xs font-semibold">
                 <Icon className="size-4" aria-hidden="true" />{label}
               </span>
             </Radio.Button>
           ))}
         </Radio.Group>
       </fieldset>
-      <div className="flex items-center justify-between gap-3 rounded-lg border border-border p-3">
+      <div className="flex items-center justify-between min-h-11 gap-3 rounded-lg bg-muted px-3">
         <Label htmlFor="weather-statistics" className="text-xs">Bảng số liệu thời tiết</Label>
         <Switch id="weather-statistics" checked={state.isWeatherStatsVisible} onCheckedChange={(payload) => dispatch({ type: "setWeatherStatsVisibility", payload })} />
       </div>

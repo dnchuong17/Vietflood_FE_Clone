@@ -23,7 +23,7 @@ export function LandingAuthActions({ placement }: LandingAuthActionsProps) {
     return (
       <span
         className={placement === "header"
-          ? "h-9 w-28 animate-pulse rounded-lg bg-muted motion-reduce:animate-none sm:w-56"
+          ? "h-11 w-28 animate-pulse rounded-lg bg-muted motion-reduce:animate-none sm:w-56"
           : placement === "hero"
             ? "h-11 w-52 animate-pulse rounded-lg bg-muted motion-reduce:animate-none"
             : "h-9 w-64 max-w-full animate-pulse rounded-lg bg-muted motion-reduce:animate-none"}
@@ -39,7 +39,7 @@ export function LandingAuthActions({ placement }: LandingAuthActionsProps) {
     if (placement === "header") {
       return (
         <>
-          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary/10 text-xs font-bold text-primary sm:hidden" title={identity.displayName} aria-hidden="true">
+          <span className="grid size-8 shrink-0 max-[380px]:hidden place-items-center rounded-full bg-primary/10 text-xs font-bold text-primary sm:hidden" title={identity.displayName} aria-hidden="true">
             {identity.initials}
           </span>
           <span className="hidden max-w-36 truncate text-sm font-semibold text-muted-foreground sm:inline-block" title={identity.displayName}>
@@ -58,7 +58,7 @@ export function LandingAuthActions({ placement }: LandingAuthActionsProps) {
     }
 
     return (
-      <Button asChild size={placement === "hero" ? "lg" : "default"}>
+      <Button asChild variant={placement === "hero" ? "outline" : "default"} size={placement === "hero" ? "lg" : "default"}>
         <Link href={destination}>
           {placement === "hero" ? "Tiếp tục vào ứng dụng" : "Tiếp tục trong ứng dụng"}
           <ArrowRightIcon data-icon="inline-end" aria-hidden="true" />
@@ -70,7 +70,7 @@ export function LandingAuthActions({ placement }: LandingAuthActionsProps) {
   if (placement === "header") {
     return (
       <>
-        <Button asChild variant="ghost" className="hidden sm:inline-flex">
+        <Button asChild variant="ghost" className="hidden! sm:inline-flex!">
           <Link href="/dang-nhap">
             <ArrowRightEndOnRectangleIcon data-icon="inline-start" aria-hidden="true" />
             Đăng nhập
@@ -78,7 +78,7 @@ export function LandingAuthActions({ placement }: LandingAuthActionsProps) {
         </Button>
         <Button asChild>
           <Link href="/dang-ky">
-            <UserPlusIcon data-icon="inline-start" aria-hidden="true" />
+            <UserPlusIcon className="max-[380px]:hidden" data-icon="inline-start" aria-hidden="true" />
             Tạo tài khoản
           </Link>
         </Button>
@@ -88,7 +88,7 @@ export function LandingAuthActions({ placement }: LandingAuthActionsProps) {
 
   if (placement === "hero") {
     return (
-      <Button asChild size="lg">
+      <Button asChild size="lg" variant="outline">
         <Link href="/dang-nhap">
           <ArrowRightEndOnRectangleIcon data-icon="inline-start" aria-hidden="true" />
           Đăng nhập

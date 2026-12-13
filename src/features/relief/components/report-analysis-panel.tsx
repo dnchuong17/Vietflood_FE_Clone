@@ -1,5 +1,6 @@
 "use client";
 
+import { Card, Col, Progress, Row, Statistic } from "antd";
 import { Button } from "@/components/ui/button";
 import { ChartBarIcon, DocumentTextIcon, CheckCircleIcon, MapPinIcon } from "@heroicons/react/24/outline";
 import { Badge } from "@/components/ui/badge";
@@ -45,16 +46,18 @@ export function ReportAnalysisPanel({ analysis, areas, selectedArea, onSelectAre
       </div>
       <Badge variant="outline">Quản trị · Chỉ đọc</Badge>
     </div>
-    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border xl:grid-cols-4">
-      {metrics.map(({ id, label, value, hint, icon: Icon, tone }) => <div key={id} className="grid min-w-0 grid-rows-subgrid row-span-3 gap-1 bg-card p-3 sm:p-5">
-        <div className="flex items-start justify-between gap-2">
-          <p className="text-sm font-medium text-muted-foreground">{label}</p>
-          <Icon className={`hidden size-5 shrink-0 sm:block ${tone}`} aria-hidden="true" />
-        </div>
-        <p data-testid={`analysis-${id}`} className="text-2xl sm:text-3xl font-bold tabular-nums tracking-tight text-card-foreground">{number.format(value)}</p>
-        <p className="text-xs leading-5 text-muted-foreground">{hint}</p>
-      </div>)}
-    </div>
+    <Row gutter={[12, 12]}>
+      {metrics.map(({ id, label, value, hint, icon: Icon, tone }) => (
+        <Col key={id} span={12} xl={6} className="min-w-0">
+          <Card size="small" className="atlas-metric h-full" styles={{ body: { borderTop: `3px solid ${id === "resolved" ? "var(--success)" : id === "locations" ? "var(--atlas-teal)" : "var(--primary)"}`, borderRadius: "inherit" } }}>
+            <Statistic title={<span className="flex items-center justify-between gap-1 text-sm text-muted-foreground">
+              {label}<Icon className={`hidden size-5 shrink-0 sm:block ${tone}`} aria-hidden="true" />
+            </span>} value={value} formatter={() => <span className="font-semibold tabular-nums" data-testid={`analysis-${id}`}>{number.format(value)}</span>} />
+            <p className="mt-1 text-xs leading-5 text-muted-foreground">{hint}</p>
+          </Card>
+        </Col>
+      ))}
+    </Row>
 
     <ReportAreaChart areas={areas} total={analysis.total} selectedArea={selectedArea} onSelectArea={onSelectArea} />
 
@@ -66,7 +69,9 @@ export function ReportAnalysisPanel({ analysis, areas, selectedArea, onSelectAre
           {statusOrder.map(status => <Button variant="ghost" key={status} type="button" aria-label={`Lọc trạng thái ${getReportStatusLabel(status)}`} aria-pressed={selectedStatus === status}
             onClick={() => onSelectStatus(status)} className="group block h-auto w-full whitespace-normal text-foreground rounded-lg border border-transparent p-2.5 text-left transition-colors hover:border-border hover:bg-accent aria-pressed:font-semibold aria-pressed:border-primary aria-pressed:bg-primary/5">
             <span className="flex items-center justify-between gap-3 text-sm"><span>{getReportStatusLabel(status)}</span><span className="font-semibold tabular-nums">{number.format(analysis.statuses[status])}</span></span>
-            <span aria-hidden="true" className="mt-2 block h-1.5 overflow-hidden rounded-full bg-muted"><span className={`block h-full rounded-full ${status === "rejected" ? "bg-muted-foreground" : status === "resolved" ? "bg-success" : "bg-primary"}`} style={{ width: `${analysis.total ? analysis.statuses[status] / analysis.total * 100 : 0}%` }} /></span>
+            <Progress aria-hidden="true" size="small" showInfo={false}
+              percent={analysis.total ? analysis.statuses[status] / analysis.total * 100 : 0}
+              strokeColor={status === "rejected" ? "var(--muted-foreground)" : status === "resolved" ? "var(--success)" : "var(--primary)"} />
           </Button>)}
         </div>
         {analysis.statuses.unknown > 0 ? <p className="mt-3 text-xs text-muted-foreground">Chưa rõ trạng thái: {number.format(analysis.statuses.unknown)} báo cáo (vẫn tính trong tổng).</p> : null}

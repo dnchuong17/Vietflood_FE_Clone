@@ -1,5 +1,6 @@
 "use client";
 
+import { Statistic, Timeline } from "antd";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -318,20 +319,17 @@ export function IncidentDetail({ incidentId }: { incidentId: string }) {
                   </p>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div className="grid gap-3 text-center sm:grid-cols-3">
+                  <div className="grid gap-3 sm:grid-cols-3">
                     {[
                       ["Đường bị chặn", incident.blockedRoadReports],
                       ["Người mắc kẹt", incident.strandedPeopleReports],
                       ["Xe mắc kẹt", incident.strandedVehicleReports],
                     ].map(([label, count]) => (
-                      <div key={label} className="rounded-lg bg-muted p-3">
-                        <p className="text-2xl font-bold tabular-nums">
-                          {count}
-                        </p>
-                        <p className="text-xs">
-                          báo cáo đề cập {String(label).toLowerCase()}
-                        </p>
-                      </div>
+                      <Statistic
+                        key={label}
+                        title={`báo cáo đề cập ${String(label).toLowerCase()}`}
+                        value={count}
+                      />
                     ))}
                   </div>
                   {incident.summaryStale ? (
@@ -478,29 +476,27 @@ export function IncidentDetail({ incidentId }: { incidentId: string }) {
                   <CardTitle>Lịch sử xử lý</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <ol className="space-y-4">
-                    {history.items.map((event) => (
-                      <li
-                        key={event.id}
-                        className="border-l-2 border-border pl-3"
-                      >
-                        <p className="text-sm font-semibold">
-                          {AUDIT_LABELS[event.action] ?? "Cập nhật sự cố"}
-                        </p>
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          {incidentDate(event.created_at)} ·{" "}
-                          {event.actor_id
-                            ? `Người phụ trách #${event.actor_id}`
-                            : event.action === "report.archived"
-                              ? "Chưa ghi nhận người thao tác"
-                              : "Hệ thống"}
-                        </p>
-                        {event.reason ? (
-                          <p className="mt-1 text-sm">{event.reason}</p>
-                        ) : null}
-                      </li>
-                    ))}
-                  </ol>
+                  <Timeline
+                    items={history.items.map((event) => ({
+                      key: event.id,
+                      content: (
+                        <div className="[overflow-wrap:anywhere]">
+                          <p className="font-semibold">
+                            {AUDIT_LABELS[event.action] ?? "Cập nhật sự cố"}
+                          </p>
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            {incidentDate(event.created_at)} ·{" "}
+                            {event.actor_id
+                              ? `Người phụ trách #${event.actor_id}`
+                              : event.action === "report.archived"
+                                ? "Chưa ghi nhận người thao tác"
+                                : "Hệ thống"}
+                          </p>
+                          {event.reason ? <p className="mt-1">{event.reason}</p> : null}
+                        </div>
+                      ),
+                    }))}
+                  />
                   {history.nextCursor ? (
                     <Button variant="ghost" onClick={() => void moreHistory()}>
                       Tải thêm lịch sử
@@ -802,7 +798,7 @@ function FactList({
               <Button
                 variant="ghost"
                 type="button"
-                className="h-auto min-h-0 p-0 text-xs font-medium text-primary underline underline-offset-4"
+                className="text-primary underline underline-offset-4"
                 onClick={() => onSource(f.reportId)}
               >
                 Báo cáo #{f.reportId}

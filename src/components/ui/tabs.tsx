@@ -30,6 +30,9 @@ function Tabs({ ref, id, value, defaultValue, onValueChange, className, children
   const list = parts.find(part => React.isValidElement(part) && part.type === TabsList)
   const panels = parts.filter((part): part is React.ReactElement<ContentProps> =>
     React.isValidElement(part) && part.type === TabsContent)
+  const triggers = React.Children.toArray(React.isValidElement<DivProps>(list) ? list.props.children : null)
+    .filter((part): part is React.ReactElement<React.ComponentProps<typeof TabsTrigger>> =>
+      React.isValidElement(part) && part.type === TabsTrigger)
   const vertical = orientation === "vertical"
   const [local, setLocal] = React.useState(defaultValue)
   const active = value ?? local ?? panels[0]?.props.value
@@ -50,10 +53,11 @@ function Tabs({ ref, id, value, defaultValue, onValueChange, className, children
         data-orientation={orientation}
         tabPlacement={vertical ? "start" : "top"}
         className={cn("group/tabs gap-2", className)}
-        renderTabBar={() => <>{list}</>}
+        renderTabBar={vertical || activationMode === "manual" ? () => <>{list}</> : undefined}
         items={panels.map(panel => ({
           key: panel.props.value,
-          label: panel.props.value,
+          label: triggers.find(tab => tab.props.value === panel.props.value)?.props.children ?? panel.props.value,
+          disabled: triggers.find(tab => tab.props.value === panel.props.value)?.props.disabled,
           forceRender: panel.props.forceMount,
           destroyOnHidden: !panel.props.forceMount,
           children: panel,
@@ -68,7 +72,7 @@ const tabsListVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-muted",
+        default: "border-b border-border",
         line: "gap-1 bg-transparent",
       },
     },

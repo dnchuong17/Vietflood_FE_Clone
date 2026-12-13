@@ -1,5 +1,6 @@
 "use client";
 
+import { Progress } from "antd";
 import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, LabelList, Rectangle, ResponsiveContainer, Tooltip, XAxis, YAxis, type BarShapeProps } from "recharts";
 import { Button } from "@/components/ui/button";
@@ -73,7 +74,9 @@ export function ReportAreaChart({ areas, total, selectedArea, onSelectArea }: Pr
               className="flex h-auto min-h-16 w-full whitespace-normal text-foreground items-start gap-3 rounded-xl border border-transparent bg-muted/30 p-3 text-left transition-colors hover:border-primary/30 hover:bg-accent aria-pressed:border-primary aria-pressed:bg-primary/10">
               <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-background text-xs font-bold tabular-nums text-muted-foreground">{index + 1}</span>
               <span className="min-w-0 flex-1"><span className="block text-sm font-semibold [overflow-wrap:anywhere]">{area.label}</span>
-                <span className="mt-1 block text-xs leading-5 text-muted-foreground">{number.format(area.open)} chưa hoàn tất</span></span>
+                <span className="mt-1 block text-xs leading-5 text-muted-foreground">{number.format(area.open)} chưa hoàn tất</span>
+                <Progress size="small" showInfo={false} aria-hidden="true" percent={total ? area.total / total * 100 : 0} />
+              </span>
               <span className="shrink-0 text-right"><span className="block text-lg font-bold tabular-nums">{number.format(area.total)}</span>
                 <span className="text-xs tabular-nums text-muted-foreground">{total ? number.format(Math.round(area.total / total * 100)) : 0}%</span></span>
             </Button>

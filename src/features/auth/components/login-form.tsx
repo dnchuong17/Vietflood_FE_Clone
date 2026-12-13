@@ -12,7 +12,8 @@ import {
 import { useGlobalAlert } from "@/components/feedback/global-alert-provider";
 import { LoadingBar } from "@/components/feedback/loading-bar";
 import { Button } from "@/components/ui/button";
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Form } from "antd";
+import { FieldGroup } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { getDefaultRouteForRole } from "@/features/app-shell/lib/tabs";
 import { signIn } from "@/features/auth/api/sign-in";
@@ -26,8 +27,7 @@ const styles = {
   "form": "workspace-stack",
   "fields": "gap-4",
   "fieldGrid": "grid min-w-0 gap-4 sm:grid-cols-2",
-  "fieldLabel": "text-sm font-medium text-foreground [&>span]:font-normal [&>span]:text-muted-foreground",
-  "inputShell": "flex min-w-0 items-center gap-1 rounded-xl border border-input bg-background pr-1 focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30",
+  "inputShell": "flex min-w-0 items-center gap-1 rounded-lg border border-input bg-card pr-1 focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30",
   "input": "min-w-0 border-0 bg-transparent shadow-none focus-visible:ring-0",
   "eyeButton": "grid size-11 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring [&>svg]:size-5",
   "primaryButton": "mt-2 min-h-11 w-full justify-between",
@@ -49,8 +49,8 @@ export function LoginForm() {
   const resetLoginForm = useAuthFormStore((state) => state.resetLoginForm);
   const [showPassword, setShowPassword] = useState(false);
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function handleSubmit() {
+    if (isSubmitting) return;
 
     if (!login.loginName.trim() || !login.secret.trim()) {
       showAlert({
@@ -94,10 +94,9 @@ export function LoginForm() {
   }
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit}>
+    <Form layout="vertical" className={styles.form} onFinish={handleSubmit}>
       <FieldGroup className={styles.fields}>
-        <Field>
-          <FieldLabel className={styles.fieldLabel} htmlFor="login-username">Tên đăng nhập</FieldLabel>
+        <Form.Item className="mb-0 min-w-0" htmlFor="login-username" label={<> Tên đăng nhập</>} required>
           <div className={styles.inputShell}>
             <Input
               className={styles.input}
@@ -111,10 +110,9 @@ export function LoginForm() {
               required
             />
           </div>
-        </Field>
+        </Form.Item>
 
-        <Field>
-          <FieldLabel className={styles.fieldLabel} htmlFor="login-password">Mật khẩu</FieldLabel>
+        <Form.Item className="mb-0 min-w-0" htmlFor="login-password" label={<> Mật khẩu</>} required>
           <div className={styles.inputShell}>
             <Input
               className={styles.input}
@@ -131,7 +129,7 @@ export function LoginForm() {
               {showPassword ? <EyeSlashIcon aria-hidden="true" /> : <EyeIcon aria-hidden="true" />}
             </Button>
           </div>
-        </Field>
+        </Form.Item>
 
         <Button type="submit" className={styles.primaryButton} disabled={isSubmitting}>
           <span>{isSubmitting ? "Đang đăng nhập..." : "Đăng nhập"}</span>
@@ -150,6 +148,6 @@ export function LoginForm() {
           <Link href="/dang-ky" className={styles.switchLink}>Tạo tài khoản</Link>
         </p>
       </FieldGroup>
-    </form>
+    </Form>
   );
 }

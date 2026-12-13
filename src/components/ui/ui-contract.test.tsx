@@ -60,7 +60,7 @@ const contrast = (a: string, b: string) => {
 
 describe("shared UI contract", () => {
   it("keeps default buttons primary, all existing variants and all sizes", () => {
-    expect(buttonVariants()).toContain("bg-primary");
+    expect(render(<Button>Lưu</Button>)).toContain("ant-btn-primary");
     for (const variant of ["default", "secondary", "outline", "ghost", "destructive"] as const) {
       const html = render(<Button variant={variant} disabled type="submit">Lưu thay đổi</Button>);
       expect(html).toContain('disabled=""');
@@ -91,7 +91,8 @@ describe("shared UI contract", () => {
     expect(html).toContain('aria-invalid="true"');
     expect(html).toContain('rows="4"');
     expect(html).toContain("Đường Nguyễn Thị Minh Khai");
-    expect(html.match(/bg-card/g)).toHaveLength(2);
+    expect(html.match(/ant-input-outlined/g)).toHaveLength(2);
+    expect(html).toContain("ant-input-status-error");
     expect(html.match(/focus-visible:outline-ring/g)).toHaveLength(2);
     expect(html).not.toMatch(/(?:class="| )bg-transparent(?: |")/);
   });
@@ -102,7 +103,7 @@ describe("shared UI contract", () => {
     expect(html).toContain('data-size="sm"');
     expect(html).toContain('disabled=""');
     expect(html).toContain("Chọn tỉnh thành");
-    expect(html).toContain("bg-card");
+    expect(html).toContain("ant-select-outlined");
   });
 
   it("retains checked, mixed and disabled choice states", () => {
@@ -129,7 +130,8 @@ describe("shared UI contract", () => {
   });
 
   it("keeps warning text readable on a translucent dark badge, not the solid-warning foreground", () => {
-    expect(badgeVariants({ variant: "warning" })).toContain("dark:text-warning");
+    expect(render(<Badge variant="warning">Cảnh báo</Badge>)).toContain("ant-tag-warning");
+    expect(css).toContain(".dark .ant-tag.vf-status-warning");
   });
 
   it("passes vertical orientation to Ant Design, retaining selected tab and panel semantics", () => {
@@ -173,7 +175,7 @@ describe("shared UI contract", () => {
     expect(html).toContain('aria-labelledby=');
     expect(html).toContain('aria-describedby=');
     expect(html).toContain('aria-busy="true"');
-    expect(html).toContain("bg-destructive");
+    expect(html).toContain("ant-btn-dangerous");
     expect(html.match(/disabled=""/g)).toHaveLength(2);
     expect(render(<ConfirmDialog isOpen={false} title="Ẩn" description="Ẩn" onConfirm={() => {}} onCancel={() => {}} />)).toBe("");
   });
@@ -219,14 +221,14 @@ describe("shared UI contract", () => {
       expect(css).toContain(`.${name} {`);
     }
     expect(css).not.toMatch(/(?:linear|radial)-gradient\(/);
-    expect(css).toContain("--radius-sm: 0.5rem");
-    expect(css).toContain("--radius-md: 0.75rem");
-    expect(css).toContain("--radius-xl: 1rem");
+    expect(css).toContain("--radius-sm: 0.25rem");
+    expect(css).toContain("--radius-md: 0.375rem");
+    expect(css).toContain("--radius-xl: 0.75rem");
   });
 
   it.each([false, true])("meets token text and control contrast in dark=%s", (dark) => {
     const t = theme(dark);
-    expect(t.primary).toBe(dark ? "#7DC7F4" : "#1266A8");
+    expect(t.primary).toBe(dark ? "#69B1FF" : "#0958D9");
     const surface = dark ? t.card : "#FFFFFF";
     for (const [a, b] of [[t.foreground, surface], [t["muted-foreground"], surface], [t["primary-foreground"], t.primary]]) {
       expect(contrast(a, b)).toBeGreaterThanOrEqual(4.5);

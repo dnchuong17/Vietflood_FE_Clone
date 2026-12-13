@@ -103,9 +103,9 @@ test.describe('admin report analytics', () => {
     await expect(notice).toBeVisible();
     await expect(notice).toContainText(/2/); // two repeated rows
     await expect(notice).toContainText(/1/); // one conflicting ID
-    await expect(page.locator('article[data-report-id="201"]')).toHaveCount(1);
-    await expect(page.locator('article[data-report-id="201"]')).toContainText(candidateDescription);
-    await expect(page.locator('article[data-report-id="201"]')).toContainText('Chờ xử lý');
+    await expect(page.locator('[data-report-id="201"]')).toHaveCount(1);
+    await expect(page.locator('[data-report-id="201"]')).toContainText(candidateDescription);
+    await expect(page.locator('[data-report-id="201"]')).toContainText('Chờ xử lý');
     await expect(page.getByText('SYNTHETIC conflicting later payload', { exact: true })).toHaveCount(0);
     const panel = page.getByTestId('report-analysis-panel');
     await expect(panel.getByRole('button', { name: /^Xem báo cáo tại / })).toHaveCount(4);
@@ -114,8 +114,8 @@ test.describe('admin report analytics', () => {
     await expect(page.getByText('Cách đếm và giới hạn chống trùng', { exact: true })).toHaveCount(0);
     await expect(page.getByRole('link', { name: /^Đối chiếu #/ })).toHaveCount(0);
     for (const id of [201, 202, 206, 207]) {
-      await expect(page.locator(`article[data-report-id="${id}"]`)).toHaveCount(1);
-      await expect(page.locator(`article[data-report-id="${id}"] a[href="/bao-cao/${id}"]`)).toBeVisible();
+      await expect(page.locator(`[data-report-id="${id}"]`)).toHaveCount(1);
+      await expect(page.locator(`[data-report-id="${id}"] a[href="/bao-cao/${id}"]`)).toBeVisible();
     }
     await expect(page.locator('html')).toHaveClass(colorScheme === 'dark' ? /dark/ : /light/);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
@@ -195,7 +195,7 @@ test.describe('admin report analytics', () => {
       await expect(page.getByTestId('analysis-urgent')).toHaveCount(0);
       await expect(page.getByRole('button', { name: 'Chỉ xem báo cáo khẩn cấp', exact: true })).toHaveCount(0);
       await expect(page.getByText('Khẩn cấp', { exact: true })).toHaveCount(0);
-      const ids = await page.locator('article[data-report-id]').evaluateAll(elements => elements.map(element => element.getAttribute('data-report-id')));
+      const ids = await page.locator('[data-report-id]').evaluateAll(elements => elements.map(element => element.getAttribute('data-report-id')));
       const locations = await places.getByRole('button').allTextContents();
       const provinces = await chart.getByTestId('area-ranking-item').allTextContents();
       await chart.getByRole('button', { name: 'Phường/xã', exact: true }).click();
@@ -285,7 +285,7 @@ test.describe('admin report analytics', () => {
     await page.goto('/cuu-tro');
     await expect(page.getByText(/Đang tải báo cáo/).first()).toBeVisible();
     for (const id of ['total', 'resolved', 'open', 'locations']) await expect(page.getByTestId(`analysis-${id}`)).toHaveCount(0);
-    await expect(page.locator('article[data-report-id]')).toHaveCount(0);
+    await expect(page.locator('[data-report-id]')).toHaveCount(0);
     await expect(page.getByText(/^0\s*\/\s*0\s+báo cáo$/)).toHaveCount(0);
     scenario.mode = 'error'; dataset.release();
     await expect(page.getByText(/SYNTHETIC reports outage/).first()).toBeVisible();
@@ -332,21 +332,21 @@ test.describe('admin report analytics', () => {
     dataset.rows = [...many, { ...many[0] }];
     await page.goto('/cuu-tro');
     await metrics(page, 15, 0, 15, 1);
-    await expect(page.locator('article[data-report-id]')).toHaveCount(12);
+    await expect(page.locator('[data-report-id]')).toHaveCount(12);
     await counter(page, 15, 15);
-    const first = await page.locator('article[data-report-id]').evaluateAll(elements => elements.map(element => Number(element.getAttribute('data-report-id'))));
+    const first = await page.locator('[data-report-id]').evaluateAll(elements => elements.map(element => Number(element.getAttribute('data-report-id'))));
     expect(new Set(first).size).toBe(12);
     const before = reportReads(scenario.requests);
     await expect(page.getByRole('button', { name: 'Trang báo cáo trước', exact: true })).toBeDisabled();
     await page.getByRole('button', { name: 'Trang báo cáo sau', exact: true }).click();
-    await expect(page.locator('article[data-report-id]')).toHaveCount(3);
+    await expect(page.locator('[data-report-id]')).toHaveCount(3);
     await counter(page, 15, 15);
     await metrics(page, 15, 0, 15, 1);
-    const last = await page.locator('article[data-report-id]').evaluateAll(elements => elements.map(element => Number(element.getAttribute('data-report-id'))));
+    const last = await page.locator('[data-report-id]').evaluateAll(elements => elements.map(element => Number(element.getAttribute('data-report-id'))));
     expect([...first, ...last].sort((a, b) => a - b)).toEqual(many.map(report => report.id!));
     await expect(page.getByRole('button', { name: 'Trang báo cáo sau', exact: true })).toBeDisabled();
     await page.getByRole('button', { name: 'Trang báo cáo trước', exact: true }).click();
-    await expect(page.locator('article[data-report-id]')).toHaveCount(12);
+    await expect(page.locator('[data-report-id]')).toHaveCount(12);
     await counter(page, 15, 15);
     expect(reportReads(scenario.requests)).toBe(before);
   });

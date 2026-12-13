@@ -155,7 +155,7 @@ if(require.main===module) (async()=>{
         if(route==='/cuu-tro')s.state.reports.push({...s.state.reports[0],id:102,description:'SYNTHETIC other province report',province:provinces[1].name,ward:wards[2].name});
         try{await page.goto(base+route);await page.locator('#'+prefix+'-province').waitFor();await pause(300);
           if(route==='/cuu-tro') {
-            const rendered=async expected=>page.waitForFunction(ids=>JSON.stringify(Array.from(document.querySelectorAll('article[data-report-id]'),el=>Number(el.dataset.reportId)).sort((a,b)=>a-b))===JSON.stringify(ids),expected);
+            const rendered=async expected=>page.waitForFunction(ids=>JSON.stringify(Array.from(document.querySelectorAll('[data-report-id]'),el=>Number(el.dataset.reportId)).sort((a,b)=>a-b))===JSON.stringify(ids),expected);
             await rendered([101,102]);const before=requests.filter(r=>!r.catalogue).length;await picker(page,prefix);await rendered([101,102]);
             await picture(page,label+'-'+prefix);await page.getByRole('button',{name:'Áp dụng bộ lọc',exact:true}).click();await rendered([101]);
             await page.getByText(/^1\s*\/\s*2\s+báo cáo$/).first().waitFor();assert.equal(requests.filter(r=>!r.catalogue).length,before,'Relief filtering must be client-side, not incident/report requests');

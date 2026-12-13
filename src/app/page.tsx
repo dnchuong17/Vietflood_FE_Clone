@@ -35,10 +35,10 @@ export default function LandingPage() {
     <div className="min-h-screen overflow-x-clip bg-background text-foreground">
       <a href="#main-content" className="skip-link">Chuyển đến nội dung chính</a>
       <header className="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur-xl">
-        <div className="mx-auto flex min-h-[72px] max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6">
+        <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-1 px-2 sm:gap-3 sm:px-6">
           <Link href="/" className="inline-flex min-h-11 shrink-0 items-center gap-2.5 font-bold" aria-label="Trang chủ VietFlood">
-            <span className="grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground"><ShieldCheckIcon className="size-6" aria-hidden="true" /></span>
-            <span className="text-lg">VietFlood<span className="mt-0.5 hidden text-[9px] uppercase tracking-[0.18em] text-muted-foreground sm:block">Cùng cộng đồng ứng phó</span></span>
+            <span className="grid size-8 place-items-center rounded-xl bg-primary text-primary-foreground"><ShieldCheckIcon className="size-6" aria-hidden="true" /></span>
+            <span className="text-sm sm:text-lg">VietFlood<span className="mt-0.5 hidden text-[9px] uppercase tracking-[0.18em] text-muted-foreground sm:block">Cùng cộng đồng ứng phó</span></span>
           </Link>
           <nav className="hidden items-center gap-2 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center text-sm font-semibold text-muted-foreground lg:flex" aria-label="Điều hướng trang giới thiệu">
             <Button asChild variant="ghost" className="px-2"><a href="#features">Năng lực</a></Button><Button asChild variant="ghost" className="px-2"><a href="#roles">Cộng đồng</a></Button><Button asChild variant="ghost" className="px-2"><a href="#workflow">Cách hoạt động</a></Button>
@@ -47,56 +47,93 @@ export default function LandingPage() {
         </div>
       </header>
       <main id="main-content" tabIndex={-1}>
-        <section className="relative isolate overflow-hidden border-b border-border">
-          <div className="mx-auto grid max-w-[1440px] items-center gap-10 px-4 py-10 sm:px-6 sm:py-12 lg:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)] lg:gap-12">
-            <LandingHeroMotion className="min-w-0 max-w-xl">
-              <p className="mb-3 text-sm font-semibold text-primary">Ứng phó ngập lụt cùng VietFlood</p>
-              <h1 className="text-balance text-[clamp(1.75rem,9vw,2.25rem)] leading-[1.2] font-bold tracking-tight sm:text-5xl lg:text-[clamp(2.5rem,3.6vw,3rem)]">Theo dõi ngập lụt.<br /><span className="text-primary">Cùng nhau an toàn.</span></h1>
-              <p className="mt-4 max-w-md text-base leading-7 text-pretty text-muted-foreground">Xem mưa và gió trên bản đồ. Khi ở nơi an toàn, bạn có thể gửi vị trí và hình ảnh để đội ứng cứu nắm tình hình.</p>
-              <div className="mt-6 flex flex-wrap items-center gap-3 [&_a]:max-w-full [&_a]:whitespace-normal"><Button asChild size="lg"><Link href="/trang-chu"><MapPinIcon aria-hidden="true" />Mở bản đồ hiện trường<ArrowRightIcon aria-hidden="true" /></Link></Button><div className="[&_a]:bg-transparent [&_a]:text-primary [&_a]:shadow-none [&_a:hover]:bg-accent"><LandingAuthActions placement="hero" /></div></div>
-              <p className="mt-4 text-xs leading-5 text-muted-foreground">Đăng nhập để gửi báo cáo và sử dụng các công cụ theo vai trò.</p>
-            </LandingHeroMotion>
-            <LandingHeroMotion className="min-w-0" direction="left" delay={0.12}>
-              <div className="overflow-hidden rounded-2xl border border-[#24465b] bg-[var(--operations-navy)] text-white" data-testid="landing-operations-preview">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 p-4 sm:p-5">
-                  <h2 className="text-base font-semibold">Hiện trường và điểm hỗ trợ</h2>
-                  <span className="text-xs font-semibold text-[var(--operations-teal)]">GIAO DIỆN MINH HỌA</span>
-                </div>
-                <div className="operations-grid relative aspect-[5/3] overflow-hidden" aria-label="Sơ đồ minh họa vị trí báo cáo, không phải dữ liệu trực tiếp" role="img">
-                  <svg viewBox="0 0 600 360" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-                    <path d="M-30 230L110 160 240 185 330 50 630 90" fill="none" stroke="#173e53" strokeWidth="100" />
-                    <path d="M-30 230L110 160 240 185 330 50 630 90" fill="none" stroke="#25647a" strokeWidth="2" />
-                    <path d="M340 -30C270 100 390 130 320 240S340 340 300 400" fill="none" stroke="#12546a" strokeWidth="55" />
-                    <g fill="none" stroke="#598496" strokeWidth="2" opacity=".45"><path d="M0 85L600 280M-40 320L630 150M160 0L40 360M470 0L400 360M0 40L600 100M30 220L550 360" /></g>
-                    <g fill="none" stroke="#57e0cf" strokeWidth="2" strokeDasharray="6 6"><path d="M170 110L240 185 400 240" /></g>
-                    <g fill="#b0ceda" fontSize="11" fontFamily="sans-serif"><text x="45" y="250">KHU DÂN CƯ</text><text x="420" y="65">ĐIỂM HỖ TRỢ</text><text x="350" y="180" transform="rotate(70 350 180)">SÔNG</text></g>
+        <section className="atlas-hero relative isolate grid overflow-hidden text-foreground lg:grid-cols-[45%_55%]">
+          <LandingHeroMotion className="relative z-10 mx-auto w-full max-w-xl px-4 pt-8 sm:px-8 lg:my-auto lg:mr-0 lg:py-14">
+            <p className="mb-4 flex items-center gap-2 text-sm font-semibold text-[var(--atlas-teal)]">
+              <SignalIcon className="size-5" aria-hidden="true" />Ứng phó ngập lụt cùng VietFlood
+            </p>
+            <h1 className="text-[clamp(1.7rem,8.5vw,3.25rem)] leading-[1.2] font-bold tracking-tight lg:text-[clamp(2rem,3.45vw,3.25rem)]">
+              Theo dõi ngập lụt.<br /><span className="text-[var(--atlas-teal)]">Cùng nhau an toàn.</span>
+            </h1>
+            <p className="mt-4 max-w-md text-pretty text-base leading-7 text-muted-foreground">Xem mưa và gió trên bản đồ. Khi ở nơi an toàn, bạn có thể gửi vị trí và hình ảnh để đội ứng cứu nắm tình hình.</p>
+            <div className="mt-6 flex flex-wrap items-center gap-3 [&_a]:max-w-full [&_a]:whitespace-normal">
+              <Button asChild size="lg">
+                <Link href="/trang-chu"><MapPinIcon aria-hidden="true" />Mở bản đồ hiện trường<ArrowRightIcon aria-hidden="true" /></Link>
+              </Button>
+              <LandingAuthActions placement="hero" />
+            </div>
+            <p className="mt-4 text-xs leading-5 text-muted-foreground">Đăng nhập để gửi báo cáo và sử dụng các công cụ theo vai trò.</p>
+          </LandingHeroMotion>
+          <LandingHeroMotion className="relative my-6 mx-4 min-w-0 sm:mx-8 lg:my-9 lg:ml-3 lg:mr-10 lg:min-h-[425px]" direction="left" delay={0.12}>
+            <div className="relative flex h-full min-h-80 flex-col justify-between gap-12 p-3 sm:p-6 text-white" data-testid="landing-operations-preview">
+              <Link href="/trang-chu" aria-label="Xem bản đồ hiện trường" className="atlas-map group absolute inset-0 overflow-hidden rounded-3xl">
+                <div role="img" aria-label="Sơ đồ minh họa vị trí báo cáo, không phải dữ liệu trực tiếp" className="absolute inset-0">
+                  <svg viewBox="0 0 800 500" className="size-full" preserveAspectRatio="none" aria-hidden="true">
+                    <defs>
+                      <pattern id="river-district" width="108" height="86" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)">
+                        <rect width="108" height="86" fill="#fffef8" />
+                        <rect x="3" y="3" width="58" height="36" rx="4" fill="#dce7e4" />
+                        <rect x="66" y="3" width="39" height="36" rx="4" fill="#e9e8d8" />
+                        <rect x="3" y="44" width="102" height="39" rx="4" fill="#e4ebe9" />
+                        <path d="M24 4V38 M42 44V82 M67 44V82" stroke="#fff" strokeWidth="3" />
+                      </pattern>
+                      <path id="river-channel" d="M-60 450 C150 420 246 210 380 257 S585 290 594 161 S740 49 872 10" />
+                      <path id="crossings" d="M-20 110 L265 180 425 93 820 344 M110 530 L265 180 190 -40 M420 520 L564 290 655 70 612 -30" />
+                    </defs>
+                    <rect width="800" height="500" fill="url(#river-district)" />
+                    <path fill="#aedcbd" d="M0 203L117 167 198 216 168 292 0 334ZM370 0H506L459 97 382 68ZM659 316L800 362V500H740Z" />
+                    <g fill="none">
+                      <path d="M425 284 Q368 422 238 550 M528 219 Q460 218 353 -42" stroke="#7ecde0" strokeWidth="22" />
+                      <use href="#river-channel" stroke="#fff" strokeWidth="104" />
+                      <use href="#river-channel" stroke="#63c5dd" strokeWidth="94" />
+                      <use href="#river-channel" stroke="#1688b0" strokeWidth="64" />
+                      <use href="#river-channel" stroke="#8ce3ee" strokeWidth="2" strokeDasharray="14 12" />
+                      <use href="#crossings" stroke="#a7bdbf" strokeWidth="19" />
+                      <use href="#crossings" stroke="#fffdf8" strokeWidth="14" />
+                      <path d="M268 180L425 93 611 211 564 290" stroke="#064a76" strokeWidth="5" strokeDasharray="10 7" />
+                    </g>
                   </svg>
-                  <LandingPulseMarker className="left-[28%] top-[29%] bg-[#ff876f] shadow-[0_0_0_8px_#ff876f22]" />
-                  <LandingPulseMarker className="left-[65%] top-[64%] bg-[#57e0cf] shadow-[0_0_0_8px_#57e0cf22]" />
-                  <div className="absolute inset-x-0 bottom-0 flex flex-wrap gap-x-4 gap-y-1 bg-[var(--operations-navy)] px-4 py-2 text-xs"><span className="flex items-center gap-2"><span className="size-2 rounded-full bg-[#ff876f]" />Cần xác minh</span><span className="flex items-center gap-2"><span className="size-2 rounded-full bg-[#57e0cf]" />Điểm hỗ trợ</span></div>
+                  <LandingPulseMarker className="top-[36%] left-[33.5%] -mt-1.5 -ml-1.5 bg-[#cc5216] ring-2 ring-white shadow-[0_0_0_18px_#ff986633]" />
+                  <LandingPulseMarker className="top-[58%] left-[70.5%] -mt-1.5 -ml-1.5 bg-[#007870] ring-2 ring-white shadow-[0_0_0_18px_#36e7ce33]" />
                 </div>
-                <div className="grid gap-3 border-t border-white/10 p-4 sm:grid-cols-2 sm:p-5"><div><p className="text-xs font-semibold text-white/60">Luồng phối hợp</p><p className="mt-2 text-sm font-bold">Ghi nhận → Xác minh → Hỗ trợ</p><div className="mt-3 h-1 rounded-full bg-white/10"><LandingProgressBar width="68%" /></div></div><p className="text-xs leading-5 text-white/80">Sơ đồ mô tả cách phối hợp. Không hiển thị số liệu sự cố hoặc vị trí thực tế.</p></div>
+                <ArrowRightIcon className="absolute top-4 right-4 size-11 rounded-full border border-white/50 bg-[#0B304F] text-white p-3 group-hover:bg-[#0958d9] sm:top-8 sm:right-8" aria-hidden="true" />
+              </Link>
+              <div className="pointer-events-none relative mr-12 w-fit rounded-lg bg-[#0B304F] px-3 py-2 max-sm:leading-tight">
+                <p className="text-xs font-semibold tracking-wider text-[#91caff]">GIAO DIỆN MINH HỌA</p>
+                <h2 className="mt-1 text-sm font-semibold max-sm:sr-only">Hiện trường và điểm hỗ trợ</h2>
               </div>
-            </LandingHeroMotion>
+              <div className="pointer-events-none relative flex w-fit flex-wrap gap-x-4 gap-y-1 rounded-lg bg-card text-foreground px-3 py-2 text-xs">
+                <span className="flex items-center gap-2"><span className="size-2 rounded-full bg-[#cc5216]" />Cần xác minh</span>
+                <span className="flex items-center gap-2"><span className="size-2 rounded-full bg-[#007870]" />Điểm hỗ trợ</span>
+              </div>
+            </div>
+          </LandingHeroMotion>
+          <div className="col-span-full border-t border-white/15 bg-[#0B304F] text-white">
+            <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-4 text-xs sm:px-8">
+              <span className="font-semibold text-[#91caff]">Luồng phối hợp</span>
+              <strong>Ghi nhận → Xác minh → Hỗ trợ</strong>
+              <div className="hidden min-w-20 flex-1 rounded-full bg-white/15 lg:block"><LandingProgressBar width="100%" className="bg-[#5CE1D3]" /></div>
+              <p className="leading-5 text-blue-100">Sơ đồ mô tả cách phối hợp. Không hiển thị số liệu sự cố hoặc vị trí thực tế.</p>
+            </div>
           </div>
         </section>
-        <section id="features" className="mx-auto max-w-[1440px] px-4 py-14 sm:px-6 lg:py-20">
+        <section id="features" className="mx-auto max-w-7xl px-4 scroll-mt-16 py-10 sm:px-6 lg:py-14">
           <LandingReveal><p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Một không gian · Bốn kết nối</p><h2 className="mt-3 max-w-2xl text-3xl font-bold leading-tight sm:text-4xl">Từ quan sát hiện trường<br className="hidden sm:block" /> đến phối hợp ứng cứu.</h2></LandingReveal>
-          <LandingStagger className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{features.map(({ title, icon: Icon, href, description }, index) => <LandingMotionItem key={href} className="h-full"><Card className="h-full"><CardContent className="flex h-full flex-col p-5"><div className="flex items-center justify-between"><span className="grid size-11 place-items-center rounded-xl bg-primary/10 text-primary"><Icon className="size-6" aria-hidden="true" /></span><span className="text-xs font-bold tabular-nums text-muted-foreground">0{index + 1}</span></div><h3 className="mt-5 text-base font-bold">{title}</h3><p className="mt-2 flex-1 text-sm leading-6 text-muted-foreground">{description}</p><Button asChild variant="ghost" className="mt-5 justify-start px-0 text-primary"><Link href={href}>Khám phá<ArrowRightIcon className="size-4" aria-hidden="true" /><span className="sr-only">: {title}</span></Link></Button></CardContent></Card></LandingMotionItem>)}</LandingStagger>
+          <LandingStagger className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{features.map(({ title, icon: Icon, href, description }, index) => <LandingMotionItem key={href} className="h-full"><Card className="h-full [&_.ant-card-body]:h-full"><CardContent className="flex h-full flex-col p-5 sm:pt-6"><div className="flex items-center justify-between"><span className="grid size-11 place-items-center rounded-xl bg-primary/10 text-primary"><Icon className="size-6" aria-hidden="true" /></span><span className="text-xs font-bold tabular-nums text-muted-foreground">0{index + 1}</span></div><h3 className="mt-5 text-base font-bold">{title}</h3><p className="mt-2 flex-1 text-sm leading-6 text-muted-foreground">{description}</p><Button asChild variant="ghost" className="mt-5 justify-start px-0 text-primary"><Link href={href}>Khám phá<ArrowRightIcon className="size-4" aria-hidden="true" /><span className="sr-only">: {title}</span></Link></Button></CardContent></Card></LandingMotionItem>)}</LandingStagger>
         </section>
-        <section id="roles" className="border-y border-border bg-card">
-          <div className="mx-auto grid max-w-[1440px] gap-8 px-4 py-14 sm:px-6 lg:grid-cols-[.75fr_1.25fr] lg:gap-16 lg:py-20">
+        <section id="roles" className="scroll-mt-16 border-y border-border bg-card">
+          <div className="mx-auto grid max-w-7xl gap-8 px-4 py-14 sm:px-6 lg:grid-cols-[.75fr_1.25fr] lg:gap-16 lg:py-20">
             <LandingReveal><p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Cùng một mục tiêu</p><h2 className="mt-3 text-3xl font-bold leading-tight sm:text-4xl">Mỗi vai trò.<br />Một phần của ứng cứu.</h2><p className="mt-4 text-sm leading-7 text-muted-foreground">Công cụ phù hợp với nhiệm vụ, quyền truy cập phù hợp với trách nhiệm. Người dân, đội ứng cứu và quản trị viên cùng phối hợp trên VietFlood.</p></LandingReveal>
             <LandingStagger className="space-y-3">{roles.map(({ title, icon: Icon, number, description }) => <LandingMotionItem key={title}><div className="flex gap-4 rounded-xl border border-border bg-background/60 p-5"><span className="grid size-11 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><Icon className="size-6" aria-hidden="true" /></span><div className="min-w-0"><h3 className="font-bold"><span className="mr-2 text-xs text-primary">{number}</span>{title}</h3><p className="mt-1.5 text-sm leading-6 text-muted-foreground">{description}</p></div></div></LandingMotionItem>)}</LandingStagger>
           </div>
         </section>
-        <section id="workflow" className="mx-auto max-w-[1440px] px-4 py-14 sm:px-6 lg:py-20">
+        <section id="workflow" className="mx-auto max-w-7xl px-4 scroll-mt-16 py-10 sm:px-6 lg:py-14">
           <LandingReveal><p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Quy trình ứng phó</p><h2 className="mt-3 text-3xl font-bold sm:text-4xl">Thông tin đi cùng hành động.</h2></LandingReveal>
           <LandingStagger className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{steps.map(([title, description], index) => <LandingMotionItem key={title}><div className="border-t-2 border-primary/25 pt-5"><span className="text-xs font-bold text-primary">BƯỚC 0{index + 1}</span><h3 className="mt-3 text-lg font-bold">{title}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{description}</p></div></LandingMotionItem>)}</LandingStagger>
-          <LandingReveal className="mt-12 flex flex-wrap items-center justify-between gap-6 rounded-2xl bg-[var(--operations-navy)] p-6 text-white sm:p-8"><div><h2 className="text-2xl font-bold">Sẵn sàng khi cộng đồng cần.</h2><p className="mt-2 text-sm leading-6 text-white/70">Bắt đầu bằng một thông tin chính xác, từ một vị trí an toàn.</p></div><div className="flex flex-wrap gap-3"><LandingAuthActions placement="workflow" /></div></LandingReveal>
+          <LandingReveal className="mt-12 flex flex-wrap items-center justify-between gap-6 rounded-2xl bg-[var(--operations-navy)] p-6 text-white sm:p-8"><div><h2 className="text-2xl font-bold">Sẵn sàng khi cộng đồng cần.</h2><p className="mt-2 text-sm leading-6 text-white/70">Bắt đầu bằng một thông tin chính xác, từ một vị trí an toàn.</p></div><div className="flex min-w-0 flex-wrap gap-3 [&_a]:h-auto! [&_a]:whitespace-normal!"><LandingAuthActions placement="workflow" /></div></LandingReveal>
         </section>
       </main>
-      <footer className="border-t border-border bg-card"><div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-6 px-4 py-7 text-xs text-muted-foreground sm:px-6"><div><p className="text-sm font-bold text-foreground">VietFlood</p><p className="mt-1.5">Kết nối thông tin. Phối hợp ứng cứu. Vì cộng đồng.</p></div><nav className="flex flex-wrap gap-4 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:min-w-11 [&_a]:items-center" aria-label="Liên kết cuối trang"><Link href="/trang-chu" className="hover:text-primary">Bản đồ</Link><Link href="/bao-cao" className="hover:text-primary">Báo cáo</Link><Link href="/huong-dan" className="hover:text-primary">Hướng dẫn</Link></nav></div></footer>
+      <footer className="border-t border-border bg-card"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-6 px-4 py-7 text-xs text-muted-foreground sm:px-6"><div><p className="text-sm font-bold text-foreground">VietFlood</p><p className="mt-1.5">Kết nối thông tin. Phối hợp ứng cứu. Vì cộng đồng.</p></div><nav className="flex flex-wrap gap-4 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:min-w-11 [&_a]:items-center" aria-label="Liên kết cuối trang"><Link href="/trang-chu" className="hover:text-primary">Bản đồ</Link><Link href="/bao-cao" className="hover:text-primary">Báo cáo</Link><Link href="/huong-dan" className="hover:text-primary">Hướng dẫn</Link></nav></div></footer>
     </div>
   );
 }

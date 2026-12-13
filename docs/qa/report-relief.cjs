@@ -52,7 +52,7 @@ async function check(name, kind, fn) {
 }
 async function ids(page, expected) {
   const sorted = [...expected].sort((a,b) => a-b);
-  await page.waitForFunction(wanted => JSON.stringify(Array.from(document.querySelectorAll('article[data-report-id]'), e => Number(e.dataset.reportId)).sort((a,b) => a-b)) === JSON.stringify(wanted), sorted);
+  await page.waitForFunction(wanted => JSON.stringify(Array.from(document.querySelectorAll('[data-report-id]'), e => Number(e.dataset.reportId)).sort((a,b) => a-b)) === JSON.stringify(wanted), sorted);
   await page.getByText(new RegExp(`^${expected.length}\\s*/\\s*${allIds.length}\\s+báo cáo$`)).first().waitFor();
 }
 async function picture(page, name) {
@@ -73,6 +73,20 @@ async function picture(page, name) {
   }
   return { screenshot, extraScreenshots };
 }
+async function setReportDate(page, field, iso) {
+  const input = page.locator(`#relief-filter-${field}`);
+  const date = iso.split('-').reverse().join('/');
+  if (date) {
+    await input.fill(date);
+    await input.press('Enter');
+  } else if (await input.inputValue()) {
+    const picker = page.locator('.ant-picker').filter({ has: input });
+    await picker.hover();
+    await picker.locator('.ant-picker-clear').click();
+  }
+  assert.equal(await input.inputValue(), date);
+}
+
 async function selectStatus(page, value) {
   const control = page.locator('#relief-filter-status');
   assert.equal(await page.locator('form select[name="status"]').count(), 1, 'Status must serialize under name=status');
@@ -124,7 +138,7 @@ async function main() {
       const apply = () => page.getByRole('button', { name: 'Áp dụng bộ lọc', exact: true }).click();
       const reset = () => page.locator('form').getByRole('button', { name: 'Xóa bộ lọc', exact: true }).click();
       const load = async () => { state.mode = 'data'; await page.goto(base + '/cuu-tro', { waitUntil: 'domcontentloaded' }); await ids(page, allIds); };
-      const dates = async (from, to) => { await page.locator('#relief-filter-from').fill(from); await page.locator('#relief-filter-to').fill(to); await apply(); };
+      const dates = async (from, to) => { await setReportDate(page, 'from', from); await setReportDate(page, 'to', to); await apply(); };
       try {
         await run('initial all four statuses incl pending, honest report-only identity and accessible controls', async () => {
           await load(); await page.getByRole('heading', { name: 'Báo cáo người dân', exact: true }).waitFor();
@@ -133,13 +147,13 @@ async function main() {
           for (const [id, name] of [['search','query'],['from','from'],['to','to']]) assert.equal(await page.locator('#relief-filter-'+id).getAttribute('name'), name);
           await page.getByRole('combobox', { name: 'Trạng thái báo cáo', exact: true }).waitFor();
           for (const r of reports) {
-            const card = page.locator(`article[data-report-id="${r.id}"]`);
+            const card = page.locator(`[data-report-id="${r.id}"]`);
             assert(await card.locator(`a[href="/bao-cao/${r.id}"]`).count(), 'Missing report detail link');
             const labels={pending:'Chờ xử lý',verified:'Đã xác minh',resolved:'Đã xử lý',rejected:'Từ chối'};
             await card.getByText(labels[r.status],{exact:true}).waitFor();
             await card.getByText(/Người báo:.*QA Synthetic/).waitFor();
           }
-          assert.equal(await page.locator('article[data-report-id]').getByText('Khẩn cấp',{exact:true}).count(), 0, 'Legacy flags must not render urgency badges');
+          assert.equal(await page.locator('[data-report-id]').getByText('Khẩn cấp',{exact:true}).count(), 0, 'Legacy flags must not render urgency badges');
           assert.equal(await page.locator('a[href^="/su-co/"]').count(), 0);
           assert(!/Intelligence|điểm AI|xếp hạng AI|duyệt ghép nhóm/i.test(await page.locator('main').innerText()), 'Invented AI/incident workflow');
           return picture(page, label+'-initial');
@@ -155,7 +169,7 @@ async function main() {
           assert.equal(requests.length, count, 'Client filters must not fetch API'); return picture(page,label+'-reset');
         });
         await run('combined 16/10/2026–01/11/2026 + canonical HCM/Tăng Nhơn Phú matches legacy names', async () => {
-          await load(); await page.locator('#relief-filter-from').fill('2026-10-16'); await page.locator('#relief-filter-to').fill('2026-11-01');
+          await load(); await setReportDate(page, 'from', '2026-10-16'); await setReportDate(page, 'to', '2026-11-01');
           await choose(page,'relief-filter-province','hcm','Thành phố Hồ Chí Minh'); await choose(page,'relief-filter-ward','tang nhon phu','Phường Tăng Nhơn Phú');
           await ids(page,allIds); await apply(); await ids(page,[101,102,108]);
           return picture(page,label+'-combined-2026-10-16_2026-11-01-hcm-tang-nhon-phu');
@@ -190,7 +204,7 @@ async function main() {
           await page.locator('#relief-filter-province').press('Escape'); await apply(); await ids(page,[]);
         });
         await run('actual report detail navigation without operational write', async () => {
-          await load(); await page.locator('article[data-report-id="101"] a[href="/bao-cao/101"]').first().click(); await page.waitForURL('**/bao-cao/101');
+          await load(); await page.locator('[data-report-id="101"] a[href="/bao-cao/101"]').first().click(); await page.waitForURL('**/bao-cao/101');
           await page.getByText(reports[0].description,{exact:true}).first().waitFor(); await page.getByText('Báo cáo #101',{exact:true}).first().waitFor();
           assert.equal(await page.getByText('Khẩn cấp',{exact:true}).count(), 0, 'Report detail must not render an urgency badge');
           assert(requests.some(r=>r.label===label && r.path==='/reports/101'), 'Detail API never requested'); return picture(page,label+'-detail-101');
@@ -202,7 +216,7 @@ async function main() {
         });
         await run('API error distinct from empty; explicit retry and refresh recover', async () => {
           state.mode='error'; await page.goto(base+'/cuu-tro',{waitUntil:'domcontentloaded'}); await page.getByText('SYNTHETIC reports outage',{exact:false}).first().waitFor();
-          await picture(page,label+'-error'); assert.equal(await page.locator('article[data-report-id]').count(),0);
+          await picture(page,label+'-error'); assert.equal(await page.locator('[data-report-id]').count(),0);
           state.mode='data'; await page.getByRole('button',{name:'Thử lại',exact:true}).click(); await ids(page,allIds);
           const count=requests.filter(r=>r.label===label && r.path==='/reports').length;
           const refreshed=page.waitForResponse(r=>new URL(r.url()).pathname==='/reports' && r.request().method()==='GET');

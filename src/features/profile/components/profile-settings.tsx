@@ -1,18 +1,16 @@
 "use client";
 
+import { Descriptions, Statistic } from "antd";
 import Link from "next/link";
-import { useEffect, useMemo, useState, type ComponentType, type SVGProps } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   BellIcon as Bell,
   BookOpenIcon as BookOpen,
   CalendarDaysIcon as CalendarDays,
   CheckIcon as Save,
-  EnvelopeIcon as Mail,
   EyeIcon as Eye,
   EyeSlashIcon as EyeOff,
   KeyIcon as KeyRound,
-  MapPinIcon as MapPin,
-  PhoneIcon as Phone,
   QuestionMarkCircleIcon as HelpCircle,
   UserCircleIcon as UserCircle,
 } from "@heroicons/react/24/solid";
@@ -61,26 +59,6 @@ import {
   useProfileStore,
   type ProfileForm,
 } from "@/features/profile/store/profile-store";
-
-function ProfileInfoItem({
-  icon: Icon,
-  label,
-  value,
-}: {
-  icon: ComponentType<SVGProps<SVGSVGElement>>;
-  label: string;
-  value: string;
-}) {
-  return (
-    <div className="flex items-start gap-3 rounded-md border p-3">
-      <Icon className="mt-0.5 size-4 text-primary" aria-hidden="true" />
-      <div className="min-w-0">
-        <p className="text-xs text-muted-foreground">{label}</p>
-        <p className="break-words text-sm font-medium">{value}</p>
-      </div>
-    </div>
-  );
-}
 
 export function ProfileSettings() {
   const { showAlert } = useGlobalAlert();
@@ -307,25 +285,17 @@ export function ProfileSettings() {
             </div>
           </CardHeader>
           <CardContent>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-md border p-3">
-                <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-                  <CalendarDays className="size-4 text-primary" aria-hidden="true" />
-                  Công việc đang mở
-                </div>
-                <p className="mt-2 text-2xl font-bold text-card-foreground">
-                  {summary.openTasks}
-                </p>
-              </div>
-              <div className="rounded-md border p-3">
-                <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-                  <Bell className="size-4 text-primary" aria-hidden="true" />
-                  Cảnh báo chưa đọc
-                </div>
-                <p className="mt-2 text-2xl font-bold text-card-foreground">
-                  {summary.unreadAlerts}
-                </p>
-              </div>
+            <div className="grid grid-cols-2 gap-4">
+              <Statistic
+                title="Công việc đang mở"
+                prefix={<CalendarDays className="size-5 text-primary" aria-hidden="true" />}
+                value={summary.openTasks}
+              />
+              <Statistic
+                title="Cảnh báo chưa đọc"
+                prefix={<Bell className="size-5 text-primary" aria-hidden="true" />}
+                value={summary.unreadAlerts}
+              />
             </div>
           </CardContent>
         </Card>
@@ -350,38 +320,21 @@ export function ProfileSettings() {
             </div>
           </CardHeader>
           <CardContent>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <ProfileInfoItem
-                icon={Mail}
-                label="Email"
-                value={profile?.email ?? missingValue}
-              />
-              <ProfileInfoItem
-                icon={Phone}
-                label="Số điện thoại"
-                value={profile?.phone ?? missingValue}
-              />
-              <ProfileInfoItem
-                icon={MapPin}
-                label="Địa chỉ"
-                value={profileLocation}
-              />
-              <ProfileInfoItem
-                icon={UserCircle}
-                label="Ngày sinh"
-                value={formatProfileDate(profile?.date_of_birth, missingValue)}
-              />
-              <ProfileInfoItem
-                icon={CalendarDays}
-                label="Ngày tạo"
-                value={formatProfileDate(profile?.created_at, missingValue)}
-              />
-              <ProfileInfoItem
-                icon={CalendarDays}
-                label="Cập nhật"
-                value={formatProfileDate(profile?.updated_at, missingValue)}
-              />
-            </div>
+            <Descriptions
+              bordered
+              size="small"
+              layout="vertical"
+              column={{ xs: 1, sm: 2 }}
+              styles={{ content: { overflowWrap: "anywhere" } }}
+              items={[
+                { key: "email", label: "Email", children: profile?.email ?? missingValue },
+                { key: "phone", label: "Số điện thoại", children: profile?.phone ?? missingValue },
+                { key: "location", label: "Địa chỉ", children: profileLocation },
+                { key: "birthday", label: "Ngày sinh", children: formatProfileDate(profile?.date_of_birth, missingValue) },
+                { key: "created", label: "Ngày tạo", children: formatProfileDate(profile?.created_at, missingValue) },
+                { key: "updated", label: "Cập nhật", children: formatProfileDate(profile?.updated_at, missingValue) },
+              ]}
+            />
           </CardContent>
         </Card>
 
@@ -458,7 +411,8 @@ export function ProfileSettings() {
                           variant="ghost"
                           key={suggestion}
                           type="button"
-                          className="block h-auto w-full whitespace-normal px-3 py-2 text-left text-sm font-medium text-popover-foreground hover:bg-accent hover:text-accent-foreground"
+                          style={{ height: "auto", whiteSpace: "normal" }}
+                        className="block w-full px-3 py-2 text-left text-sm font-medium text-popover-foreground hover:bg-accent hover:text-accent-foreground"
                           onClick={() => updateField("address_line", suggestion)}
                         >
                           {suggestion}
