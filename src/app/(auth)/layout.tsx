@@ -1,6 +1,7 @@
+import Image from "next/image";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArrowUpRightIcon, ShieldCheckIcon } from "@heroicons/react/24/outline";
+import { ArrowUpRightIcon } from "@heroicons/react/24/outline";
 
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { AuthPageMotion } from "@/components/motion/auth-motion";
@@ -16,7 +17,7 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
       <header className="border-b border-border bg-card" data-auth-motion="header">
         <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:px-6">
           <Link href="/" className="flex min-h-11 items-center gap-2 font-bold sm:text-lg" aria-label="VietFlood — về trang chủ">
-            <span className="grid size-8 place-items-center rounded-xl bg-primary text-primary-foreground"><ShieldCheckIcon className="size-6" aria-hidden="true" /></span>
+            <Image src="/icons/vietflood.svg" alt="" width={32} height={32} unoptimized className="shrink-0" />
             VietFlood
           </Link>
           <div className="flex items-center gap-2 sm:gap-5">

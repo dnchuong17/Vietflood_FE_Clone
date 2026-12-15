@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRightIcon, BellAlertIcon, ClipboardDocumentListIcon,
@@ -37,7 +38,7 @@ export default function LandingPage() {
       <header className="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur-xl">
         <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-1 px-2 sm:gap-3 sm:px-6">
           <Link href="/" className="inline-flex min-h-11 shrink-0 items-center gap-2.5 font-bold" aria-label="Trang chủ VietFlood">
-            <span className="grid size-8 place-items-center rounded-xl bg-primary text-primary-foreground"><ShieldCheckIcon className="size-6" aria-hidden="true" /></span>
+            <Image src="/icons/vietflood.svg" alt="" width={32} height={32} unoptimized className="shrink-0" />
             <span className="text-sm sm:text-lg">VietFlood<span className="mt-0.5 hidden text-[9px] uppercase tracking-[0.18em] text-muted-foreground sm:block">Cùng cộng đồng ứng phó</span></span>
           </Link>
           <nav className="hidden items-center gap-2 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center text-sm font-semibold text-muted-foreground lg:flex" aria-label="Điều hướng trang giới thiệu">

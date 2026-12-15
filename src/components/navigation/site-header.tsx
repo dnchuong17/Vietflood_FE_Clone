@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
@@ -14,7 +15,6 @@ import {
   ChevronDoubleLeftIcon,
   ChevronDoubleRightIcon,
   MapIcon as Home,
-  ShieldCheckIcon,
   LifebuoyIcon as HeartHandshake,
   RadioIcon as RadioTower,
   UserCircleIcon as UserRound,
@@ -166,7 +166,7 @@ export function SiteHeader({ hasSidebar = false }: { hasSidebar?: boolean }) {
             className="inline-flex min-h-11 min-w-11 items-center gap-2.5 font-bold"
             aria-label="Trang chủ VietFlood"
           >
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground"><ShieldCheckIcon className="size-6" aria-hidden="true" /></span>
+            <Image src="/icons/vietflood.svg" alt="" width={40} height={40} unoptimized className="shrink-0" />
             <span className="grid"><span>{siteConfig.name}</span><span className="mt-0.5 hidden sm:block text-[9px] font-bold uppercase tracking-[0.15em] text-muted-foreground">Ứng phó ngập lụt</span></span>
           </Link>
 
