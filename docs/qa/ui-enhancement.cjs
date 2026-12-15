@@ -74,10 +74,10 @@ async function picture(page, name) {
   if (await page.locator('[data-phone-hero]').count()) {
     const capture = page.locator('[data-phone-hero] img').first();
     await capture.evaluate(img => img.decode());
-    const preview = page.locator('[data-phone-hero]');
-    assert.equal(await preview.getByRole('button', {name:'Tạo tài khoản mẫu'}).count(), 1);
+    const preview = page.locator('[data-phone-artwork]');
+    assert.equal(await preview.locator('button,a,dialog,[tabindex]').count(), 0);
     assert.equal(await preview.locator('input[type=password]').count(), 0);
-    assert.equal(await capture.evaluate(img => img.naturalWidth), 1320, 'Native welcome screenshot missing');
+    assert.equal(await capture.evaluate(img => img.naturalWidth), 1120, 'Mockup preview missing');
   }
   const clipped = await page.locator('[data-testid="landing-operations-preview"], [aria-label="Bộ lọc báo cáo"], [data-report-id], nav a[aria-current="page"]').evaluateAll(nodes =>
     nodes.filter(n => n.clientWidth && n.scrollWidth > n.clientWidth + 1).map(n => n.tagName));

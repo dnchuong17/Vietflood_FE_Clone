@@ -65,7 +65,6 @@ export default function LandingPage() {
               </Button>
               <LandingAuthActions placement="hero" />
             </div>
-            <p className="mt-2 text-xs leading-4 text-muted-foreground">Kéo ngang để xoay điện thoại. Chạm vào màn hình để dùng thử.</p>
           </LandingHeroMotion>
           <LandingHeroMotion className="relative my-3 [@media(max-height:620px)]:my-1 mx-3 min-w-0 sm:mx-6 min-[640px]:landscape:mx-3 lg:my-6 lg:ml-3 lg:mr-10" direction="left" delay={0.12}>
             <div className="relative h-full min-h-48" data-testid="landing-operations-preview">
@@ -78,7 +77,7 @@ export default function LandingPage() {
               <span className="font-semibold text-[#91caff]">Luồng phối hợp</span>
               <strong>Ghi nhận → Xác minh → Hỗ trợ</strong>
               <div className="hidden min-w-20 flex-1 rounded-full bg-white/15 lg:block"><LandingProgressBar width="100%" className="bg-[#5CE1D3]" /></div>
-              <p className="leading-5 text-blue-100">Bản dùng thử sử dụng dữ liệu minh họa, không phải dữ liệu trực tiếp.</p>
+              <p className="leading-5 text-blue-100">Ảnh ứng dụng sử dụng dữ liệu minh họa, không phải dữ liệu trực tiếp.</p>
             </div>
           </div>
         </section>

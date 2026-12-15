@@ -2,30 +2,27 @@ import { expect, test } from './fixtures';
 
 test('static phone works with reduced motion and without WebGL', async ({ page }) => {
   await page.goto('/');
-  const map = page.getByRole('group', { name: 'Điện thoại VietFlood' });
+  const map = page.locator('[data-phone-artwork]');
   const capture = map.locator('img').first();
   await expect(capture).toBeVisible();
-  await expect.poll(() => capture.evaluate(img => img instanceof HTMLImageElement ? [img.naturalWidth, img.naturalHeight] : [])).toEqual([1320,2868]);
+  await expect.poll(() => capture.evaluate(img => img instanceof HTMLImageElement ? [img.naturalWidth, img.naturalHeight] : [])).toEqual([1120,1314]);
   await expect(map.locator('canvas')).toHaveCount(0);
-  await page.addInitScript(() => {
+  await page.evaluate(() => {
     Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {value: () => {
       document.documentElement.dataset.contextAttempted = 'yes';
       return null;
     }});
   });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.reload();
+
   await expect(page.locator('html')).toHaveAttribute('data-context-attempted', 'yes');
-  await map.getByRole('button',{name:'Dùng thử',exact:true}).click();
-  await expect(page.getByRole('dialog')).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(map.locator('[data-phone-artwork]')).toHaveCSS('opacity', '0');
+  await expect(capture).toBeVisible();
   await page.locator('main a[href="/trang-chu"]').first().focus();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/trang-chu$/);
 });
 
-test('phone fits, rotates independently of the interactive demo, and releases on motion change', async ({ page }, info) => {
+test('phone fits, cycles automatically without controls, and releases on motion change', async ({ page }, info) => {
   test.setTimeout(90000);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
@@ -41,86 +38,14 @@ test('phone fits, rotates independently of the interactive demo, and releases on
     await expect(page.locator('[data-phone-artwork]')).toHaveCSS('opacity', '1');
     await page.screenshot({path: info.outputPath(`phone-${width}.png`)});
   }
-  const rect = (await canvas.boundingBox())!;
-  const viewer=page.getByRole('group',{name:'Điện thoại VietFlood'});
-  const stage=viewer.locator('[data-side]');
-  const x=rect.x+rect.width/2,y=rect.y+rect.height/2;
-  await page.mouse.move(x,y);
-  await page.mouse.down();
-  await page.mouse.move(x+Math.min(320,rect.width*.62),y,{steps:10});
-  await page.mouse.up();
-  await expect(stage).toHaveAttribute('data-side','back');
-  await expect(page.getByRole('dialog')).toHaveCount(0);
-  await page.screenshot({path:info.outputPath('rear.png')});
-  await viewer.getByRole('button',{name:'Mặt trước'}).click();
-  const start = viewer.getByRole('button',{name:'Bắt đầu dùng thử'});
-  await start.click();
-  const dialog=page.getByRole('dialog');
-  const inside = await dialog.isVisible() ? dialog : stage;
-  const press = (name:string) => inside.getByRole('button',{name,exact:true}).click();
-  await expect(inside.getByText('Cổng đăng nhập')).toBeVisible();
-  await expect(inside.locator('input')).toHaveCount(0);
-  await page.screenshot({path:info.outputPath('login.png')});
-  await press('Đăng ký');
-  await press('Tạo tài khoản');
-  await expect(inside.getByText('Tạo tài khoản mẫu thành công.')).toBeVisible();
-  await inside.getByRole('button',{name:'Đăng nhập',exact:true}).press('Enter');
-  await expect(inside.getByText('Hồ sơ',{exact:true})).toBeVisible();
-  await page.screenshot({path:info.outputPath('profile.png')});
-  await press('Bản đồ');
-  await page.screenshot({path:info.outputPath('demo-map.png')});
-  await press('Danh sách báo cáo');
-  await press('Đường ven sông · Đã xác minh ›');
-  await expect(inside.getByText('Chi tiết báo cáo')).toBeVisible();
-  await page.screenshot({path:info.outputPath('report.png')});
-  await press('‹ Quay lại');
-  await press('Gửi báo cáo mẫu');
-  await press('Theo dõi');
-  await press('Bắt đầu chia sẻ');
-  await press('Trợ lý');
-  await press('Cách gửi báo cáo?');
-  await expect(inside.getByText(/Chọn dấu/)).toBeVisible();
-  await press('Theo dõi');
-  await press('Dừng chia sẻ');
-  await press('Cá nhân');
-  await expect(inside.getByText('Báo cáo của tôi · 2 ›')).toBeVisible();
-  await press('Cài đặt');
-  await press('Đăng xuất');
-  await expect(inside.getByRole('button',{name:'Tạo tài khoản mẫu'})).toBeVisible();
-  if (await dialog.isVisible()) await page.keyboard.press('Escape');
-  const reset = viewer.getByRole('button',{name:'Đặt lại'});
-  await reset.focus();
-  for(let i=0;i<6;i++) await reset.press('ArrowRight');
-  await expect(stage).toHaveAttribute('data-side','back');
-  await reset.press('Enter');
-  await expect(stage).toHaveAttribute('data-side','front');
-  await expect(viewer.getByRole('button',{name:'Bắt đầu dùng thử'})).toBeVisible();
-  await canvas.evaluate(el => el.dispatchEvent(new Event('webglcontextlost', {cancelable:true})));
-  await expect(page.locator('[data-phone-artwork]')).toHaveCSS('opacity','0');
-  await page.locator('[data-phone-artwork] canvas').evaluate(el => el.dispatchEvent(new Event('webglcontextrestored')));
+  const phone = page.locator('[data-phone-artwork]');
+  await expect(phone.locator('button,a,dialog,input,[tabindex]')).toHaveCount(0);
+  await expect(phone).toHaveCSS('pointer-events','none');
+  const initial = await phone.getAttribute('data-ready');
+  await expect(phone).not.toHaveAttribute('data-ready',initial!);
   await expect(canvas).toBeVisible();
-  await page.emulateMedia({reducedMotion: 'reduce'});
-  await expect(page.locator('[data-phone-artwork] canvas')).toHaveCount(0);
-});
-test.describe('touch demo',()=>{
-  test.use({hasTouch:true,viewport:{width:390,height:844}});
-  test('taps stay inside the preview', async ({page})=>{
-    await page.goto('/');
-    const mutations:string[]=[];
-    page.on('request',request=>{ if(request.method()!=='GET') mutations.push(request.method()); });
-    await page.getByRole('button',{name:'Tạo tài khoản mẫu'}).tap();
-    const dialog=page.getByRole('dialog');
-    await expect(dialog.getByText('Đăng ký tài khoản')).toBeVisible();
-    await dialog.getByRole('button',{name:'Đăng nhập'}).tap();
-    await dialog.getByRole('button',{name:'Đăng nhập'}).tap();
-    await dialog.getByRole('button',{name:'Tạo báo cáo'}).tap();
-    await dialog.getByRole('button',{name:'Gửi báo cáo mẫu'}).tap();
-    await dialog.getByRole('button',{name:'Đóng ×'}).tap();
-    await expect(dialog).toBeHidden();
-    await expect(page.locator('[data-side=front]').getByText('Ngập gần cầu · Chờ xử lý')).toBeVisible();
-    await page.getByRole('button',{name:'Đặt lại'}).tap();
-    await expect(page.getByRole('button',{name:'Bắt đầu dùng thử'})).toBeVisible();
-    expect(mutations).toEqual([]);
-    await expect(page).toHaveURL(/\/$/);
-  });
+  await page.screenshot({path:info.outputPath('next-slide.png')});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect(phone.locator('canvas')).toHaveCount(0);
+  await expect(phone.locator('img')).toHaveCSS('opacity','1');
 });

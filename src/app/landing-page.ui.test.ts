@@ -24,9 +24,9 @@ describe("landing page UI", () => {
     expect(hero.indexOf("Mở bản đồ hiện trường")).toBeLessThan(hero.indexOf('href="/dang-nhap"'));
     expect(hero).toContain('data-testid="landing-operations-preview"');
     expect(hero).toContain("không phải dữ liệu trực tiếp");
-    expect(hero).toContain("vietflood-welcome.png");
-    expect(hero).toContain("Bắt đầu dùng thử");
-    expect(hero).toContain("Tạo tài khoản mẫu");
+    expect(hero).toContain("phone-welcome.webp");
+    expect(hero).not.toContain("Bắt đầu dùng thử");
+    expect(hero).not.toContain("Tạo tài khoản mẫu");
     expect(hero).not.toContain('type="password"');
     expect(hero).not.toContain('aria-label="Xem bản đồ hiện trường"');
     expect(hero).toContain("Màn hình chào mừng");
