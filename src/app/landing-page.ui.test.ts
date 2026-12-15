@@ -26,6 +26,9 @@ describe("landing page UI", () => {
     expect(hero).toContain("không phải dữ liệu trực tiếp");
     expect(hero).toMatch(/<a[^>]+aria-label="Xem bản đồ hiện trường"[^>]*>[\s\S]*?river-channel[\s\S]*?<\/a>/);
     expect(hero).toContain("Điểm hỗ trợ");
+    expect(hero).toContain("data-river-artwork");
+    expect(hero).toContain("Không phải dữ liệu trực tiếp");
+    expect(hero).not.toContain("<canvas");
   });
 
   it("uses the shared theme toggle and semantic background tokens", () => {

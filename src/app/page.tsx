@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { RiverArtwork } from "@/components/motion/river-artwork";
 import Link from "next/link";
 import {
   ArrowRightIcon, BellAlertIcon, ClipboardDocumentListIcon,
@@ -48,27 +49,28 @@ export default function LandingPage() {
         </div>
       </header>
       <main id="main-content" tabIndex={-1}>
-        <section className="atlas-hero relative isolate grid overflow-hidden text-foreground lg:grid-cols-[45%_55%]">
-          <LandingHeroMotion className="relative z-10 mx-auto w-full max-w-xl px-4 pt-8 sm:px-8 lg:my-auto lg:mr-0 lg:py-14">
-            <p className="mb-4 flex items-center gap-2 text-sm font-semibold text-[var(--atlas-teal)]">
+        <section className="atlas-hero relative isolate text-foreground">
+          <div data-river-hero="" className="grid min-h-[calc(100dvh-65px)] grid-rows-[auto_1fr] lg:grid-cols-[45%_55%] lg:grid-rows-1 min-[640px]:landscape:grid-cols-2 min-[640px]:landscape:grid-rows-1 lg:landscape:grid-cols-[45%_55%]">
+          <LandingHeroMotion className="relative z-10 mx-auto w-full max-w-xl px-4 pt-4 [@media(max-height:620px)]:pt-2 sm:px-6 sm:pt-6 min-[640px]:landscape:my-auto min-[640px]:landscape:py-2 lg:my-auto lg:mr-0 lg:py-10 [@media(max-height:520px)]:px-3!">
+            <p className="mb-3 max-[401px]:sr-only [@media(max-height:520px)]:sr-only flex items-center gap-2 text-sm font-semibold text-[var(--atlas-teal)]">
               <SignalIcon className="size-5" aria-hidden="true" />Ứng phó ngập lụt cùng VietFlood
             </p>
-            <h1 className="text-[clamp(1.7rem,8.5vw,3.25rem)] leading-[1.2] font-bold tracking-tight lg:text-[clamp(2rem,3.45vw,3.25rem)]">
+            <h1 className="text-[clamp(1.7rem,8.5vw,3.25rem)] leading-[1.2] font-bold tracking-tight min-[640px]:landscape:text-[clamp(1.55rem,3.45vw,3.25rem)] lg:text-[clamp(2rem,3.45vw,3.25rem)]">
               Theo dõi ngập lụt.<br /><span className="text-[var(--atlas-teal)]">Cùng nhau an toàn.</span>
             </h1>
-            <p className="mt-4 max-w-md text-pretty text-base leading-7 text-muted-foreground">Xem mưa và gió trên bản đồ. Khi ở nơi an toàn, bạn có thể gửi vị trí và hình ảnh để đội ứng cứu nắm tình hình.</p>
-            <div className="mt-6 flex flex-wrap items-center gap-3 [&_a]:max-w-full [&_a]:whitespace-normal">
+            <p className="mt-3 [@media(max-height:620px)]:mt-1 max-w-md text-pretty text-sm leading-5 sm:text-base sm:leading-7 [@media(max-height:520px)]:text-sm! [@media(max-height:520px)]:leading-5! text-muted-foreground">Xem mưa và gió trên bản đồ. Khi ở nơi an toàn, bạn có thể gửi vị trí và hình ảnh để đội ứng cứu nắm tình hình.</p>
+            <div className="mt-4 [@media(max-height:620px)]:mt-2 flex flex-wrap items-center gap-2 [&_a]:max-w-full [&_a]:whitespace-normal [@media(max-height:520px)]:[&_a]:px-2! [@media(max-height:520px)]:[&_a]:text-sm! [@media(max-height:520px)]:[&_svg]:hidden">
               <Button asChild size="lg">
                 <Link href="/trang-chu"><MapPinIcon aria-hidden="true" />Mở bản đồ hiện trường<ArrowRightIcon aria-hidden="true" /></Link>
               </Button>
               <LandingAuthActions placement="hero" />
             </div>
-            <p className="mt-4 text-xs leading-5 text-muted-foreground">Đăng nhập để gửi báo cáo và sử dụng các công cụ theo vai trò.</p>
+            <p className="mt-2 text-xs leading-4 text-muted-foreground">Đăng nhập để gửi báo cáo và sử dụng các công cụ theo vai trò.</p>
           </LandingHeroMotion>
-          <LandingHeroMotion className="relative my-6 mx-4 min-w-0 sm:mx-8 lg:my-9 lg:ml-3 lg:mr-10 lg:min-h-[425px]" direction="left" delay={0.12}>
-            <div className="relative flex h-full min-h-80 flex-col justify-between gap-12 p-3 sm:p-6 text-white" data-testid="landing-operations-preview">
+          <LandingHeroMotion className="relative my-3 [@media(max-height:620px)]:my-1 mx-3 min-w-0 sm:mx-6 min-[640px]:landscape:mx-3 lg:my-8 lg:ml-3 lg:mr-10" direction="left" delay={0.12}>
+            <div className="relative flex h-full min-h-48 flex-col justify-between gap-4 p-2 lg:p-6 text-white" data-testid="landing-operations-preview">
               <Link href="/trang-chu" aria-label="Xem bản đồ hiện trường" className="atlas-map group absolute inset-0 overflow-hidden rounded-3xl">
-                <div role="img" aria-label="Sơ đồ minh họa vị trí báo cáo, không phải dữ liệu trực tiếp" className="absolute inset-0">
+                <div role="img" aria-label="Sơ đồ minh họa vị trí báo cáo, không phải dữ liệu trực tiếp" className="absolute inset-0 [&:has([data-ready])>div[data-motion]]:hidden">
                   <svg viewBox="0 0 800 500" className="size-full" preserveAspectRatio="none" aria-hidden="true">
                     <defs>
                       <pattern id="river-district" width="108" height="86" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)">
@@ -96,12 +98,14 @@ export default function LandingPage() {
                   </svg>
                   <LandingPulseMarker className="top-[36%] left-[33.5%] -mt-1.5 -ml-1.5 bg-[#cc5216] ring-2 ring-white shadow-[0_0_0_18px_#ff986633]" />
                   <LandingPulseMarker className="top-[58%] left-[70.5%] -mt-1.5 -ml-1.5 bg-[#007870] ring-2 ring-white shadow-[0_0_0_18px_#36e7ce33]" />
+                  <RiverArtwork />
                 </div>
-                <ArrowRightIcon className="absolute top-4 right-4 size-11 rounded-full border border-white/50 bg-[#0B304F] text-white p-3 group-hover:bg-[#0958d9] sm:top-8 sm:right-8" aria-hidden="true" />
+                <ArrowRightIcon className="absolute top-4 right-4 size-11 rounded-full border border-white/50 bg-[#0B304F] text-white p-3 group-hover:bg-[#0958d9] lg:top-8 lg:right-8" aria-hidden="true" />
               </Link>
               <div className="pointer-events-none relative mr-12 w-fit rounded-lg bg-[#0B304F] px-3 py-2 max-sm:leading-tight">
-                <p className="text-xs font-semibold tracking-wider text-[#91caff]">GIAO DIỆN MINH HỌA</p>
-                <h2 className="mt-1 text-sm font-semibold max-sm:sr-only">Hiện trường và điểm hỗ trợ</h2>
+                <p className="text-xs font-semibold tracking-wider text-[#91caff] max-lg:sr-only">GIAO DIỆN MINH HỌA</p>
+                <p className="text-xs">Không phải dữ liệu trực tiếp</p>
+                <h2 className="mt-1 text-sm font-semibold max-lg:sr-only">Hiện trường và điểm hỗ trợ</h2>
               </div>
               <div className="pointer-events-none relative flex w-fit flex-wrap gap-x-4 gap-y-1 rounded-lg bg-card text-foreground px-3 py-2 text-xs">
                 <span className="flex items-center gap-2"><span className="size-2 rounded-full bg-[#cc5216]" />Cần xác minh</span>
@@ -109,6 +113,7 @@ export default function LandingPage() {
               </div>
             </div>
           </LandingHeroMotion>
+          </div>
           <div className="col-span-full border-t border-white/15 bg-[#0B304F] text-white">
             <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-4 text-xs sm:px-8">
               <span className="font-semibold text-[#91caff]">Luồng phối hợp</span>
