@@ -26,6 +26,8 @@ describe("landing page UI", () => {
     expect(hero).toContain("không phải dữ liệu trực tiếp");
     expect(hero).toContain("vietflood-welcome.png");
     expect(hero).toContain("Bắt đầu dùng thử");
+    expect(hero).toContain("Tạo tài khoản mẫu");
+    expect(hero).not.toContain('type="password"');
     expect(hero).not.toContain('aria-label="Xem bản đồ hiện trường"');
     expect(hero).toContain("Màn hình chào mừng");
     expect(hero).toContain("data-phone-artwork");

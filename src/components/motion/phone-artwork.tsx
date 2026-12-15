@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from 'react';
-import { PhoneDemo, type Screen } from './phone-demo';
+import { PhoneDemo, initialDemo, type Screen } from './phone-demo';
 import styles from './phone-artwork.module.css';
 
 type Device = ReturnType<typeof import('./phone-model').createPhone>;
@@ -14,6 +14,10 @@ export function PhoneArtwork() {
   const angle = useRef(-.26);
   const gesture = useRef<{id:number; x:number; start:number; moved:boolean} | null>(null);
   const suppress = useRef(false);
+  const [sample,setSample] = useState(initialDemo);
+  function update(patch: Partial<typeof initialDemo>) {
+    setSample(current=>({...current,...patch}));
+  }
   const [screen,setScreen] = useState<Screen>('welcome');
   const [expanded,setExpanded] = useState(false);
   const [back,setBack] = useState(false);
@@ -25,6 +29,7 @@ export function PhoneArtwork() {
   }
   function show(next:Screen) {
     rotate(0);
+    if (next === 'welcome') setSample(initialDemo);
     setScreen(next);
     const dialog=modal.current!;
     if (!dialog.open && stage.current!.clientHeight < 590) { setExpanded(true); dialog.showModal(); }
@@ -90,7 +95,7 @@ export function PhoneArtwork() {
       <div ref={host} className={styles.hardware} data-phone-artwork="" aria-hidden="true" />
       <div className={styles.frame} aria-hidden="true"><i/><i/><i/></div>
       <div className={styles.screen} inert={back || expanded} aria-hidden={back || expanded}>
-        <PhoneDemo screen={screen} show={show}/>
+        <PhoneDemo screen={screen} show={show} sample={sample} update={update}/>
       </div>
     </div>
     <div className={styles.tools} onKeyDown={e=>{
@@ -101,11 +106,11 @@ export function PhoneArtwork() {
     }}>
       <button onClick={()=>rotate(back?0:Math.PI)}>{back?'Mặt trước':'Mặt sau'}</button>
       <button onClick={()=>{rotate(0);setExpanded(true);modal.current!.showModal();}}>Dùng thử</button>
-      <button onClick={()=>{rotate(-.26);setScreen('welcome');}}>Đặt lại</button>
+      <button onClick={()=>{rotate(-.26);setScreen('welcome');setSample(initialDemo);}}>Đặt lại</button>
     </div>
     <dialog ref={modal} onClose={()=>setExpanded(false)} aria-label="Dùng thử VietFlood" className={styles.dialog}>
       <button className={styles.close} onClick={()=>modal.current!.close()}>Đóng ×</button>
-      <div className={styles.large}>{expanded && <PhoneDemo screen={screen} show={show}/>}</div>
+      <div className={styles.large}>{expanded && <PhoneDemo screen={screen} show={show} sample={sample} update={update}/>}</div>
     </dialog>
   </div>;
 }
