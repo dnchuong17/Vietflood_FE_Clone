@@ -71,9 +71,14 @@ async function picture(page, name) {
   await page.screenshot({ path: path.join(output, screenshot), fullPage: true, caret: 'initial' });
   const size = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
   assert(size.scroll <= size.client + 1, `Document overflow ${JSON.stringify(size)}`);
+  if (await page.locator('[data-phone-hero]').count()) {
+    const capture = page.locator('[data-phone-hero] img');
+    await capture.evaluate(img => img.decode());
+    assert.equal(await capture.evaluate(img => img.naturalWidth), 1320, 'Native welcome screenshot missing');
+  }
   const clipped = await page.locator('[data-testid="landing-operations-preview"], [aria-label="Bộ lọc báo cáo"], [data-report-id], nav a[aria-current="page"]').evaluateAll(nodes =>
     nodes.filter(n => n.clientWidth && n.scrollWidth > n.clientWidth + 1).map(n => n.tagName));
-  assert.deepEqual(clipped, [], 'Clipped map, report or navigation content');
+  assert.deepEqual(clipped, [], 'Clipped app preview, report or navigation content');
   const scroller=page.locator('[data-motion-scroller]').first();
   const extraScreenshots=[];
   if(await scroller.count()) {

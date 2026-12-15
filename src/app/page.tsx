@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { RiverArtwork } from "@/components/motion/river-artwork";
+import { PhoneArtwork } from "@/components/motion/phone-artwork";
 import Link from "next/link";
 import {
   ArrowRightIcon, BellAlertIcon, ClipboardDocumentListIcon,
@@ -11,7 +11,7 @@ import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { LandingAuthActions } from "@/features/auth/components/landing-auth-actions";
 import {
   LandingHeroMotion, LandingMotionItem, LandingProgressBar,
-  LandingPulseMarker, LandingReveal, LandingStagger,
+  LandingReveal, LandingStagger,
 } from "@/components/motion/landing-motion";
 
 const roles = [
@@ -49,68 +49,37 @@ export default function LandingPage() {
         </div>
       </header>
       <main id="main-content" tabIndex={-1}>
-        <section className="atlas-hero relative isolate text-foreground">
-          <div data-river-hero="" className="grid min-h-[calc(100dvh-65px)] grid-rows-[auto_1fr] lg:grid-cols-[45%_55%] lg:grid-rows-1 min-[640px]:landscape:grid-cols-2 min-[640px]:landscape:grid-rows-1 lg:landscape:grid-cols-[45%_55%]">
+        <section className="relative isolate bg-[#f1f8ff] text-foreground dark:bg-[#08192c]">
+          <div data-phone-hero="" className="grid min-h-[calc(100dvh-65px)] grid-rows-[auto_1fr] lg:grid-cols-[45%_55%] lg:grid-rows-1 min-[640px]:landscape:grid-cols-2 min-[640px]:landscape:grid-rows-1 lg:landscape:grid-cols-[45%_55%]">
           <LandingHeroMotion className="relative z-10 mx-auto w-full max-w-xl px-4 pt-4 [@media(max-height:620px)]:pt-2 sm:px-6 sm:pt-6 min-[640px]:landscape:my-auto min-[640px]:landscape:py-2 lg:my-auto lg:mr-0 lg:py-10 [@media(max-height:520px)]:px-3!">
             <p className="mb-3 max-[401px]:sr-only [@media(max-height:520px)]:sr-only flex items-center gap-2 text-sm font-semibold text-[var(--atlas-teal)]">
-              <SignalIcon className="size-5" aria-hidden="true" />Ứng phó ngập lụt cùng VietFlood
+              <SignalIcon className="size-5" aria-hidden="true" />VietFlood trên điện thoại
             </p>
             <h1 className="text-[clamp(1.7rem,8.5vw,3.25rem)] leading-[1.2] font-bold tracking-tight min-[640px]:landscape:text-[clamp(1.55rem,3.45vw,3.25rem)] lg:text-[clamp(2rem,3.45vw,3.25rem)]">
               Theo dõi ngập lụt.<br /><span className="text-[var(--atlas-teal)]">Cùng nhau an toàn.</span>
             </h1>
-            <p className="mt-3 [@media(max-height:620px)]:mt-1 max-w-md text-pretty text-sm leading-5 sm:text-base sm:leading-7 [@media(max-height:520px)]:text-sm! [@media(max-height:520px)]:leading-5! text-muted-foreground">Xem mưa và gió trên bản đồ. Khi ở nơi an toàn, bạn có thể gửi vị trí và hình ảnh để đội ứng cứu nắm tình hình.</p>
-            <div className="mt-4 [@media(max-height:620px)]:mt-2 flex flex-wrap items-center gap-2 [&_a]:max-w-full [&_a]:whitespace-normal [@media(max-height:520px)]:[&_a]:px-2! [@media(max-height:520px)]:[&_a]:text-sm! [@media(max-height:520px)]:[&_svg]:hidden">
+            <p className="mt-3 [@media(max-height:620px)]:mt-1 max-w-md text-pretty text-sm leading-5 sm:text-base sm:leading-7 [@media(max-height:520px)]:text-sm! [@media(max-height:520px)]:leading-5! text-muted-foreground">Xem bản đồ mưa gió trước khi đi. Khi đã ở nơi an toàn, gửi ảnh và vị trí ngập để đội ứng cứu biết nơi cần hỗ trợ.</p>
+            <div className="mt-5 [@media(max-height:620px)]:mt-2 flex flex-wrap items-center gap-2 [&_a]:max-w-full [&_a]:whitespace-normal [@media(max-height:520px)]:[&_a]:px-2! [@media(max-height:520px)]:[&_a]:text-sm! [@media(max-height:520px)]:[&_svg]:hidden">
               <Button asChild size="lg">
                 <Link href="/trang-chu"><MapPinIcon aria-hidden="true" />Mở bản đồ hiện trường<ArrowRightIcon aria-hidden="true" /></Link>
               </Button>
               <LandingAuthActions placement="hero" />
             </div>
-            <p className="mt-2 text-xs leading-4 text-muted-foreground">Đăng nhập để gửi báo cáo và sử dụng các công cụ theo vai trò.</p>
+            <p className="mt-2 text-xs leading-4 text-muted-foreground">Xem bản đồ không cần tài khoản. Đăng nhập để gửi báo cáo.</p>
           </LandingHeroMotion>
-          <LandingHeroMotion className="relative my-3 [@media(max-height:620px)]:my-1 mx-3 min-w-0 sm:mx-6 min-[640px]:landscape:mx-3 lg:my-8 lg:ml-3 lg:mr-10" direction="left" delay={0.12}>
-            <div className="relative flex h-full min-h-48 flex-col justify-between gap-4 p-2 lg:p-6 text-white" data-testid="landing-operations-preview">
-              <Link href="/trang-chu" aria-label="Xem bản đồ hiện trường" className="atlas-map group absolute inset-0 overflow-hidden rounded-3xl">
-                <div role="img" aria-label="Sơ đồ minh họa vị trí báo cáo, không phải dữ liệu trực tiếp" className="absolute inset-0 [&:has([data-ready])>div[data-motion]]:hidden">
-                  <svg viewBox="0 0 800 500" className="size-full" preserveAspectRatio="none" aria-hidden="true">
-                    <defs>
-                      <pattern id="river-district" width="108" height="86" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)">
-                        <rect width="108" height="86" fill="#fffef8" />
-                        <rect x="3" y="3" width="58" height="36" rx="4" fill="#dce7e4" />
-                        <rect x="66" y="3" width="39" height="36" rx="4" fill="#e9e8d8" />
-                        <rect x="3" y="44" width="102" height="39" rx="4" fill="#e4ebe9" />
-                        <path d="M24 4V38 M42 44V82 M67 44V82" stroke="#fff" strokeWidth="3" />
-                      </pattern>
-                      <path id="river-channel" d="M-60 450 C150 420 246 210 380 257 S585 290 594 161 S740 49 872 10" />
-                      <path id="crossings" d="M-20 110 L265 180 425 93 820 344 M110 530 L265 180 190 -40 M420 520 L564 290 655 70 612 -30" />
-                    </defs>
-                    <rect width="800" height="500" fill="url(#river-district)" />
-                    <path fill="#aedcbd" d="M0 203L117 167 198 216 168 292 0 334ZM370 0H506L459 97 382 68ZM659 316L800 362V500H740Z" />
-                    <g fill="none">
-                      <path d="M425 284 Q368 422 238 550 M528 219 Q460 218 353 -42" stroke="#7ecde0" strokeWidth="22" />
-                      <use href="#river-channel" stroke="#fff" strokeWidth="104" />
-                      <use href="#river-channel" stroke="#63c5dd" strokeWidth="94" />
-                      <use href="#river-channel" stroke="#1688b0" strokeWidth="64" />
-                      <use href="#river-channel" stroke="#8ce3ee" strokeWidth="2" strokeDasharray="14 12" />
-                      <use href="#crossings" stroke="#a7bdbf" strokeWidth="19" />
-                      <use href="#crossings" stroke="#fffdf8" strokeWidth="14" />
-                      <path d="M268 180L425 93 611 211 564 290" stroke="#064a76" strokeWidth="5" strokeDasharray="10 7" />
-                    </g>
-                  </svg>
-                  <LandingPulseMarker className="top-[36%] left-[33.5%] -mt-1.5 -ml-1.5 bg-[#cc5216] ring-2 ring-white shadow-[0_0_0_18px_#ff986633]" />
-                  <LandingPulseMarker className="top-[58%] left-[70.5%] -mt-1.5 -ml-1.5 bg-[#007870] ring-2 ring-white shadow-[0_0_0_18px_#36e7ce33]" />
-                  <RiverArtwork />
-                </div>
-                <ArrowRightIcon className="absolute top-4 right-4 size-11 rounded-full border border-white/50 bg-[#0B304F] text-white p-3 group-hover:bg-[#0958d9] lg:top-8 lg:right-8" aria-hidden="true" />
+          <LandingHeroMotion className="relative my-3 [@media(max-height:620px)]:my-1 mx-3 min-w-0 sm:mx-6 min-[640px]:landscape:mx-3 lg:my-6 lg:ml-3 lg:mr-10" direction="left" delay={0.12}>
+            <div className="relative h-full min-h-48" data-testid="landing-operations-preview">
+              <svg viewBox="0 0 700 700" className="absolute inset-0 size-full text-[#0976cb] dark:text-[#39cbe3]" aria-hidden="true">
+                <circle cx="350" cy="350" r="266" fill="currentColor" fillOpacity=".09" />
+                {[282,303,326].map(r => <circle key={r} cx="350" cy="350" r={r} fill="none" stroke="currentColor" strokeOpacity=".24" strokeDasharray={r === 303 ? "3 8" : undefined} />)}
+                <path d="M6 436Q124 326 250 420T514 445T694 336" stroke="currentColor" strokeOpacity=".22" fill="none" strokeWidth="3" />
+                <path d="M6 468Q124 358 250 452T514 477T694 368" stroke="#11b9af" strokeOpacity=".4" fill="none" strokeWidth="5" />
+                <circle cx="100" cy="220" r="10" fill="#00897b" stroke="white" strokeWidth="4" />
+                <circle cx="596" cy="536" r="8" fill="#1677ff" stroke="white" strokeWidth="4" />
+              </svg>
+              <Link href="/trang-chu" aria-label="Xem bản đồ hiện trường" className="absolute inset-0 rounded-3xl focus-visible:outline-2 focus-visible:outline-ring">
+                <PhoneArtwork />
               </Link>
-              <div className="pointer-events-none relative mr-12 w-fit rounded-lg bg-[#0B304F] px-3 py-2 max-sm:leading-tight">
-                <p className="text-xs font-semibold tracking-wider text-[#91caff] max-lg:sr-only">GIAO DIỆN MINH HỌA</p>
-                <p className="text-xs">Không phải dữ liệu trực tiếp</p>
-                <h2 className="mt-1 text-sm font-semibold max-lg:sr-only">Hiện trường và điểm hỗ trợ</h2>
-              </div>
-              <div className="pointer-events-none relative flex w-fit flex-wrap gap-x-4 gap-y-1 rounded-lg bg-card text-foreground px-3 py-2 text-xs">
-                <span className="flex items-center gap-2"><span className="size-2 rounded-full bg-[#cc5216]" />Cần xác minh</span>
-                <span className="flex items-center gap-2"><span className="size-2 rounded-full bg-[#007870]" />Điểm hỗ trợ</span>
-              </div>
             </div>
           </LandingHeroMotion>
           </div>
@@ -119,7 +88,7 @@ export default function LandingPage() {
               <span className="font-semibold text-[#91caff]">Luồng phối hợp</span>
               <strong>Ghi nhận → Xác minh → Hỗ trợ</strong>
               <div className="hidden min-w-20 flex-1 rounded-full bg-white/15 lg:block"><LandingProgressBar width="100%" className="bg-[#5CE1D3]" /></div>
-              <p className="leading-5 text-blue-100">Sơ đồ mô tả cách phối hợp. Không hiển thị số liệu sự cố hoặc vị trí thực tế.</p>
+              <p className="leading-5 text-blue-100">Ảnh chụp ứng dụng VietFlood trên iOS, không phải dữ liệu trực tiếp.</p>
             </div>
           </div>
         </section>

@@ -16,7 +16,7 @@ const motionSourceUrl = new URL(
 );
 
 describe("landing page UI", () => {
-  it("opens the map from both the primary action and the illustrative preview", () => {
+  it("opens the map from both the primary action and the native phone preview", () => {
     const html = renderToStaticMarkup(createElement(LandingPage));
     const hero = html.split("<main")[1].split("</section>")[0];
     expect(hero.match(/href="\/trang-chu"/g)).toHaveLength(2);
@@ -24,10 +24,9 @@ describe("landing page UI", () => {
     expect(hero.indexOf("Mở bản đồ hiện trường")).toBeLessThan(hero.indexOf('href="/dang-nhap"'));
     expect(hero).toContain('data-testid="landing-operations-preview"');
     expect(hero).toContain("không phải dữ liệu trực tiếp");
-    expect(hero).toMatch(/<a[^>]+aria-label="Xem bản đồ hiện trường"[^>]*>[\s\S]*?river-channel[\s\S]*?<\/a>/);
-    expect(hero).toContain("Điểm hỗ trợ");
-    expect(hero).toContain("data-river-artwork");
-    expect(hero).toContain("Không phải dữ liệu trực tiếp");
+    expect(hero).toMatch(/<a[^>]+aria-label="Xem bản đồ hiện trường"[^>]*>[\s\S]*?vietflood-welcome.png[\s\S]*?<\/a>/);
+    expect(hero).toContain("Màn hình chào mừng");
+    expect(hero).toContain("data-phone-artwork");
     expect(hero).not.toContain("<canvas");
   });
 
@@ -43,7 +42,6 @@ describe("landing page UI", () => {
     expect(source).toContain("LandingReveal");
     expect(source).toContain("LandingStagger");
     expect(source).toContain("LandingMotionItem");
-    expect(source).toContain("LandingPulseMarker");
     expect(source).toContain("LandingProgressBar");
   });
 
@@ -60,7 +58,7 @@ describe("landing page UI", () => {
   it("never hides essential landing content while animation frames are paused", () => {
     const motionSource = readFileSync(motionSourceUrl, "utf8");
     expect(motionSource).not.toContain("autoAlpha: 0");
-    expect(source).toContain("GIAO DIỆN MINH HỌA");
+    expect(source).toContain("PhoneArtwork");
     expect(source).not.toContain("#214");
     expect(source).not.toContain("đang trực tuyến");
     expect(source).toContain("overflow-x-clip");
