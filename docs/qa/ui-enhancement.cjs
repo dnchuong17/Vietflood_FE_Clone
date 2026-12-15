@@ -72,7 +72,7 @@ async function picture(page, name) {
   const size = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
   assert(size.scroll <= size.client + 1, `Document overflow ${JSON.stringify(size)}`);
   if (await page.locator('[data-phone-hero]').count()) {
-    const capture = page.locator('[data-phone-hero] img');
+    const capture = page.locator('[data-phone-hero] img').first();
     await capture.evaluate(img => img.decode());
     assert.equal(await capture.evaluate(img => img.naturalWidth), 1320, 'Native welcome screenshot missing');
   }

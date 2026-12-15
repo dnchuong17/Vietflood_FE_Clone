@@ -1,58 +1,111 @@
 "use client";
 
-import Image from "next/image";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from 'react';
+import { PhoneDemo, type Screen } from './phone-demo';
+import styles from './phone-artwork.module.css';
+
+type Device = ReturnType<typeof import('./phone-model').createPhone>;
 
 export function PhoneArtwork() {
-  const ref = useRef<HTMLDivElement>(null);
+  const host = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const modal = useRef<HTMLDialogElement>(null);
+  const device = useRef<Device>(undefined);
+  const angle = useRef(-.26);
+  const gesture = useRef<{id:number; x:number; start:number; moved:boolean} | null>(null);
+  const suppress = useRef(false);
+  const [screen,setScreen] = useState<Screen>('welcome');
+  const [expanded,setExpanded] = useState(false);
+  const [back,setBack] = useState(false);
+  function rotate(value:number) {
+    angle.current=value;
+    stage.current!.style.setProperty('--yaw',`${value}rad`);
+    device.current?.rotate(value);
+    setBack(Math.cos(value)<0);
+  }
+  function show(next:Screen) {
+    rotate(0);
+    setScreen(next);
+    const dialog=modal.current!;
+    if (!dialog.open && stage.current!.clientHeight < 590) { setExpanded(true); dialog.showModal(); }
+  }
   useEffect(() => {
-    const host = ref.current!;
-    const image = host.parentElement!.querySelector("img")!;
-    const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    let visible = false;
-    let generation = 0;
-    let phone: ReturnType<typeof import("./phone-model").createPhone> | undefined;
-
+    const mount=host.current!;
+    let visible=false, disposed=false, loading=false;
+    const media=matchMedia('(prefers-reduced-motion: reduce)');
     async function update() {
-      const token = ++generation;
-      if (motion.matches) {
-        phone?.dispose();
-        phone = undefined;
+      if (disposed) return;
+      if (media.matches) {
+        device.current?.dispose(); device.current=undefined;
         return;
       }
-      if (!visible || document.hidden) return phone?.pause();
-      if (phone) return phone.resume();
+      if (!visible || document.hidden) return device.current?.pause();
+      if (device.current) return device.current.resume();
+      if (loading) return;
+      loading=true;
       try {
-        const [{ createPhone }] = await Promise.all([import("./phone-model"), image.decode()]);
-        if (token !== generation) return;
-        phone = createPhone(host,image);
+        const {createPhone}=await import('./phone-model');
+        if (disposed || media.matches || !visible || document.hidden) return;
+        const phone=createPhone(mount);
+        device.current=phone;
+        phone?.rotate(angle.current);
         phone?.resume();
-      } catch (error) {
-        console.warn("3D unavailable; keeping the native screenshot.", error);
-      }
+      } catch (error) { console.warn('Using static phone frame',error); }
+      finally { loading=false; }
     }
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      void update();
-    });
-    observer.observe(host);
-    motion.addEventListener("change", update);
-    document.addEventListener("visibilitychange", update);
+    const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting; void update();});
+    observer.observe(mount);
+    media.addEventListener('change',update);
+    document.addEventListener('visibilitychange',update);
     return () => {
-      generation++;
+      disposed=true;
       observer.disconnect();
-      motion.removeEventListener("change", update);
-      document.removeEventListener("visibilitychange", update);
-      phone?.dispose();
+      media.removeEventListener('change',update);
+      document.removeEventListener('visibilitychange',update);
+      device.current?.dispose(); device.current=undefined;
     };
-  }, []);
-  return (
-    <div className="absolute inset-0 grid place-items-center [container-type:size]">
-      <div className="relative aspect-[78/163.4] h-[min(89cqh,147cqw)] rotate-6 rounded-[18%/8.6%] bg-black ring-2 ring-slate-400 shadow-xl [&:has(+div[data-ready])]:invisible">
-        <Image src="/screenshots/vietflood-welcome.png" alt="Màn hình chào mừng của ứng dụng VietFlood" width={1320} height={2868} unoptimized loading="eager"
-          className="absolute inset-x-[3.3%] inset-y-[1.55%] w-[93.4%] rounded-[16%/7.4%]" />
+  },[]);
+  return <div className={styles.viewer} role="group" aria-label="Điện thoại VietFlood">
+    <div className={styles.stage} ref={stage} data-side={back?'back':'front'}
+      onPointerDown={e=>{
+        if (!e.isPrimary || e.button!==0) return;
+        suppress.current=false;
+        gesture.current={id:e.pointerId,x:e.clientX,start:angle.current,moved:false};
+      }}
+      onPointerMove={e=>{
+        const g=gesture.current;
+        if (!g || g.id!==e.pointerId) return;
+        const dx=e.clientX-g.x;
+        if (!g.moved && Math.abs(dx)<7) return;
+        if (!g.moved) e.currentTarget.setPointerCapture(e.pointerId);
+        g.moved=true;
+        suppress.current=true;
+        rotate(g.start+dx*Math.PI/Math.min(320,e.currentTarget.clientWidth*.62));
+      }}
+      onPointerUp={()=>{gesture.current=null;}}
+      onPointerCancel={()=>{gesture.current=null;}}
+      onClickCapture={e=>{
+        if (suppress.current && e.detail) { e.stopPropagation(); suppress.current=false; }
+      }}>
+      <div ref={host} className={styles.hardware} data-phone-artwork="" aria-hidden="true" />
+      <div className={styles.frame} aria-hidden="true"><i/><i/><i/></div>
+      <div className={styles.screen} inert={back || expanded} aria-hidden={back || expanded}>
+        <PhoneDemo screen={screen} show={show}/>
       </div>
-      <div ref={ref} aria-hidden="true" data-phone-artwork="" className="pointer-events-none absolute inset-0 opacity-0 data-[ready]:opacity-100 drop-shadow-[0_16px_18px_rgba(9,43,80,0.2)]" />
     </div>
-  );
+    <div className={styles.tools} onKeyDown={e=>{
+      if (e.key==='ArrowLeft' || e.key==='ArrowRight') {
+        e.preventDefault();
+        rotate(angle.current+(e.key==='ArrowLeft'?-1:1)*Math.PI/6);
+      }
+    }}>
+      <button onClick={()=>rotate(back?0:Math.PI)}>{back?'Mặt trước':'Mặt sau'}</button>
+      <button onClick={()=>{rotate(0);setExpanded(true);modal.current!.showModal();}}>Dùng thử</button>
+      <button onClick={()=>{rotate(-.26);setScreen('welcome');}}>Đặt lại</button>
+    </div>
+    <dialog ref={modal} onClose={()=>setExpanded(false)} aria-label="Dùng thử VietFlood" className={styles.dialog}>
+      <button className={styles.close} onClick={()=>modal.current!.close()}>Đóng ×</button>
+      <div className={styles.large}>{expanded && <PhoneDemo screen={screen} show={show}/>}</div>
+    </dialog>
+  </div>;
 }

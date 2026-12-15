@@ -49,37 +49,27 @@ export default function LandingPage() {
         </div>
       </header>
       <main id="main-content" tabIndex={-1}>
-        <section className="relative isolate bg-[#f1f8ff] text-foreground dark:bg-[#08192c]">
+        <section className="relative isolate bg-[#f5f5f7] text-[#1d1d1f] dark:bg-black dark:text-white">
           <div data-phone-hero="" className="grid min-h-[calc(100dvh-65px)] grid-rows-[auto_1fr] lg:grid-cols-[45%_55%] lg:grid-rows-1 min-[640px]:landscape:grid-cols-2 min-[640px]:landscape:grid-rows-1 lg:landscape:grid-cols-[45%_55%]">
           <LandingHeroMotion className="relative z-10 mx-auto w-full max-w-xl px-4 pt-4 [@media(max-height:620px)]:pt-2 sm:px-6 sm:pt-6 min-[640px]:landscape:my-auto min-[640px]:landscape:py-2 lg:my-auto lg:mr-0 lg:py-10 [@media(max-height:520px)]:px-3!">
-            <p className="mb-3 max-[401px]:sr-only [@media(max-height:520px)]:sr-only flex items-center gap-2 text-sm font-semibold text-[var(--atlas-teal)]">
+            <p className="mb-3 max-[401px]:sr-only [@media(max-height:520px)]:sr-only flex items-center gap-2 text-sm font-semibold text-[#0066cc] dark:text-[#59afff]">
               <SignalIcon className="size-5" aria-hidden="true" />VietFlood trên điện thoại
             </p>
             <h1 className="text-[clamp(1.7rem,8.5vw,3.25rem)] leading-[1.2] font-bold tracking-tight min-[640px]:landscape:text-[clamp(1.55rem,3.45vw,3.25rem)] lg:text-[clamp(2rem,3.45vw,3.25rem)]">
-              Theo dõi ngập lụt.<br /><span className="text-[var(--atlas-teal)]">Cùng nhau an toàn.</span>
+              Theo dõi ngập lụt.<br /><span className="text-[#0066cc] dark:text-[#59afff]">Cùng nhau an toàn.</span>
             </h1>
             <p className="mt-3 [@media(max-height:620px)]:mt-1 max-w-md text-pretty text-sm leading-5 sm:text-base sm:leading-7 [@media(max-height:520px)]:text-sm! [@media(max-height:520px)]:leading-5! text-muted-foreground">Xem bản đồ mưa gió trước khi đi. Khi đã ở nơi an toàn, gửi ảnh và vị trí ngập để đội ứng cứu biết nơi cần hỗ trợ.</p>
-            <div className="mt-5 [@media(max-height:620px)]:mt-2 flex flex-wrap items-center gap-2 [&_a]:max-w-full [&_a]:whitespace-normal [@media(max-height:520px)]:[&_a]:px-2! [@media(max-height:520px)]:[&_a]:text-sm! [@media(max-height:520px)]:[&_svg]:hidden">
+            <div className="mt-5 [@media(max-height:620px)]:mt-2 flex flex-wrap items-center gap-2 [&_a]:rounded-full! [&_a]:max-w-full [&_a]:whitespace-normal [@media(max-height:520px)]:[&_a]:px-2! [@media(max-height:520px)]:[&_a]:text-sm! [@media(max-height:520px)]:[&_svg]:hidden">
               <Button asChild size="lg">
                 <Link href="/trang-chu"><MapPinIcon aria-hidden="true" />Mở bản đồ hiện trường<ArrowRightIcon aria-hidden="true" /></Link>
               </Button>
               <LandingAuthActions placement="hero" />
             </div>
-            <p className="mt-2 text-xs leading-4 text-muted-foreground">Xem bản đồ không cần tài khoản. Đăng nhập để gửi báo cáo.</p>
+            <p className="mt-2 text-xs leading-4 text-muted-foreground">Kéo ngang để xoay điện thoại. Chạm vào màn hình để dùng thử.</p>
           </LandingHeroMotion>
           <LandingHeroMotion className="relative my-3 [@media(max-height:620px)]:my-1 mx-3 min-w-0 sm:mx-6 min-[640px]:landscape:mx-3 lg:my-6 lg:ml-3 lg:mr-10" direction="left" delay={0.12}>
             <div className="relative h-full min-h-48" data-testid="landing-operations-preview">
-              <svg viewBox="0 0 700 700" className="absolute inset-0 size-full text-[#0976cb] dark:text-[#39cbe3]" aria-hidden="true">
-                <circle cx="350" cy="350" r="266" fill="currentColor" fillOpacity=".09" />
-                {[282,303,326].map(r => <circle key={r} cx="350" cy="350" r={r} fill="none" stroke="currentColor" strokeOpacity=".24" strokeDasharray={r === 303 ? "3 8" : undefined} />)}
-                <path d="M6 436Q124 326 250 420T514 445T694 336" stroke="currentColor" strokeOpacity=".22" fill="none" strokeWidth="3" />
-                <path d="M6 468Q124 358 250 452T514 477T694 368" stroke="#11b9af" strokeOpacity=".4" fill="none" strokeWidth="5" />
-                <circle cx="100" cy="220" r="10" fill="#00897b" stroke="white" strokeWidth="4" />
-                <circle cx="596" cy="536" r="8" fill="#1677ff" stroke="white" strokeWidth="4" />
-              </svg>
-              <Link href="/trang-chu" aria-label="Xem bản đồ hiện trường" className="absolute inset-0 rounded-3xl focus-visible:outline-2 focus-visible:outline-ring">
-                <PhoneArtwork />
-              </Link>
+              <PhoneArtwork />
             </div>
           </LandingHeroMotion>
           </div>
@@ -88,7 +78,7 @@ export default function LandingPage() {
               <span className="font-semibold text-[#91caff]">Luồng phối hợp</span>
               <strong>Ghi nhận → Xác minh → Hỗ trợ</strong>
               <div className="hidden min-w-20 flex-1 rounded-full bg-white/15 lg:block"><LandingProgressBar width="100%" className="bg-[#5CE1D3]" /></div>
-              <p className="leading-5 text-blue-100">Ảnh chụp ứng dụng VietFlood trên iOS, không phải dữ liệu trực tiếp.</p>
+              <p className="leading-5 text-blue-100">Bản dùng thử sử dụng dữ liệu minh họa, không phải dữ liệu trực tiếp.</p>
             </div>
           </div>
         </section>

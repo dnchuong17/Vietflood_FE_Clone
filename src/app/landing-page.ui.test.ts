@@ -16,15 +16,17 @@ const motionSourceUrl = new URL(
 );
 
 describe("landing page UI", () => {
-  it("opens the map from both the primary action and the native phone preview", () => {
+  it("separates the map from the phone demo", () => {
     const html = renderToStaticMarkup(createElement(LandingPage));
     const hero = html.split("<main")[1].split("</section>")[0];
-    expect(hero.match(/href="\/trang-chu"/g)).toHaveLength(2);
+    expect(hero.match(/href="\/trang-chu"/g)).toHaveLength(1);
     expect(hero.indexOf("Mở bản đồ hiện trường")).toBeGreaterThan(0);
     expect(hero.indexOf("Mở bản đồ hiện trường")).toBeLessThan(hero.indexOf('href="/dang-nhap"'));
     expect(hero).toContain('data-testid="landing-operations-preview"');
     expect(hero).toContain("không phải dữ liệu trực tiếp");
-    expect(hero).toMatch(/<a[^>]+aria-label="Xem bản đồ hiện trường"[^>]*>[\s\S]*?vietflood-welcome.png[\s\S]*?<\/a>/);
+    expect(hero).toContain("vietflood-welcome.png");
+    expect(hero).toContain("Bắt đầu dùng thử");
+    expect(hero).not.toContain('aria-label="Xem bản đồ hiện trường"');
     expect(hero).toContain("Màn hình chào mừng");
     expect(hero).toContain("data-phone-artwork");
     expect(hero).not.toContain("<canvas");

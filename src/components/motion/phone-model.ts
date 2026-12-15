@@ -1,8 +1,9 @@
 import {
   BoxGeometry, CylinderGeometry, DirectionalLight, ExtrudeGeometry, Group, HemisphereLight,
   Mesh, MeshBasicMaterial, MeshStandardMaterial, OrthographicCamera, Scene, Shape,
-  ShapeGeometry, SRGBColorSpace, Texture, WebGLRenderer, type BufferGeometry, type Material,
+  MeshPhysicalMaterial, PMREMGenerator, WebGLRenderer, type BufferGeometry, type Material,
 } from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 // Pro Max concept, in millimetres. Use the native display aspect for the glass.
 function outline(w: number, h: number, r: number) {
@@ -16,7 +17,7 @@ function outline(w: number, h: number, r: number) {
   return path;
 }
 
-export function createPhone(host: HTMLElement, image: HTMLImageElement) {
+export function createPhone(host: HTMLElement) {
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'low-power' });
   if (!context) return;
@@ -59,78 +60,73 @@ export function createPhone(host: HTMLElement, image: HTMLImageElement) {
   part(slab(9,2.7,1.3,.2,.1),black,0,-81.76).rotation.x=Math.PI/2;
   // Raised camera platform and concentric machined lens rings.
   part(slab(71,42,10,2.3,.75),metal,0,56,-6.7);
-  for (const [x,y] of [[-21,66],[-21,46],[-3,56]]) {
+  for (const [x,y] of [[21,66],[21,46],[3,56]]) {
     for (const [radius,z,finish] of [[9,-7.5,edge],[8.3,-8,black],[6.4,-8.3,lens]] as const) {
       part(new CylinderGeometry(radius,radius,1.2,40),finish,x,y,z).rotation.x=Math.PI/2;
     }
   }
-  const width = 72.9, height = width * image.naturalHeight / image.naturalWidth;
-  const screen = new ShapeGeometry(outline(width,height,11.5),20);
-  const {position,uv} = screen.attributes;
-  for (let i=0;i<position.count;i++) uv.setXY(i,position.getX(i)/width+.5,position.getY(i)/height+.5);
-  const texture = new Texture(image);
-  texture.colorSpace = SRGBColorSpace;
-  texture.anisotropy = Math.min(4,renderer.capabilities.getMaxAnisotropy());
-  texture.needsUpdate = true;
-  const display = new MeshBasicMaterial({map:texture});
-  part(screen,display,0,0,5.6);
-  // The simulator capture already includes the sensor island.
-  part(new CylinderGeometry(1.24,1.24,.15,32),lens,7,height/2-6,5.9).rotation.x=Math.PI/2;
+  // Real-time studio reflections from a local strip-light environment.
+  const studio = new RoomEnvironment();
+  const pmrem = new PMREMGenerator(renderer);
+  const lighting = pmrem.fromScene(studio, .04);
+  scene.environment = lighting.texture;
+  studio.dispose(); pmrem.dispose();
+  metal.metalness = .88; metal.roughness = .31;
+  edge.metalness = .95; edge.roughness = .15;
+  const glass = new MeshPhysicalMaterial({color: 0x0d1525, clearcoat: 1, roughness: .12});
+  const flash = new MeshStandardMaterial({color: 0xffeccb});
+  function disc(x:number, y:number, z:number, r:number, finish:Material) {
+    part(new CylinderGeometry(r,r,.24,48),finish,x,y,z).rotation.x=Math.PI/2;
+  }
+  for (const [x,y] of [[21,66],[21,46],[3,56]]) {
+    disc(x,y,-9.05,5.8,glass);
+    disc(x,y,-9.2,3.8,black);
+    disc(x,y,-9.36,2.6,lens);
+    disc(x+.9,y+1,-9.5,.58,edge);
+  }
+  disc(-23,67,-7.65,3.6,edge);
+  disc(-23,67,-7.84,3.15,flash);
+  disc(-23,46,-7.65,3.7,glass);
+  disc(-27,56,-7.65,.8,black);
+  part(slab(70,107,10,.24,.32),metal,0,-22,-4.62);
+  part(slab(12,.64,.31,.16,.08),black,0,79.9,5.44);
+  // The DOM screen and orthographic camera share the same mm-to-pixel scale.
   canvas.className='block size-full';
   host.append(canvas);
-  const link = host.closest('a')!;
-  let frame=0, active=false, x=0, y=0, yaw=0, pitch=0;
-  function schedule() {
-    if (active && !frame && !context!.isContextLost()) frame=requestAnimationFrame(draw);
+  let active=false, angle=0;
+  function draw() {
+    if (!active || context!.isContextLost()) return;
+    phone.rotation.y=angle;
+    renderer.render(scene,camera);
+    host.dataset.ready='';
   }
   function resize() {
-    const w=host.clientWidth, h=host.clientHeight;
+    const w=host.clientWidth,h=host.clientHeight;
     if (!w || !h) return;
     renderer.setPixelRatio(Math.min(devicePixelRatio,2));
     renderer.setSize(w,h,false);
-    const half=Math.max(91,56*h/w);
+    const half=Math.max(86,49*h/w);
     camera.top=half; camera.bottom=-half;
     camera.right=half*w/h; camera.left=-camera.right;
     camera.updateProjectionMatrix();
-    schedule();
+    draw();
   }
-  function draw() {
-    frame=0;
-    const dx=x*.52-yaw, dy=y*.22+Math.min(1,scrollY/innerHeight)*.38-pitch;
-    yaw+=dx*.14; pitch+=dy*.14;
-    phone.rotation.set(.04+pitch,-.24+yaw,-.105+yaw*.19);
-    renderer.render(scene,camera);
-    host.dataset.ready='';
-    canvas.dataset.orbit=`${yaw.toFixed(3)},${pitch.toFixed(3)}`;
-    if (Math.abs(dx)+Math.abs(dy)>.0005) schedule();
-  }
-  function move(event:PointerEvent) {
-    if (event.pointerType!=='mouse') return;
-    const box=host.getBoundingClientRect();
-    x=(event.clientX-box.left)/box.width-.5;
-    y=(event.clientY-box.top)/box.height-.5;
-    schedule();
-  }
-  function reset() { x=y=0; schedule(); }
-  function pause() { active=false; cancelAnimationFrame(frame); frame=0; }
-  function lost() { cancelAnimationFrame(frame); frame=0; delete host.dataset.ready; }
-  function resume() { active=true; resize(); }
+  function lost() { delete host.dataset.ready; }
   const observer=new ResizeObserver(resize);
   observer.observe(host);
-  link.addEventListener('pointermove',move);
-  link.addEventListener('pointerleave',reset);
-  window.addEventListener('scroll',schedule,{passive:true});
   canvas.addEventListener('webglcontextlost',lost);
   canvas.addEventListener('webglcontextrestored',resize);
-  return {pause,resume,dispose() {
-    pause(); lost(); observer.disconnect();
-    window.removeEventListener('scroll',schedule);
-    link.removeEventListener('pointermove',move);
-    link.removeEventListener('pointerleave',reset);
-    canvas.removeEventListener('webglcontextlost',lost);
-    canvas.removeEventListener('webglcontextrestored',resize);
-    phone.children.forEach(mesh => { if (mesh instanceof Mesh) mesh.geometry.dispose(); });
-    [metal,edge,black,lens,display,texture].forEach(resource => resource.dispose());
-    renderer.dispose(); renderer.forceContextLoss(); canvas.remove();
-  }};
+  return {
+    rotate(value:number) { angle=value; draw(); },
+    resume() { active=true; resize(); },
+    pause() { active=false; },
+    dispose() {
+      active=false; lost(); observer.disconnect();
+      canvas.removeEventListener('webglcontextlost',lost);
+      canvas.removeEventListener('webglcontextrestored',resize);
+      phone.children.forEach(mesh => { if (mesh instanceof Mesh) mesh.geometry.dispose(); });
+      [metal,edge,black,lens,glass,flash,lighting].forEach(resource => resource.dispose());
+      renderer.dispose(); renderer.forceContextLoss(); canvas.remove();
+    }
+  };
 }
