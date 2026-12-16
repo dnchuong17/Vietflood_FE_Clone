@@ -28,24 +28,30 @@ test('phone fits, cycles automatically without controls, and releases on motion 
   await page.goto('/');
   const canvas = page.locator('[data-phone-artwork][data-ready] canvas');
   await expect(canvas).toBeVisible({timeout: 20000});
+  const phone = page.locator('[data-phone-artwork]');
+  await expect(phone).not.toHaveCSS('animation-name', 'none');
+  await expect.poll(() => phone.evaluate(el => el.getAnimations()[0]?.playState)).toBe('finished');
+  const settled = await phone.evaluate(el => getComputedStyle(el).transform);
+  expect(settled).not.toBe('none');
   const sizes = page.viewportSize()!.width < 600 ? [[320,568],[360,740],[390,844],[430,932],[667,375],[844,390],[768,1024]] : [[1024,768],[1280,720],[1440,900],[1920,1080]];
   for (const [width,height] of sizes) {
     await page.setViewportSize({width,height});
     await expect.poll(() => page.locator('[data-phone-hero]').evaluate(el => Math.abs(el.getBoundingClientRect().bottom-innerHeight))).toBeLessThan(2);
-    await expect(canvas).toBeInViewport({ratio: 0.99});
+    await expect(phone.locator('..')).toBeInViewport({ratio: 0.99});
     await expect(page.locator('main a[href="/trang-chu"]').first()).toBeInViewport({ratio: 1});
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     await expect(page.locator('[data-phone-artwork]')).toHaveCSS('opacity', '1');
     await page.screenshot({path: info.outputPath(`phone-${width}.png`)});
   }
-  const phone = page.locator('[data-phone-artwork]');
   await expect(phone.locator('button,a,dialog,input,[tabindex]')).toHaveCount(0);
   await expect(phone).toHaveCSS('pointer-events','none');
   const initial = await phone.getAttribute('data-ready');
   await expect(phone).not.toHaveAttribute('data-ready',initial!);
+  await expect(phone).toHaveCSS('transform', settled);
   await expect(canvas).toBeVisible();
   await page.screenshot({path:info.outputPath('next-slide.png')});
   await page.emulateMedia({reducedMotion:'reduce'});
   await expect(phone.locator('canvas')).toHaveCount(0);
+  await expect(phone).toHaveCSS('animation-name','none');
   await expect(phone.locator('img')).toHaveCSS('opacity','1');
 });
