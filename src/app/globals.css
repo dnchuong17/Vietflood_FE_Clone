@@ -443,3 +443,32 @@
     text-wrap: pretty;
   }
 }
+/* The decorative shoreline follows the phone column, not the viewport. */
+[data-phone-hero] {
+  overflow: clip;
+  --shore-x: 72%;
+  --shore-y: 50%;
+  --shore-size: min(82vw, 125vh);
+  position: relative;
+  isolation: isolate;
+  background: #f7faff;
+}
+.dark [data-phone-hero] {
+  background: #061322;
+}
+[data-phone-hero]::before {
+  content: "";
+  position: absolute;
+  left: var(--shore-x);
+  top: var(--shore-y);
+  width: var(--shore-size);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  z-index: -1;
+  pointer-events: none;
+  background: url('/water-contours.svg') center / cover no-repeat;
+  opacity: .28;
+}
+@media (max-width: 1023px) and (orientation: portrait), (max-width: 639px) {
+  [data-phone-hero] { --shore-x: 50%; --shore-y: 68%; --shore-size: 138vw; }
+}

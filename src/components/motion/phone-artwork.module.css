@@ -6,15 +6,12 @@
   place-items: center;
   pointer-events: none;
   user-select: none;
-  overflow: clip;
 }
 .phone {
   position: relative;
-  width: min(94cqw, 74cqh, 560px);
-  /* Level the PSD's text baselines and soften its perspective. */
-  transform: skewX(9deg) rotate(-14deg);
-  aspect-ratio: 1120 / 1314;
-  filter: drop-shadow(-8px 18px 14px rgb(10 23 40 / 18%));
+  width: min(82cqw, 44cqh, 370px);
+  aspect-ratio: 900 / 1861;
+  filter: drop-shadow(0 15px 16px rgb(7 34 64 / 24%));
 }
 .phone img, .phone canvas {
   position: absolute;
@@ -23,11 +20,16 @@
   height: 100%;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .viewer { animation: drift 7s ease-in-out 1.4s infinite; }
   .phone {
     animation: settle 1.4s cubic-bezier(.22, .68, .25, 1) both;
   }
 }
 @keyframes settle {
-  from { transform: skewX(0deg) rotate(-2deg); }
+  from { transform: perspective(1100px) rotateY(-16deg) rotate(5deg) scale(.93); }
+  to { transform: rotate(0deg); }
+}
+@keyframes drift {
+  50% { translate: 0 -4px; }
 }
 .phone:not([data-ready]) canvas, .phone[data-ready] img { opacity: 0; }

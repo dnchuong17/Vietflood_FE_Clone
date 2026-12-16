@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 960" fill="none" stroke="#258ad2">
+  <defs>
+    <radialGradient id="water">
+      <stop stop-color="#4cd6c6"/>
+      <stop offset=".52" stop-color="#85bbff" stop-opacity=".58"/>
+      <stop offset="1" stop-color="#85bbff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="fade">
+      <stop offset=".43" stop-color="white"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="edge"><circle cx="480" cy="480" r="480" fill="url(#fade)" stroke="none"/></mask>
+    <path id="shore" vector-effect="non-scaling-stroke" d="M210 -20C260 80 145 176 74 200S-118 269-160 174-148 66-230-24-160-194-66-208 35-288 141-200 167-95 210-20Z"/>
+    <g id="band">
+      <use href="#shore"/>
+      <use href="#shore" transform="rotate(2) scale(1.08)"/>
+      <use href="#shore" transform="rotate(4) scale(1.16)"/>
+      <use href="#shore" transform="rotate(6) scale(1.24)"/>
+    </g>
+    <g id="ripple">
+      <circle r="21" opacity=".5"/><circle r="12"/><circle r="4" fill="#258ad2"/>
+    </g>
+  </defs>
+  <circle cx="480" cy="480" r="480" fill="url(#water)" stroke="none"/>
+  <g mask="url(#edge)">
+  <g transform="translate(480 480)">
+    <use href="#band" transform="rotate(-10) scale(.76)"/>
+    <use href="#band"/>
+    <use href="#band" transform="rotate(8) scale(1.32)"/>
+    <use href="#band" transform="rotate(16) scale(1.74)"/>
+    <use href="#band" transform="rotate(24) scale(2.29)"/>
+  </g>
+  <use href="#ripple" x="215" y="285"/>
+  <use href="#ripple" x="768" y="655"/>
+  </g>
+</svg>

@@ -77,7 +77,7 @@ async function picture(page, name) {
     const preview = page.locator('[data-phone-artwork]');
     assert.equal(await preview.locator('button,a,dialog,[tabindex]').count(), 0);
     assert.equal(await preview.locator('input[type=password]').count(), 0);
-    assert.equal(await capture.evaluate(img => img.naturalWidth), 1120, 'Mockup preview missing');
+    assert.equal(await capture.evaluate(img => img.naturalWidth), 900, 'Mockup preview missing');
   }
   const clipped = await page.locator('[data-testid="landing-operations-preview"], [aria-label="Bộ lọc báo cáo"], [data-report-id], nav a[aria-current="page"]').evaluateAll(nodes =>
     nodes.filter(n => n.clientWidth && n.scrollWidth > n.clientWidth + 1).map(n => n.tagName));

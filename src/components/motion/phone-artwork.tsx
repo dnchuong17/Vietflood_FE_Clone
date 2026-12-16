@@ -69,7 +69,7 @@ export function PhoneArtwork() {
     <div className={styles.viewer}>
       <div ref={host} data-phone-artwork="" className={styles.phone}>
         <Image src={slides[0]} alt="Màn hình chào mừng, hồ sơ, bản đồ và báo cáo của VietFlood trên iPhone"
-          width={1120} height={1314} unoptimized loading="eager" draggable={false} />
+          width={900} height={1861} unoptimized loading="eager" draggable={false} />
       </div>
     </div>
   );
