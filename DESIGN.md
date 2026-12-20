@@ -18,17 +18,17 @@ colors:
   dark-primary-foreground: "#0F172A"
 typography:
   title:
-    fontFamily: Hubot Sans
+    fontFamily: Be Vietnam Pro
     fontSize: 2rem
     fontWeight: 700
     lineHeight: 1.35
   section:
-    fontFamily: Hubot Sans
+    fontFamily: Be Vietnam Pro
     fontSize: 1rem
     fontWeight: 600
     lineHeight: 1.5
   body:
-    fontFamily: Atkinson Hyperlegible
+    fontFamily: Be Vietnam Pro
     fontSize: 1rem
     fontWeight: 400
     lineHeight: 1.6
@@ -94,7 +94,7 @@ Use Sky for emphasis, Sky Deep for white-label buttons and links, Leaf for progr
 
 ## Typography
 
-Use self-hosted Atkinson Hyperlegible for web text, Hubot Sans for headings and Be Vietnam Pro for missing Vietnamese glyphs. Keep Mulish on native. Use a restrained title/section/body/caption hierarchy, not oversized dashboard hero headings. Native body text is 15–16pt, page titles 22–24pt, section labels 16–18pt; support font scaling. Do not truncate critical location/severity content or Vietnamese diacritics. Use tabular figures for comparative operational metrics where appropriate.
+Use self-hosted Be Vietnam Pro for both headings and body text so Vietnamese diacritics use one consistent family. Keep Mulish on native. Use a restrained title/section/body/caption hierarchy, not oversized dashboard hero headings. Native body text is 15–16pt, page titles 22–24pt, section labels 16–18pt; support font scaling. Do not truncate critical location/severity content or Vietnamese diacritics. Use tabular figures for comparative operational metrics where appropriate.
 
 ## Layout
 

@@ -11,8 +11,8 @@ for (const role of [null, 'relief', 'admin'] as const) {
       if (!role) {
         const action = page.locator('[data-phone-hero] a[href="/trang-chu"]').first();
         await expect.poll(() => action.evaluate(el => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(56);
-        await expect(page.locator('h1')).toHaveCSS('font-family', /Hubot Sans/);
-        await expect(page.locator('body')).toHaveCSS('font-family', /Atkinson Hyperlegible/);
+        await expect(page.locator('h1')).toHaveCSS('font-family', /bevietnampro|Be Vietnam Pro/i);
+        await expect(page.locator('body')).toHaveCSS('font-family', /bevietnampro|Be Vietnam Pro/i);
       }
       const targets = role ? ['form button[type=submit]', '[data-report-id] h3'] : ['main a[href="/trang-chu"]'];
       for (const selector of targets) await expect(page.locator(selector).first()).toBeVisible();
