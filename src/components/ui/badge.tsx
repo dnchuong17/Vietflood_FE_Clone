@@ -7,7 +7,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
-  "",
+  "[&_svg]:inline-block [&_svg]:size-3.5 [&_svg]:align-text-bottom [&_svg]:shrink-0",
   {
     variants: {
       variant: {

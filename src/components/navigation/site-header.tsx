@@ -257,7 +257,7 @@ export function SiteHeader({ hasSidebar = false }: { hasSidebar?: boolean }) {
                   key={tab.href}
                   href={tab.href}
                   className={cn(
-                    "flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1 text-[11px] leading-[14px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-ring focus-visible:-outline-offset-2",
+                    "flex min-h-14 min-w-0 flex-col items-center justify-start gap-0.5 rounded-lg px-0.5 py-1 text-[11px] leading-[14px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-ring focus-visible:-outline-offset-2",
                     active
                       ? "bg-[var(--atlas-shore)] text-[var(--atlas-teal)]! shadow-[inset_0_3px_currentColor]"
                       : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
@@ -265,7 +265,7 @@ export function SiteHeader({ hasSidebar = false }: { hasSidebar?: boolean }) {
                   aria-current={active ? "page" : undefined}
                 >
                   <Icon className="size-5" aria-hidden="true" />
-                  <span className="max-w-full text-center text-balance [overflow-wrap:anywhere]">{tab.label}</span>
+                  <span className="min-h-7 max-w-full text-center text-balance [overflow-wrap:anywhere]">{tab.label}</span>
                 </Link>
               );
             })}

@@ -26,7 +26,7 @@ export const reports = [
 export const allIds = reports.map(report => report.id);
 const provinces = [{ code: 48, name: 'Thành phố Đà Nẵng' }, { code: 79, name: 'Thành phố Hồ Chí Minh' }, { code: 1, name: 'Thành phố Hà Nội' }];
 const wards = [{ code: 20194, name: 'Phường Hải Châu', province_code: 48 }, { code: 20200, name: 'Phường Thanh Khê', province_code: 48 }, { code: 26734, name: 'Phường Bến Thành', province_code: 79 }, { code: 1, name: 'Phường Ba Đình', province_code: 1 }, { code: 26800, name: 'Phường Tăng Nhơn Phú', province_code: 79 }];
-function token(role: Role) {
+export function token(role: Role) {
   return [Buffer.from('{"alg":"none"}').toString('base64url'), Buffer.from(JSON.stringify({
     ...profile(role), sub: 1, exp: Math.floor(Date.now() / 1000) + 3600,
   })).toString('base64url'), 'SYNTHETIC-only'].join('.');

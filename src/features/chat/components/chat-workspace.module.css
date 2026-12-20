@@ -61,6 +61,7 @@
 }
 
 .starterCard {
+  height: auto;
   display: flex;
   min-width: 0;
   flex-direction: column;
@@ -136,3 +137,15 @@
     transition: none;
   }
 }
+/* Ant v6 wraps button children; lay out the real content, not just the root. */
+.starterCard :global(.ant-btn-content) {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  align-items: start;
+  gap: 4px 12px;
+  min-width: 0;
+  width: 100%;
+  white-space: normal;
+}
+.starterCard :global(.ant-btn-content) > svg { grid-row: span 2; margin-top: 2px; }
+.starterCard :global(.ant-btn-content) > span { min-width: 0; overflow-wrap: anywhere; }

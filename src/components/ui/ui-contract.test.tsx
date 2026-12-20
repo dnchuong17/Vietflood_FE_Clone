@@ -10,7 +10,7 @@ import { Select, SelectTrigger, SelectValue } from "./select";
 import { Checkbox } from "./checkbox";
 import { Switch } from "./switch";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "./card";
-import { Badge, badgeVariants } from "./badge";
+import { Badge } from "./badge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "./tabs";
 import { Field, FieldLabel, FieldDescription, FieldError } from "./field";
 import { Alert, AlertTitle, AlertDescription } from "./alert";
@@ -118,8 +118,18 @@ describe("shared UI contract", () => {
     expect(html).not.toContain("shadow");
   });
 
+  it("supports explicit native Card titles across server/client boundaries", () => {
+    const html = render(<Card title={<div><h1>Đăng nhập</h1><p>Mô tả</p></div>}><CardContent><Input name="username" /></CardContent></Card>);
+    expect(html).toContain('ant-card-head');
+    expect(html.indexOf('Đăng nhập')).toBeLessThan(html.indexOf('ant-card-body'));
+    expect(html).toContain('name="username"');
+  });
+
   it.each(["default", "secondary", "outline", "success", "warning", "critical"] as const)("preserves badge variant %s", (variant) => {
-    expect(render(<Badge variant={variant}>Trạng thái</Badge>)).toContain(badgeVariants({ variant }));
+    const html = render(<Badge variant={variant}>Trạng thái</Badge>);
+    const color = { default: 'processing', secondary: 'default', outline: 'default', success: 'success', warning: 'warning', critical: 'error' }[variant];
+    expect(html).toContain(`ant-tag-${color}`);
+    expect(html).toContain('Trạng thái');
   });
 
   it("lets Ant own warning tag colors", () => {

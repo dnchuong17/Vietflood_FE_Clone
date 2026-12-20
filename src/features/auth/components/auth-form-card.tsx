@@ -17,8 +17,8 @@ export function AuthFormCard({ title, description, mode, note, children }: AuthF
 
   return (
     <div className={`w-full min-w-0 ${isRegister ? "max-w-3xl" : "max-w-lg"}`} data-auth-motion="frame">
-      <Card>
-        <CardHeader>
+      <Card title={
+        <CardHeader className="space-y-2 py-4 whitespace-normal">
           <span className="flex items-center gap-2 text-xs font-semibold tracking-wide text-primary">
             <ShieldCheckIcon className="size-5" aria-hidden="true" />
             {isRegister ? "BẮT ĐẦU VỚI VIETFLOOD" : "CHÀO MỪNG TRỞ LẠI"}
@@ -26,6 +26,7 @@ export function AuthFormCard({ title, description, mode, note, children }: AuthF
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
           <CardDescription>{description}</CardDescription>
         </CardHeader>
+      }>
         <CardContent className="min-w-0">
           {children}
           {note ? <p className="mt-4 text-xs leading-5 text-muted-foreground">{note}</p> : null}
@@ -41,7 +42,7 @@ export function AuthFormCard({ title, description, mode, note, children }: AuthF
           <p className="mt-2 text-sm leading-6 text-muted-foreground">{isRegister
             ? "Tham gia cộng đồng để gửi báo cáo, theo dõi diễn biến và chia sẻ vị trí khi cần hỗ trợ."
             : "Từ bản đồ ngập đến báo cáo của bạn, mọi thông tin cần thiết nằm trong một không gian rõ ràng."}</p>
-          <Link href="/trang-chu" className="mt-4 flex min-h-11 items-center gap-3 border-t border-border pt-3 text-white! hover:text-muted-foreground! hover:underline">
+          <Link href="/trang-chu" className="mt-4 flex min-h-11 items-center gap-3 border-t border-border pt-3 text-primary hover:underline">
             <MapPinIcon className="size-6 shrink-0 text-primary" aria-hidden="true" />
             <span><strong className="block text-sm">Bản đồ & báo cáo</strong><small className="text-xs text-muted-foreground">Nắm bắt tình hình quanh bạn</small></span>
             <ArrowUpRightIcon className="ml-auto size-5 shrink-0" aria-hidden="true" />

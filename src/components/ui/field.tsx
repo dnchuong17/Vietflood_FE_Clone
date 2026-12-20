@@ -76,7 +76,7 @@ function Field({
   ...props
 }: React.ComponentProps<"div"> & VariantProps<typeof fieldVariants>) {
   return (
-    <Form.Item validateStatus={props["aria-invalid"] ? "error" : undefined}>
+    <Form.Item className="vf-field" validateStatus={props["aria-invalid"] ? "error" : undefined}>
     <div
       role="group"
       data-slot="field"

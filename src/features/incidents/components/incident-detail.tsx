@@ -1,6 +1,6 @@
 "use client";
 
-import { Statistic, Timeline } from "antd";
+import { Empty as AntEmpty, Statistic, Timeline } from "antd";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -476,6 +476,7 @@ export function IncidentDetail({ incidentId }: { incidentId: string }) {
                   <CardTitle>Lịch sử xử lý</CardTitle>
                 </CardHeader>
                 <CardContent>
+                  {!history.items.length && <AntEmpty image={AntEmpty.PRESENTED_IMAGE_SIMPLE} description="Chưa có lịch sử xử lý." />}
                   <Timeline
                     items={history.items.map((event) => ({
                       key: event.id,

@@ -56,7 +56,7 @@ function Tabs({ ref, id, value, defaultValue, onValueChange, className, children
 
         items={panels.map(panel => ({
           key: panel.props.value,
-          label: triggers.find(tab => tab.props.value === panel.props.value)?.props.children ?? panel.props.value,
+          label: <span className="inline-flex items-center gap-2 [&_svg]:size-4 [&_svg]:shrink-0">{triggers.find(tab => tab.props.value === panel.props.value)?.props.children ?? panel.props.value}</span>,
           disabled: triggers.find(tab => tab.props.value === panel.props.value)?.props.disabled,
           forceRender: panel.props.forceMount,
           destroyOnHidden: !panel.props.forceMount,

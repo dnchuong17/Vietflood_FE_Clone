@@ -64,7 +64,7 @@ function SourceDocument() {
 export default function SourcePage() {
   return (
     <>
-      <SiteHeader />
+      <div className="fixed inset-x-0 top-0 z-40"><SiteHeader /></div>
       <AppShell title="Tài liệu nguồn"><SourceDocument /></AppShell>
     </>
   );

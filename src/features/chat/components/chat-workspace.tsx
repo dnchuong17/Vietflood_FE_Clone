@@ -641,7 +641,7 @@ export function ChatWorkspace() {
                     ? "border-primary bg-primary/10 text-sidebar-foreground"
                     : "border-transparent text-sidebar-foreground hover:bg-sidebar-accent",
                 )}>
-                  <Button variant="ghost" type="button" disabled={isSending} className="block! min-w-0 flex-1 text-left! disabled:cursor-not-allowed" onClick={() => void openSession(session)} aria-current={activeSessionId === session.sessionId ? "page" : undefined}>
+                  <Button variant="ghost" type="button" disabled={isSending} style={{ height: "auto" }} className="block! min-w-0 flex-1 text-left! disabled:cursor-not-allowed" onClick={() => void openSession(session)} aria-current={activeSessionId === session.sessionId ? "page" : undefined}>
                     <span className="block truncate text-sm font-semibold">{session.title || "Cuộc trò chuyện mới"}</span>
                     <span className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground"><ClockIcon className="size-3.5" aria-hidden="true" />{formatSessionDate(session.updatedAt || session.createdAt)}</span>
                   </Button>
@@ -746,7 +746,7 @@ export function ChatWorkspace() {
                   <div className={cn(styles.starterGrid, "lg:max-xl:grid-cols-1!")}>
                     {STARTER_PROMPTS.map((prompt, index) => {
                       const Icon = STARTER_ICONS[index];
-                      return <Button variant="ghost" data-testid={index === 0 ? "chat-prompt-create-report" : undefined} key={prompt} type="button" onClick={() => { setDraft(prompt); textareaRef.current?.focus({ preventScroll: true }); }} className={cn(styles.starterCard, "min-w-0 items-start! justify-start! whitespace-normal! text-left! max-sm:grid! lg:max-xl:grid! lg:max-xl:grid-cols-[20px_minmax(0,1fr)] lg:max-xl:gap-y-1! lg:max-xl:[&_svg]:row-span-2")}>
+                      return <Button variant="outline" data-testid={index === 0 ? "chat-prompt-create-report" : undefined} key={prompt} type="button" onClick={() => { setDraft(prompt); textareaRef.current?.focus({ preventScroll: true }); }} className={cn(styles.starterCard, "min-w-0 items-start! justify-start! whitespace-normal! text-left! max-sm:grid! lg:max-xl:grid! lg:max-xl:grid-cols-[20px_minmax(0,1fr)] lg:max-xl:gap-y-1! lg:max-xl:[&_svg]:row-span-2")}>
                         <Icon className="size-5 text-primary" aria-hidden="true" />
                         <span className="text-sm font-semibold leading-5">{prompt}</span>
                         <span className="text-xs leading-5 text-muted-foreground">{STARTER_DETAILS[index]}</span>
