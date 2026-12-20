@@ -18,12 +18,12 @@ describe("dark-mode theme shell", () => {
   it("defines VietFlood semantic tokens for both light and dark mode", () => {
     const light = globalsSource.split(":root {")[1].split("}")[0];
     const dark = globalsSource.split(".dark {")[1].split("}")[0];
-    expect(light).toContain("--primary: #1D4ED8");
-    expect(light).toContain("--background: #FFFFFF");
-    expect(globalsSource).toContain("--success: oklch(0.47 0.1 180)");
-    expect(globalsSource).toContain("--warning: oklch(0.74 0.15 75)");
-    expect(dark).toContain("--primary: #93C5FD");
-    expect(dark).toContain("--background: #0B1220");
+    expect(light).toContain("--primary: #1677ff");
+    expect(light).toContain("--background: #f5f5f5");
+    expect(globalsSource).toContain("--success: #52c41a");
+    expect(globalsSource).toContain("--warning: #faad14");
+    expect(dark).toContain("--primary: #1668dc");
+    expect(dark).toContain("--background: #000000");
   });
 
   it("bridges legacy Tailwind slate utilities into dark mode", () => {

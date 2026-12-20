@@ -56,17 +56,17 @@ export function StaffNavigation({ role }: { role: Exclude<UserRole, "citizen"> }
 
   return (
     <Layout.Sider
-      theme="dark"
+      theme="light"
       width={216}
       collapsedWidth={72}
       collapsible
       collapsed={collapsed}
       trigger={null}
-      className="atlas-navigation hidden h-full bg-[#0B304F]! pt-[var(--navbar-height)] lg:block!"
+      className="atlas-navigation hidden h-full pt-[var(--navbar-height)] lg:block!"
     >
       <nav aria-label="Điều hướng chính" className="flex h-full flex-col overflow-y-auto px-2 py-3">
         <div className={cn("mb-2 flex items-center", collapsed ? "justify-center" : "justify-between pl-3")}>
-          {!collapsed && <span className="text-sm font-semibold text-[#88E4D6]">{getUserRoleLabel(role)}</span>}
+          {!collapsed && <span className="text-sm font-semibold text-muted-foreground">{getUserRoleLabel(role)}</span>}
           <Button
             variant="ghost"
             size="icon"
@@ -81,11 +81,11 @@ export function StaffNavigation({ role }: { role: Exclude<UserRole, "citizen"> }
         </div>
         <Menu
           id="staff-navigation"
-          theme="dark"
+          theme="light"
           mode="inline"
           inlineCollapsed={false}
-          inlineIndent={0}
-          className="border-e-0! bg-transparent!"
+
+
           selectedKeys={activeTab ? [activeTab.href] : []}
           onClick={({ key, domEvent }) => {
             // Keyboard activation of the menu item itself bypasses its link.
@@ -93,20 +93,19 @@ export function StaffNavigation({ role }: { role: Exclude<UserRole, "citizen"> }
           }}
           items={tabs.map((tab) => {
             const Icon = TAB_ICONS[tab.href] ?? Home;
-            const active = tab === activeTab;
             return {
               key: tab.href,
               title: tab.label,
-              className: cn("min-h-11 px-0!", active && "shadow-[inset_3px_0_#73E7D5]"),
+
               label: (
                 <Link
                   href={tab.href}
                   aria-label={tab.label}
-                  aria-current={active ? "page" : undefined}
+                  aria-current={tab === activeTab ? "page" : undefined}
                   className={cn(
-                    "flex! min-h-11 items-center gap-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+                    "flex items-center gap-2",
                     collapsed ? "justify-center" : "px-3",
-                    active && "font-bold text-white!",
+
                   )}
                 >
                   <Icon className="size-5 shrink-0" aria-hidden="true" />
@@ -210,7 +209,7 @@ export function SiteHeader({ hasSidebar = false }: { hasSidebar?: boolean }) {
                 type="button"
                 variant="outline"
                 size="sm"
-                className="min-h-11 min-w-11"
+
                 onClick={handleLogout}
                 disabled={isLoggingOut}
                 aria-label="Đăng xuất"

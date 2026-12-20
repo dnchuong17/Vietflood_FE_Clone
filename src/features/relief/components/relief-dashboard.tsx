@@ -1,5 +1,7 @@
 "use client";
 
+import { Progress } from "antd";
+
 import Link from "next/link";
 import { useEffect, useMemo, type ComponentType, type SVGProps } from "react";
 import {
@@ -261,8 +263,8 @@ export function ReliefDashboard({ assignmentMode = false }: { assignmentMode?: b
           const Icon = statCardIcons[index] ?? ClipboardCheck;
 
           return (
-            <Card key={label} className="bg-card">
-              <CardContent className="p-4">
+            <Card key={label}>
+              <CardContent>
                 <div className="flex items-start justify-between gap-3">
                   <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                     {label}
@@ -278,8 +280,8 @@ export function ReliefDashboard({ assignmentMode = false }: { assignmentMode?: b
         })}
       </MotionReveal>
 
-      <MotionReveal><Card className="bg-card">
-        <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
+      <MotionReveal><Card>
+        <CardContent className="flex flex-wrap items-center gap-3">
           <div>
             <h2 className="text-base font-semibold text-card-foreground">
               {assignmentMode ? "Hàng đợi phân công vận hành" : "Hàng đợi cứu trợ"}
@@ -319,8 +321,8 @@ export function ReliefDashboard({ assignmentMode = false }: { assignmentMode?: b
       </Card></MotionReveal>
 
       {!assignmentMode ? (
-        <Card className="bg-card">
-          <CardContent className="workspace-toolbar grid gap-4 p-4">
+        <Card>
+          <CardContent className="workspace-toolbar grid gap-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h3 className="text-base font-bold text-card-foreground">
@@ -349,7 +351,7 @@ export function ReliefDashboard({ assignmentMode = false }: { assignmentMode?: b
                   value={searchQuery}
                   onChange={(event) => setSearchQuery(event.target.value)}
                   placeholder="Tìm theo địa chỉ, danh mục hoặc người báo"
-                  className="pl-9"
+
                 />
               </div>
             </Field>
@@ -386,16 +388,16 @@ export function ReliefDashboard({ assignmentMode = false }: { assignmentMode?: b
 
       <div className="grid gap-3">
         {!isLoading && assignmentMode && assignmentQueue.length === 0 ? (
-          <Card className="bg-card">
-            <CardContent className="grid place-items-center gap-3 p-6 text-center text-sm text-muted-foreground">
+          <Card>
+            <CardContent className="grid place-items-center gap-3 text-center">
               <ClipboardCheck className="size-9 text-primary" aria-hidden="true" />
               <span>Chưa có phân công vận hành nào trong hàng đợi hiện tại.</span>
             </CardContent>
           </Card>
         ) : null}
         {!isLoading && !assignmentMode && queue.length === 0 ? (
-          <Card className="bg-card">
-            <CardContent className="grid place-items-center gap-3 p-6 text-center text-sm text-muted-foreground">
+          <Card>
+            <CardContent className="grid place-items-center gap-3 text-center">
               <Map className="size-9 text-primary" aria-hidden="true" />
               <span>Chưa có báo cáo cứu trợ phù hợp với bộ lọc hiện tại.</span>
             </CardContent>
@@ -405,9 +407,9 @@ export function ReliefDashboard({ assignmentMode = false }: { assignmentMode?: b
           ? assignmentQueue.map((assignment) => (
               <Card
                 key={assignment.id}
-                className="bg-card"
+
               >
-                <CardContent className="grid min-w-0 gap-4 p-4 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-start">
+                <CardContent className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-start">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge variant="outline">#{assignment.report.id ?? "-"}</Badge>
@@ -445,12 +447,7 @@ export function ReliefDashboard({ assignmentMode = false }: { assignmentMode?: b
                         </span>
                         <span>{assignment.progress}%</span>
                       </div>
-                      <div className="h-2 overflow-hidden rounded-full bg-muted">
-                        <div
-                          className="h-full rounded-full bg-primary transition-all"
-                          style={{ width: `${assignment.progress}%` }}
-                        />
-                      </div>
+                      <Progress percent={assignment.progress} showInfo={false} size="small" />
                     </div>
                   </div>
 
@@ -500,9 +497,9 @@ export function ReliefDashboard({ assignmentMode = false }: { assignmentMode?: b
           : queue.map((report) => (
           <Card
             key={report.id ?? report.description}
-            className="bg-card"
+
           >
-            <CardContent className="grid gap-3 p-4 lg:grid-cols-[1fr_auto] lg:items-center">
+            <CardContent className="grid gap-3 lg:grid-cols-[1fr_auto] lg:items-center">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge variant="outline">#{report.id ?? "-"}</Badge>
@@ -544,7 +541,7 @@ export function ReliefDashboard({ assignmentMode = false }: { assignmentMode?: b
                       variant={isActive ? "secondary" : "outline"}
                       onClick={() => void setStatus(report, status)}
                       disabled={isDisabled}
-                      className={cn(isActive && "border-primary/20")}
+
                     >
                       <StatusIcon data-icon="inline-start" aria-hidden="true" />
                       {isSaving ? "Đang lưu..." : getReportStatusLabel(status)}

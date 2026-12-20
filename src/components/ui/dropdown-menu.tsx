@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Dropdown } from "antd"
+import { Dropdown, Menu, type MenuProps as AntMenuProps } from "antd"
 import { Slot } from "./slot"
 import { Button } from "./button"
 import { CheckIcon, ChevronRightIcon } from "@heroicons/react/24/solid"
@@ -91,43 +91,55 @@ function menuItems(menu: HTMLElement) {
 }
 
 function DropdownMenuContent({ ref, className, onKeyDown, align, side, sideOffset, loop = true, ...props }: ContentProps) {
+  void loop;
   const { open, last, close } = React.useContext(MenuContext)
   const menu = React.useRef<HTMLDivElement>(null)
   React.useImperativeHandle(ref, () => menu.current!, [])
   React.useEffect(() => {
     if (open && menu.current) menuItems(menu.current).at(last ? -1 : 0)?.focus()
   }, [open, last])
-  return (
-    <div {...props} ref={menu} role="menu" data-slot="dropdown-menu-content" data-align={align}
-      data-side={side} data-side-offset={sideOffset}
-      className={cn("max-h-[75vh] min-w-32 overflow-y-auto rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md", className)}
-      onKeyDown={event => {
-        onKeyDown?.(event)
-        if (event.defaultPrevented) return
-        const items = menuItems(event.currentTarget)
-        const current = items.indexOf(event.target as HTMLElement)
-        let next: number
-        switch (event.key) {
-          case "Escape": case "Tab":
-            // Restore the trigger before Tab's default action advances focus.
-            event.stopPropagation()
-            if (event.key === "Escape") event.preventDefault()
-            close()
-            return
-          case "Home": next = 0; break
-          case "End": next = items.length - 1; break
-          case "ArrowUp": next = current - 1; break
-          case "ArrowDown": next = current + 1; break
-          case "Enter": case " ":
-            event.preventDefault()
-            items[current]?.click()
-            return
-          default: return
-        }
-        event.preventDefault()
-        items[loop ? (next + items.length) % items.length : next]?.focus()
-      }} />
-  )
+  function collect(children: React.ReactNode, radio?: RadioProps): NonNullable<AntMenuProps['items']> {
+    return React.Children.toArray(children).flatMap((part, index): NonNullable<AntMenuProps['items']> => {
+      if (!React.isValidElement<DivProps & ItemProps & RadioProps & { checked?: boolean; value?: string; onCheckedChange?: (value: boolean) => void }>(part)) return [];
+      const p = part.props;
+      const key = part.key?.toString() ?? String(index);
+      if (part.type === DropdownMenuSeparator) return [{ key, type: 'divider' }];
+      if (part.type === DropdownMenuRadioGroup) return collect(p.children, p);
+      if (part.type === DropdownMenuGroup) return [{ key, type: 'group', children: collect(p.children, radio) }];
+      if (part.type === DropdownMenuLabel) return [{ key, type: 'group', label: p.children }];
+      if (part.type === DropdownMenuSub) {
+        const parts = React.Children.toArray(p.children).filter(React.isValidElement<DivProps>);
+        return [{ key, label: parts.find(item => item.type === DropdownMenuSubTrigger)?.props.children,
+          children: collect(parts.find(item => item.type === DropdownMenuSubContent)?.props.children, radio) }];
+      }
+      const checked = part.type === DropdownMenuCheckboxItem ? p.checked :
+        part.type === DropdownMenuRadioItem ? p.value === radio?.value : false;
+      return [{ key, disabled: p.disabled, danger: p.variant === 'destructive',
+        label: <>{p.children}{checked && <CheckIcon style={{ width: 14, marginInlineStart: 8 }} />}</>,
+        onClick: info => {
+          const event = new Event('select', { cancelable: true });
+          p.onClick?.(info.domEvent as unknown as React.MouseEvent<HTMLDivElement>);
+          if (info.domEvent.defaultPrevented) return;
+          p.onSelect?.(event);
+          if (part.type === DropdownMenuCheckboxItem) p.onCheckedChange?.(!p.checked);
+          if (part.type === DropdownMenuRadioItem && p.value) radio?.onValueChange?.(p.value);
+          if (!event.defaultPrevented) close();
+        },
+      }];
+    });
+  }
+  return <div ref={menu} className={className} data-slot="dropdown-menu-content"
+    data-align={align} data-side={side} data-side-offset={sideOffset}
+    onKeyDown={event => {
+      onKeyDown?.(event);
+      if (event.key === 'Escape' || event.key === 'Tab') {
+        if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); }
+        close();
+      }
+    }}>
+    <Menu selectable={false} items={collect(props.children)} />
+  </div>;
+
 }
 
 function DropdownMenuGroup(props: DivProps) {

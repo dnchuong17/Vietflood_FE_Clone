@@ -105,8 +105,8 @@ export function SelectTrigger({ ref, size = "default", children, className, ...t
         data-slot="select-trigger"
         data-size={size}
         direction={dir}
-        size={size === "sm" ? "medium" : "large"}
-        className={cn("min-w-0 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring", size === "sm" ? "min-h-10" : "min-h-11", className)}
+        size={size === "sm" ? "small" : "medium"}
+        className={cn("min-w-0", className)}
         status={trigger["aria-invalid"] ? "error" : undefined}
         disabled={isDisabled}
         aria-required={required}

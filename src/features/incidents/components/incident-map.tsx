@@ -44,7 +44,7 @@ export function IncidentMap({data}: {data: Analytics}) {
   <div ref={container} aria-label="Bản đồ tương tác Leaflet" className="relative z-0 h-80 w-full rounded-lg bg-muted text-black"/>
   <p className="text-xs">Điểm xanh: sự cố; vùng tròn cam: mật độ ghi nhận, không phải mức nước. Danh sách bàn phím tương đương:</p>
   <ul className="grid gap-2 sm:grid-cols-2 max-h-64 overflow-auto">
-   {data.map.incidents.filter(i=>validGps(i.lat,i.lng)).map(item=><li key={item.id} className="rounded border p-2 text-sm break-words"><Button variant="ghost" type="button" className="h-auto min-h-0 whitespace-normal p-0 underline text-primary text-left" onClick={()=>{map.current?.setView([item.lat,item.lng],14); markers.current.get(item.id)?.openPopup();}}>Định vị {item.title}</Button><p>{item.lat}, {item.lng} · {item.reportCount} báo cáo</p><IncidentLink id={item.id}>Chi tiết sự cố</IncidentLink></li>)}
+   {data.map.incidents.filter(i=>validGps(i.lat,i.lng)).map(item=><li key={item.id} className="rounded border p-2 text-sm break-words"><Button variant="ghost" type="button" className="whitespace-normal underline text-left" onClick={()=>{map.current?.setView([item.lat,item.lng],14); markers.current.get(item.id)?.openPopup();}}>Định vị {item.title}</Button><p>{item.lat}, {item.lng} · {item.reportCount} báo cáo</p><IncidentLink id={item.id}>Chi tiết sự cố</IncidentLink></li>)}
   </ul>
   {!data.map.incidents.length && <p>Không có sự cố có GPS trong phạm vi này. Báo cáo thiếu GPS vẫn nằm trong tổng số.</p>}
  </section>;

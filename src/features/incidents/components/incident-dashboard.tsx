@@ -175,7 +175,7 @@ export function IncidentDashboard({
             ["Cập nhật trong 24 giờ", overview.recentlyUpdated],
           ].map(([label, count]) => (
             <Card key={label}>
-              <CardContent className="p-4">
+              <CardContent>
                 <Statistic title={label} value={count} />
               </CardContent>
             </Card>
@@ -315,7 +315,7 @@ export function IncidentDashboard({
             <div className="grid gap-3">
               {data.items.map((item) => (
                 <Card key={item.id}>
-                  <CardContent className="grid min-w-0 gap-4 p-4 [overflow-wrap:anywhere] md:grid-cols-[minmax(0,1fr)_auto]">
+                  <CardContent className="grid min-w-0 gap-4 [overflow-wrap:anywhere] md:grid-cols-[minmax(0,1fr)_auto]">
                     <div>
                       <IncidentLink id={item.id}>{item.title}</IncidentLink>
                       <p className="workspace-description mt-1">

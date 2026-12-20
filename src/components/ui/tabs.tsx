@@ -53,7 +53,7 @@ function Tabs({ ref, id, value, defaultValue, onValueChange, className, children
         data-orientation={orientation}
         tabPlacement={vertical ? "start" : "top"}
         className={cn("group/tabs gap-2", className)}
-        renderTabBar={vertical || activationMode === "manual" ? () => <>{list}</> : undefined}
+
         items={panels.map(panel => ({
           key: panel.props.value,
           label: triggers.find(tab => tab.props.value === panel.props.value)?.props.children ?? panel.props.value,
@@ -120,8 +120,8 @@ function TabsTrigger({ value, className, onClick, ...props }: React.ComponentPro
     <Button type="button" variant="ghost" {...props} role="tab" data-slot="tabs-trigger"
       id={`${tabs.id}-tab-${value}`} aria-controls={`${tabs.id}-panel-${value}`}
       aria-selected={selected} tabIndex={selected ? 0 : -1} data-state={selected ? "active" : "inactive"}
-      className={cn("inline-flex min-h-9 flex-1 items-center justify-center gap-2 rounded-sm px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50 [&_svg]:size-4",
-        selected && "bg-card text-primary group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:underline", className)}
+      className={cn("inline-flex flex-1 items-center justify-center gap-2 [&_svg]:size-4",
+        selected && "", className)}
       onClick={event => {
         onClick?.(event)
         if (!event.defaultPrevented) tabs.select(value)

@@ -412,7 +412,7 @@ export function ProfileSettings() {
                           key={suggestion}
                           type="button"
                           style={{ height: "auto", whiteSpace: "normal" }}
-                        className="block w-full px-3 py-2 text-left text-sm font-medium text-popover-foreground hover:bg-accent hover:text-accent-foreground"
+                        className="block w-full text-left"
                           onClick={() => updateField("address_line", suggestion)}
                         >
                           {suggestion}

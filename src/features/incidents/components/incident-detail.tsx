@@ -798,7 +798,7 @@ function FactList({
               <Button
                 variant="ghost"
                 type="button"
-                className="text-primary underline underline-offset-4"
+                className="underline underline-offset-4"
                 onClick={() => onSource(f.reportId)}
               >
                 Báo cáo #{f.reportId}
@@ -859,7 +859,7 @@ function SourceCard({
   ).filter((url) => /^https?:\/\//i.test(url));
   return (
     <Card id={`report-${source.id}`} className="scroll-mt-24">
-      <CardContent className="space-y-3 p-4">
+      <CardContent className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           {selectable ? (
             <Checkbox

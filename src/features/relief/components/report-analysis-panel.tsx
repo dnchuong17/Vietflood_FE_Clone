@@ -38,7 +38,7 @@ export function ReportAnalysisPanel({ analysis, areas, selectedArea, onSelectAre
     { id: "locations", label: "Điểm được định danh", value: analysis.locations.length, hint: `${number.format(analysis.unknownLocationReports)} báo cáo thiếu vị trí cụ thể`, icon: MapPinIcon, tone: "text-primary" },
   ];
 
-  return <section data-testid="report-analysis-panel" aria-labelledby="report-analysis-title" className="space-y-5 [&_button]:min-h-11">
+  return <section data-testid="report-analysis-panel" aria-labelledby="report-analysis-title" className="space-y-5">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div>
         <h3 id="report-analysis-title" className="text-base font-semibold">Phân tích nhanh</h3>
@@ -49,7 +49,7 @@ export function ReportAnalysisPanel({ analysis, areas, selectedArea, onSelectAre
     <Row gutter={[12, 12]}>
       {metrics.map(({ id, label, value, hint, icon: Icon, tone }) => (
         <Col key={id} span={12} xl={6} className="min-w-0">
-          <Card size="small" className="atlas-metric h-full" styles={{ body: { borderTop: `3px solid ${id === "resolved" ? "var(--success)" : id === "locations" ? "var(--atlas-teal)" : "var(--primary)"}`, borderRadius: "inherit" } }}>
+          <Card size="small" className="atlas-metric">
             <Statistic title={<span className="flex items-center justify-between gap-1 text-sm text-muted-foreground">
               {label}<Icon className={`hidden size-5 shrink-0 sm:block ${tone}`} aria-hidden="true" />
             </span>} value={value} formatter={() => <span className="font-semibold tabular-nums" data-testid={`analysis-${id}`}>{number.format(value)}</span>} />
@@ -67,7 +67,7 @@ export function ReportAnalysisPanel({ analysis, areas, selectedArea, onSelectAre
         <p className="mt-1 text-xs leading-5 text-muted-foreground">Chọn một trạng thái để áp dụng nhanh vào bộ lọc và danh sách.</p>
         <div className="mt-4 space-y-2">
           {statusOrder.map(status => <Button variant="ghost" key={status} type="button" aria-label={`Lọc trạng thái ${getReportStatusLabel(status)}`} aria-pressed={selectedStatus === status}
-            onClick={() => onSelectStatus(status)} className="group block h-auto w-full whitespace-normal text-foreground rounded-lg border border-transparent p-2.5 text-left transition-colors hover:border-border hover:bg-accent aria-pressed:font-semibold aria-pressed:border-primary aria-pressed:bg-primary/5">
+            onClick={() => onSelectStatus(status)} className="group block w-full whitespace-normal text-left">
             <span className="flex items-center justify-between gap-3 text-sm"><span>{getReportStatusLabel(status)}</span><span className="font-semibold tabular-nums">{number.format(analysis.statuses[status])}</span></span>
             <Progress aria-hidden="true" size="small" showInfo={false}
               percent={analysis.total ? analysis.statuses[status] / analysis.total * 100 : 0}
@@ -93,7 +93,7 @@ export function ReportAnalysisPanel({ analysis, areas, selectedArea, onSelectAre
         {analysis.locations.length ? <ul className="max-h-96 divide-y overflow-y-auto overscroll-contain p-2" aria-label="Các địa điểm không lặp">
           {priorityLocations.map(location => <li key={location.key}>
             <Button variant="ghost" type="button" aria-label={`Xem báo cáo tại ${location.label}`} aria-pressed={selectedLocation === location.key} onClick={() => onSelectLocation(location.key)}
-              className="flex h-auto w-full items-start gap-3 whitespace-normal rounded-lg p-3 text-left text-foreground transition-colors hover:bg-accent aria-pressed:bg-primary/10">
+              className="flex w-full items-start gap-3 whitespace-normal text-left">
               <MapPinIcon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
               <span className="min-w-0 flex-1 space-y-1.5">
                 <span className="block text-sm font-semibold [overflow-wrap:anywhere]">{location.label}</span>

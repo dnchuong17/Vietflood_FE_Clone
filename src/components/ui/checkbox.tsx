@@ -35,7 +35,7 @@ export function Checkbox({
       data-slot="checkbox"
       data-state={mixed ? "indeterminate" : current ? "checked" : "unchecked"}
       aria-checked={mixed ? "mixed" : current}
-      className={cn("peer shrink-0 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring", className)}
+      className={cn(className)}
       checked={current === true}
       indeterminate={mixed}
       onChange={({ target }) => {

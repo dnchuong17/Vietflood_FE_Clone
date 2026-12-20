@@ -82,7 +82,7 @@ export function OverviewDashboard() {
       {summaryError ? <section role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-critical/30 bg-critical/5 p-4"><div><h2 className="text-sm font-bold text-critical">Chưa thể đồng bộ tổng quan</h2><p className="mt-1 text-sm">{summaryError}</p><p className="mt-1 text-xs text-muted-foreground">Các chỉ số chưa phản ánh dữ liệu mới nhất.</p></div><Button type="button" variant="outline" disabled={isLoadingSummary} onClick={() => setReloadSummary((value) => value + 1)}>Thử lại</Button></section> : null}
       <MotionReveal className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
         <Card className="sm:col-span-2 lg:col-span-1">
-          <CardContent className="flex h-full flex-col justify-between gap-3 p-4">
+          <CardContent className="flex flex-col gap-3">
             <div>
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                 <HomeIcon className="size-4 text-primary" aria-hidden="true" />
@@ -99,7 +99,7 @@ export function OverviewDashboard() {
         </Card>
 
         <Card>
-          <CardContent className="p-4">
+          <CardContent>
             <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
               <ClipboardDocumentCheckIcon className="size-4 text-primary" aria-hidden="true" />
               <span>Công việc đang mở</span>
@@ -112,7 +112,7 @@ export function OverviewDashboard() {
         </Card>
 
         <Card>
-          <CardContent className="p-4">
+          <CardContent>
             <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
               <BellAlertIcon className="size-4 text-primary" aria-hidden="true" />
               <span>Cảnh báo chưa đọc</span>

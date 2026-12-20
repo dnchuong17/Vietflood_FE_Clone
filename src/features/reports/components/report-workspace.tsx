@@ -398,7 +398,7 @@ function ReportForm({
               key={option.value}
               checked={values.categories.includes(option.value)}
               onChange={() => toggleCategory(option.value)}
-              className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-semibold text-foreground"
+              className="inline-flex items-center gap-2"
             >
               {option.label}
             </Checkbox>
@@ -412,7 +412,7 @@ function ReportForm({
           value={values.description}
           onChange={(event) => setField("description", event.target.value)}
           rows={4}
-          className="min-h-28 rounded-lg border border-input px-3 py-2 outline-none bg-background text-foreground focus-visible:outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
+
           required
         />
       </label>
@@ -439,7 +439,7 @@ function ReportForm({
         <Input
           value={values.addressLine}
           onChange={(event) => setManualLocationField("addressLine", event.target.value)}
-          className="rounded-lg border border-input px-3 py-2 outline-none bg-background text-foreground focus-visible:outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
+
           placeholder="Số nhà, tên đường"
         />
         {addressSuggestions.length > 0 ? (
@@ -481,7 +481,7 @@ function ReportForm({
           onClick={fillCurrentLocation}
           disabled={isLocating}
           aria-busy={isLocating}
-          className="inline-flex items-center justify-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-semibold text-primary hover:bg-accent"
+          className="inline-flex items-center justify-center gap-2"
         >
           <LocateFixed className="h-4 w-4" aria-hidden="true" />
           {isLocating ? "Đang lấy vị trí…" : "Dùng GPS"}
@@ -508,7 +508,7 @@ function ReportForm({
           variant="outline"
           type="button"
           onClick={onCancel}
-          className="rounded-lg border border-input px-4 py-2 text-sm font-semibold text-foreground hover:bg-accent"
+
           disabled={isSubmitting}
         >
           <X className="size-4" aria-hidden="true" />
@@ -516,7 +516,7 @@ function ReportForm({
         </Button>
         <Button
           type="submit"
-          className="min-h-11 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-70"
+          className="disabled:cursor-not-allowed"
           disabled={isSubmitting}
         >
           <Send className="size-4" aria-hidden="true" />
@@ -726,7 +726,7 @@ export function ReportWorkspace() {
       </OperationsBanner>
       {loadError ? <section role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-critical/30 bg-critical/5 p-4" data-testid="reports-load-error"><div><h2 className="text-sm font-bold text-critical">Không thể tải báo cáo</h2><p className="mt-1 text-sm">{loadError}</p><p className="mt-1 text-xs text-muted-foreground">Chưa xác nhận dữ liệu mới nhất. Dữ liệu đang hiển thị, nếu có, là từ lần tải trước.</p></div><Button type="button" variant="outline" onClick={() => void loadReports()} disabled={isLoading}>{isLoading ? "Đang thử lại..." : "Thử lại"}</Button></section> : null}
       <Card>
-        <CardContent className="grid gap-4 p-4">
+        <CardContent className="grid gap-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <p className="text-sm font-bold text-card-foreground">
@@ -800,7 +800,7 @@ export function ReportWorkspace() {
             value={filter}
             onValueChange={(value) => setFilter(value as "all" | ReportStatus)}
           >
-            <SelectTrigger id="report-status-filter" className="w-full min-w-40">
+            <SelectTrigger id="report-status-filter" className="w-full">
               <SelectValue placeholder="Trạng thái" />
             </SelectTrigger>
             <SelectContent>

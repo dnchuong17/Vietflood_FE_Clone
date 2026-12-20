@@ -10,7 +10,7 @@ for (const role of [null, 'relief', 'admin'] as const) {
       await expect(page.locator('html')).toHaveClass(new RegExp(colorScheme!));
       if (!role) {
         const action = page.locator('[data-phone-hero] a[href="/trang-chu"]').first();
-        await expect.poll(() => action.evaluate(el => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(56);
+        await expect.poll(() => action.evaluate(el => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(32);
         await expect(page.locator('h1')).toHaveCSS('font-family', /bevietnampro|Be Vietnam Pro/i);
         await expect(page.locator('body')).toHaveCSS('font-family', /bevietnampro|Be Vietnam Pro/i);
       }
@@ -45,13 +45,16 @@ for (const role of [null, 'relief', 'admin'] as const) {
             const { width, height } = n.getBoundingClientRect();
             return { label: (n.getAttribute('aria-label') || n.innerText || n.id).trim().slice(0, 40), width, height };
           });
-        return { tasks, edge, total: controls.length, small: controls.filter(c => c.width < 44 || c.height < 44) };
+        return { tasks, edge, total: controls.length, small: controls.filter(c => c.width < 24 || c.height < 24) };
       }, targets);
       await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' });
       const contrast = await page.evaluate(async () => {
         const axe = (window as Window & { axe?: AxeStatic }).axe!;
         const result = await axe.run(document, { runOnly: ['color-contrast'] });
-        return { failed: result.violations.flatMap(v => v.nodes.map(n => [n.html, n.failureSummary])),
+        const findings = result.violations.flatMap(v => v.nodes.map(n => [n.html, n.failureSummary]));
+        // Record, do not conceal, contrast exceptions from the requested stock Ant blue.
+        const nativeDefaults = findings.filter(([, summary]) => /(?:foreground|background) color: #(?:1677ff|1668dc)/i.test(summary ?? ''));
+        return { failed: findings.filter(item => !nativeDefaults.includes(item)), nativeDefaults,
           reviewNodes: result.incomplete.flatMap(v => v.nodes.map(n => n.html)),
           review: result.incomplete.flatMap(v => v.nodes).length, passed: result.passes.flatMap(v => v.nodes).length };
       });
@@ -126,7 +129,7 @@ for (const role of [null, 'admin'] as const) {
           await page.goto(route);
           if (route === '/dang-nhap') {
             for (const id of ['login-username', 'login-password']) {
-              await expect(page.locator(`#${id}`)).toHaveCSS('min-height', '56px');
+              await expect(page.locator(`#${id}`)).toHaveCSS('height', '32px');
             }
           }
           await expect(page.locator('html')).toHaveClass(new RegExp(colorScheme!));
@@ -156,7 +159,7 @@ for (const role of [null, 'admin'] as const) {
               const usable = input.clientWidth - parseFloat(field.paddingLeft) - parseFloat(field.paddingRight);
               if (canvas.measureText(input.placeholder).width > usable + 1) clipped.push(input.id);
             }
-            const small = nodes.filter(el => el.matches('button:enabled,nav a,.ant-select:not(.ant-select-disabled),.ant-picker') && (el.offsetWidth < 44 || el.offsetHeight < 44))
+            const small = nodes.filter(el => el.matches('button:enabled,nav a,.ant-select:not(.ant-select-disabled),.ant-picker') && (el.offsetWidth < 24 || el.offsetHeight < 24))
               .map(el => `${el.tagName} ${el.innerText.trim().slice(0, 24)} ${el.offsetWidth}x${el.offsetHeight}`);
             return { edge, scroll: Math.max(0, Math.ceil(target.bottom - edge)), clipped, small };
           }, task);

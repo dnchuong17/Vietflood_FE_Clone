@@ -33,7 +33,7 @@ export function ReportAreaChart({ areas, total, selectedArea, onSelectArea }: Pr
       </div>
       <div role="group" aria-label="Cấp khu vực" className="flex flex-wrap gap-1 rounded-xl border bg-background p-1">
         {([['province', 'Tỉnh/thành'], ['ward', 'Phường/xã']] as const).map(([value, label]) => <Button key={value} type="button" size="sm"
-          variant={level === value ? "default" : "ghost"} className="min-h-10" aria-pressed={level === value}
+          variant={level === value ? "default" : "ghost"} aria-pressed={level === value}
           onClick={() => { setLevel(value); onSelectArea(null); }}>{label}</Button>)}
       </div>
     </div>
@@ -71,7 +71,7 @@ export function ReportAreaChart({ areas, total, selectedArea, onSelectArea }: Pr
         <ol aria-label="Xếp hạng khu vực theo báo cáo" className="max-h-[440px] space-y-2 overflow-y-auto overscroll-contain p-1">
           {ranked.map((area, index) => <li key={area.key} data-testid="area-ranking-item" data-area-total={area.total}>
             <Button variant="ghost" type="button" aria-label={`Xem khu vực ${area.label}`} aria-pressed={selectedArea === area.key} onClick={() => select(area.key)}
-              className="flex h-auto min-h-16 w-full whitespace-normal text-foreground items-start gap-3 rounded-xl border border-transparent bg-muted/30 p-3 text-left transition-colors hover:border-primary/30 hover:bg-accent aria-pressed:border-primary aria-pressed:bg-primary/10">
+              className="flex w-full whitespace-normal items-start gap-3 text-left">
               <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-background text-xs font-bold tabular-nums text-muted-foreground">{index + 1}</span>
               <span className="min-w-0 flex-1"><span className="block text-sm font-semibold [overflow-wrap:anywhere]">{area.label}</span>
                 <span className="mt-1 block text-xs leading-5 text-muted-foreground">{number.format(area.open)} chưa hoàn tất</span>

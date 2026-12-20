@@ -34,7 +34,7 @@ describe("loaded conversation search", () => {
 describe("enterprise chat interaction contracts", () => {
   it("keeps composer help wrapping and device evidence removal keyboard-accessible", () => {
     expect(source).toContain("flex flex-wrap items-center justify-between gap-x-4 gap-y-1");
-    expect(source).toContain("min-h-11 items-center rounded-lg px-2 font-semibold text-destructive focus-visible:outline-2");
+    expect(source).toContain('className="inline-flex items-center"');
     expect(source).toContain('aria-label={`Gỡ ảnh ${file.name}`}');
     expect(source).toContain("GPS và ảnh là tùy chọn, chỉ được gửi khi bạn xác nhận tạo báo cáo.");
   });

@@ -11,7 +11,7 @@ function Alert({ className, variant, children, ...props }: React.HTMLAttributes<
 }) {
   const error = variant === "destructive"
   return <AntAlert data-slot="alert" role="alert" type={error ? "error" : "info"}
-    className={cn("min-w-0 w-full", error && "text-destructive", className)}
+    className={cn("min-w-0 w-full", className)}
     showIcon title={children} {...props} />
 }
 

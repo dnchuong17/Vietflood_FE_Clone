@@ -87,7 +87,7 @@ function ReportResults({ reports }: { reports: FloodReport[] }) {
 
   return <>
     {lg ? <Table columns={columns} dataSource={rows} pagination={false} size="middle" tableLayout="fixed"
-      className="min-w-0 overflow-hidden rounded-xl border [overflow-wrap:anywhere]"
+      className="min-w-0 overflow-hidden [overflow-wrap:anywhere]"
       onRow={({ report }) => ({ "data-report-id": report.id, className: "align-top" })} />
       : <div className="grid min-w-0 gap-3">
         {rows.map(({ report, key }) => <article key={key} data-report-id={report.id}
@@ -226,7 +226,7 @@ export function ReportReliefDashboard() {
             heading?.focus({ preventScroll: true });
             heading?.scrollIntoView({ block: "start" });
           }}><span className="max-sm:sr-only">Xem danh sách</span><span aria-hidden="true" className="sm:hidden">Xem</span> ({scoped.length})</Button>}
-          <Button type="button" variant="ghost" size="sm" className="min-w-11" disabled={isLoading} onClick={() => setRevision(value => value + 1)}>
+          <Button type="button" variant="ghost" size="sm" disabled={isLoading} onClick={() => setRevision(value => value + 1)}>
             <ArrowPathIcon className="size-4" aria-hidden="true" /><span className="max-sm:sr-only">Làm mới</span>
           </Button>
         </div>
@@ -237,7 +237,7 @@ export function ReportReliefDashboard() {
           onChange={address => setDraft(value => ({ ...value, ...address }))} className="min-[360px]:col-span-2 min-[360px]:grid-cols-2 max-sm:gap-2" />
         {(["from", "to"] as const).map(field => <div key={field} className="grid min-w-0 self-start gap-1.5">
           <label className="text-sm font-semibold" htmlFor={`relief-filter-${field}`}>{field === "from" ? "Từ ngày" : "Đến ngày"}</label>
-          <DatePicker id={`relief-filter-${field}`} name={field} className="min-w-0 w-full max-sm:px-2" placeholder="DD/MM/YYYY"
+          <DatePicker id={`relief-filter-${field}`} name={field} className="min-w-0 w-full" placeholder="DD/MM/YYYY"
             format="DD/MM/YYYY" previewValue={false}
             onKeyDown={event => { if (event.key === "Enter") event.preventDefault(); }}
             value={draft[field] ? dayjs(draft[field]) : null}
@@ -258,8 +258,8 @@ export function ReportReliefDashboard() {
           </Select>
         </div>
         <div className="flex flex-wrap items-center gap-2 min-[360px]:col-span-2 lg:justify-end lg:col-span-1 lg:max-xl:gap-1">
-          <Button type="submit" className="lg:max-xl:px-2" aria-label="Áp dụng bộ lọc">Áp dụng</Button>
-          <Button type="reset" variant="ghost" className="lg:max-xl:px-2" aria-label="Xóa bộ lọc">Xóa lọc</Button>
+          <Button type="submit" aria-label="Áp dụng bộ lọc">Áp dụng</Button>
+          <Button type="reset" variant="ghost" aria-label="Xóa bộ lọc">Xóa lọc</Button>
         </div>
       </form>
       {isFiltered && (
@@ -304,18 +304,18 @@ export function ReportReliefDashboard() {
         <p className="min-w-0 text-sm [overflow-wrap:anywhere]">Đang xem địa điểm: <strong>{selectedLocation.label}</strong></p>
         <Button type="button" variant="outline" onClick={() => { setLocationKey(null); setPage(1); }}>Bỏ chọn địa điểm</Button>
       </div> : null}
-      {!isLoading && hasData && visible.length > 0 && scoped.length === 0 ? <Card><CardContent className="space-y-3 p-6 text-sm">
+      {!isLoading && hasData && visible.length > 0 && scoped.length === 0 ? <Card><CardContent className="space-y-3">
         <p>Không có báo cáo trong phạm vi khu vực hoặc địa điểm đang chọn.</p>
         <Button type="button" variant="outline" onClick={() => { setLocationKey(null); setAreaKey(null); setPage(1); }}>Bỏ chọn phạm vi nhanh</Button>
       </CardContent></Card> : null}
-      {!isLoading && !error && hasData && reports.length === 0 ? <Card><CardContent className="p-6 text-sm">Chưa có báo cáo người dân.</CardContent></Card> : null}
-      {!isLoading && !error && reports.length > 0 && visible.length === 0 ? <Card><CardContent className="space-y-3 p-6 text-sm"><p>Không có báo cáo phù hợp với bộ lọc.</p><Button type="button" variant="outline" onClick={reset}>Xóa bộ lọc</Button></CardContent></Card> : null}
+      {!isLoading && !error && hasData && reports.length === 0 ? <Card><CardContent>Chưa có báo cáo người dân.</CardContent></Card> : null}
+      {!isLoading && !error && reports.length > 0 && visible.length === 0 ? <Card><CardContent className="space-y-3"><p>Không có báo cáo phù hợp với bộ lọc.</p><Button type="button" variant="outline" onClick={reset}>Xóa bộ lọc</Button></CardContent></Card> : null}
       {paginated.length > 0 && <ReportResults reports={paginated} />}
       {hasData && pages > 1 ? <nav aria-label="Phân trang báo cáo" className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
         <p role="status" className="text-sm text-muted-foreground">Hiển thị {(currentPage - 1) * REPORTS_PER_PAGE + 1}–{Math.min(currentPage * REPORTS_PER_PAGE, scoped.length)} / {scoped.length}</p>
         <Pagination current={currentPage} pageSize={REPORTS_PER_PAGE} total={scoped.length} onChange={setPage}
           showSizeChanger={false} showLessItems locale={{ prev_page: "Trang báo cáo trước", next_page: "Trang báo cáo sau" }}
-          styles={{ item: { minWidth: 44, minHeight: 44 } }} />
+           />
       </nav> : null}
     </div>
   );

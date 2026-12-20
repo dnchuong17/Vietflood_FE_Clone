@@ -1,59 +1,33 @@
 "use client";
 
-import { Card as AntCard } from "antd";
+import { Card as AntCard, Typography } from "antd";
 import * as React from "react";
-
 import { cn } from "@/lib/utils";
 
-const Card = React.forwardRef<
-  HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => (
-  <AntCard
-    ref={ref}
-    className={cn(
-      "vf-composed-card min-w-0",
-      className,
-    )}
-    {...props}
-  />
-));
+// Compatibility for existing composed cards: Ant owns the header/body and padding.
+const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
+  ({ className, children, ...props }, ref) => {
+    const parts = React.Children.toArray(children);
+    const header = parts.find(part => React.isValidElement(part) && part.type === CardHeader);
+    return <AntCard ref={ref} className={cn("min-w-0", className)}
+      title={header} {...props}>{parts.filter(part => part !== header)}</AntCard>;
+  },
+);
 Card.displayName = "Card";
-
-const CardHeader = React.forwardRef<
-  HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => (
-  <div ref={ref} className={cn("flex flex-col gap-1.5 p-4 sm:p-5", className)} {...props} />
-));
+const CardHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
+  ({ className, ...props }, ref) => <div ref={ref} className={cn("min-w-0", className)} {...props} />,
+);
 CardHeader.displayName = "CardHeader";
-
-const CardTitle = React.forwardRef<
-  HTMLParagraphElement,
-  React.HTMLAttributes<HTMLHeadingElement>
->(({ className, ...props }, ref) => (
-  <h3
-    ref={ref}
-    className={cn("text-base font-semibold leading-snug tracking-normal text-card-foreground", className)}
-    {...props}
-  />
-));
+const CardTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTMLHeadingElement>>(
+  ({ className, children, ...props }, ref) => <Typography.Title ref={ref} level={5} style={{ margin: 0 }} className={className} {...props}>{children}</Typography.Title>,
+);
 CardTitle.displayName = "CardTitle";
-
-const CardDescription = React.forwardRef<
-  HTMLParagraphElement,
-  React.HTMLAttributes<HTMLParagraphElement>
->(({ className, ...props }, ref) => (
-  <p ref={ref} className={cn("text-sm leading-6 text-muted-foreground", className)} {...props} />
-));
+const CardDescription = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(
+  ({ className, ...props }, ref) => <Typography.Paragraph ref={ref} type="secondary" style={{ margin: 0 }} className={className} {...props} />,
+);
 CardDescription.displayName = "CardDescription";
-
-const CardContent = React.forwardRef<
-  HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => (
-  <div ref={ref} className={cn("p-4 pt-0 sm:p-5 sm:pt-0", className)} {...props} />
-));
+const CardContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
+  ({ className, ...props }, ref) => <div ref={ref} className={cn("min-w-0", className)} {...props} />,
+);
 CardContent.displayName = "CardContent";
-
 export { Card, CardHeader, CardTitle, CardDescription, CardContent };

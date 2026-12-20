@@ -38,7 +38,7 @@ export function Switch({
         data-slot="switch"
         data-size={size}
         data-state={current ? "checked" : "unchecked"}
-        className={cn("peer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring", className)}
+        className={cn(className)}
         size={size === "sm" ? "small" : "medium"}
         checked={current}
         onChange={(next) => {

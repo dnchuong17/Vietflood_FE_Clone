@@ -65,7 +65,7 @@ export function DivisionCombobox({ id, name, label, value, onChange, options, lo
       <label htmlFor={id} className="block text-sm font-medium">{label}{required ? " *" : ""}</label>
       <input type="hidden" name={name} value={value} disabled={disabled} />
       <Popover
-        open={open && !manual && !disabled}
+        open={open && !manual && !disabled && !(error && !results.length)}
         trigger={[]}
         placement="bottomLeft"
         arrow={false}
@@ -92,7 +92,7 @@ export function DivisionCombobox({ id, name, label, value, onChange, options, lo
             aria-activedescendant={open && active >= 0 && active < results.length ? `${id}-option-${active}` : undefined}
             aria-describedby={statusId} aria-busy={loading || undefined}
             placeholder={manual ? "Nhập tên thủ công" : "Tìm và chọn…"}
-            className={cn("h-10 pr-9", inputClassName)}
+            className={cn("", inputClassName)}
             onFocus={() => { if (!manual) setOpen(true); }}
             onClick={() => { if (!manual) setOpen(true); }}
             onChange={(event) => {
@@ -115,7 +115,7 @@ export function DivisionCombobox({ id, name, label, value, onChange, options, lo
                 setOpen(false); setActive(-1);
               }
             }} />
-          {(value || draft) && !disabled && <Button type="text" htmlType="button" aria-label={`Xóa ${label}`} className="absolute inset-y-0 right-0 w-11 px-0 text-muted-foreground hover:text-foreground" onClick={() => commit("")}>×</Button>}
+          {(value || draft) && !disabled && <Button type="text" htmlType="button" aria-label={`Xóa ${label}`} className="absolute inset-y-0 right-0 w-11" onClick={() => commit("")}>×</Button>}
         </div>
       </Popover>
       <div id={statusId} className="space-y-1 text-xs text-muted-foreground" aria-live="polite">
@@ -124,7 +124,7 @@ export function DivisionCombobox({ id, name, label, value, onChange, options, lo
         {value && !loading && !options.some((option) => option.name === value) && <p>Giữ nguyên giá trị đã lưu: {value}. Có thể nhập thủ công nếu địa chỉ cũ chưa có trong danh sách.</p>}
         {manual && <p>Đang nhập thủ công — tên được lưu nguyên văn.</p>}
         {hasDraft && <p role="status">Chọn một kết quả để xác nhận, nhấn Escape để hủy tìm kiếm hoặc chuyển sang nhập thủ công.</p>}
-        <Button type="text" htmlType="button" disabled={disabled} className="max-w-full justify-start px-0 py-0 text-left text-xs text-muted-foreground underline underline-offset-2 disabled:opacity-50"
+        <Button type="text" htmlType="button" disabled={disabled} style={{ height: "auto" }} styles={{ content: { whiteSpace: "normal", textAlign: "start" } }} className="max-w-full justify-start text-left underline underline-offset-2"
           onClick={() => { setManual(!manual); setDraft(value); setOpen(false); setActive(-1); }}>
           {manual ? "Chọn từ danh sách" : `Nhập ${label.toLocaleLowerCase("vi")} thủ công (địa chỉ cũ / mất kết nối)`}
         </Button>

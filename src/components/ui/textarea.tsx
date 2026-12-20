@@ -16,7 +16,7 @@ function Textarea({ style, ref, color, className, ...props }: React.ComponentPro
       style={{ color, ...style }}
       data-slot="textarea"
       status={props["aria-invalid"] === true || props["aria-invalid"] === "true" ? "error" : undefined}
-      className={cn("min-h-24 w-full min-w-0 text-base md:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring", className)}
+      className={cn("w-full min-w-0", className)}
       {...props}
     />
   )

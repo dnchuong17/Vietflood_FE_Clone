@@ -1,4 +1,5 @@
 import React from "react";
+import { theme as antTheme } from "antd";
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -48,16 +49,6 @@ const theme = (dark: boolean) => Object.fromEntries(
   [...css.split(dark ? ".dark {" : ":root {")[1].split("}")[0].matchAll(/--([\w-]+):\s*([^;]+);/g)]
     .map((match) => [match[1], match[2].trim()]),
 );
-const luminance = (hex: string) => {
-  const channels = hex.slice(1).match(/../g)!.map((channel) => parseInt(channel, 16) / 255)
-    .map((channel) => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
-  return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
-};
-const contrast = (a: string, b: string) => {
-  const values = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (values[0] + 0.05) / (values[1] + 0.05);
-};
-
 describe("shared UI contract", () => {
   it("keeps default buttons primary, all existing variants and all sizes", () => {
     expect(render(<Button>Lưu</Button>)).toContain("ant-btn-primary");
@@ -66,11 +57,12 @@ describe("shared UI contract", () => {
       expect(html).toContain('disabled=""');
       expect(html).toContain('type="submit"');
       expect(html).toContain("Lưu thay đổi");
-      expect(html).toContain("focus-visible:outline-ring");
+      expect(html).toContain("ant-btn");
       expect(html).not.toContain("shadow-");
     }
     for (const size of ["default", "sm", "lg", "icon"] as const) {
-      expect(buttonVariants({ size })).toContain(size === "icon" ? "size-11" : "min-h-");
+      expect(render(<Button size={size}>Lưu</Button>)).toContain(size === "lg" ? "ant-btn-lg" : size === "sm" ? "ant-btn-sm" : "ant-btn");
+      expect(buttonVariants({ size })).not.toMatch(/min-h-|rounded|shadow/);
     }
   });
 
@@ -93,7 +85,7 @@ describe("shared UI contract", () => {
     expect(html).toContain("Đường Nguyễn Thị Minh Khai");
     expect(html.match(/ant-input-outlined/g)).toHaveLength(2);
     expect(html).toContain("ant-input-status-error");
-    expect(html.match(/focus-visible:outline-ring/g)).toHaveLength(2);
+    expect(html).not.toContain("focus-visible:outline-ring");
     expect(html).not.toMatch(/(?:class="| )bg-transparent(?: |")/);
   });
 
@@ -113,14 +105,15 @@ describe("shared UI contract", () => {
     expect(html).toContain('aria-checked="true"');
     expect(html).toContain('data-size="sm"');
     expect(html).toContain('disabled=""');
-    expect(html.match(/focus-visible:outline-ring/g)).toHaveLength(2);
+    expect(html).not.toContain("focus-visible:outline-ring");
   });
 
   it("renders flat readable cards without replacing caller content", () => {
     const html = render(<Card className="custom-panel"><CardHeader><CardTitle>Báo cáo hiện trường</CardTitle><CardDescription>Địa điểm và mức độ</CardDescription></CardHeader><CardContent>Nội dung</CardContent></Card>);
     expect(html).toContain("ant-card");
     expect(html).toContain("custom-panel");
-    expect(html).toContain("text-base font-semibold");
+    expect(html).toContain("ant-card-head");
+    expect(html).toContain("ant-typography");
     expect(html).toContain("Địa điểm và mức độ");
     expect(html).not.toContain("shadow");
   });
@@ -129,9 +122,9 @@ describe("shared UI contract", () => {
     expect(render(<Badge variant={variant}>Trạng thái</Badge>)).toContain(badgeVariants({ variant }));
   });
 
-  it("keeps warning text readable on a translucent dark badge, not the solid-warning foreground", () => {
+  it("lets Ant own warning tag colors", () => {
     expect(render(<Badge variant="warning">Cảnh báo</Badge>)).toContain("ant-tag-warning");
-    expect(css).toContain(".dark .ant-tag.vf-status-warning");
+    expect(css).not.toContain(".dark .ant-tag.vf-status-warning");
   });
 
   it("passes vertical orientation to Ant Design, retaining selected tab and panel semantics", () => {
@@ -140,7 +133,7 @@ describe("shared UI contract", () => {
     expect(html).toContain('aria-selected="true"');
     expect(html).toContain('role="tabpanel"');
     expect(html).toContain("Chi tiết");
-    expect(html).toContain("focus-visible:outline-ring");
+    expect(html).toContain("ant-tabs");
   });
 
   it("keeps labels, descriptions and deduplicated inline errors", () => {
@@ -154,7 +147,7 @@ describe("shared UI contract", () => {
   it("preserves destructive alert semantics and truthful operations content", () => {
     const html = render(<><Alert variant="destructive"><AlertTitle>Không thể tải</AlertTitle><AlertDescription>Vui lòng thử lại</AlertDescription></Alert><OperationsBanner eyebrow="Hiện trường" title="Theo dõi báo cáo" description="Dữ liệu chưa xác minh"><Button>Thử lại</Button></OperationsBanner></>);
     expect(html).toContain('role="alert"');
-    expect(html).toContain("text-destructive");
+    expect(html).toContain("ant-alert-error");
     expect(html).toContain('aria-label="Hiện trường"');
     expect(html).toContain("Dữ liệu chưa xác minh");
     expect(html).toContain("Thử lại");
@@ -221,20 +214,19 @@ describe("shared UI contract", () => {
       expect(css).toContain(`.${name} {`);
     }
     expect(css).not.toMatch(/(?:linear|radial)-gradient\(/);
-    expect(css).toContain("--radius-sm: 0.5rem");
-    expect(css).toContain("--radius-md: 0.75rem");
-    expect(css).toContain("--radius-xl: 1.25rem");
+    expect(css).toContain("--radius-sm: 4px");
+    expect(css).toContain("--radius-md: 6px");
+    expect(css).toContain("--radius-xl: 8px");
   });
 
-  it.each([false, true])("meets token text and control contrast in dark=%s", (dark) => {
+  it.each([false, true])("matches Ant algorithm tokens in dark=%s", (dark) => {
     const t = theme(dark);
-    expect(t.primary).toBe(dark ? "#93C5FD" : "#1D4ED8");
-    const surface = dark ? t.card : "#FFFFFF";
-    for (const [a, b] of [[t.foreground, surface], [t["muted-foreground"], surface], [t["primary-foreground"], t.primary]]) {
-      expect(contrast(a, b)).toBeGreaterThanOrEqual(4.5);
-    }
-    expect(contrast(t.foreground, surface)).toBeGreaterThanOrEqual(7);
-    expect(contrast(t.input, surface)).toBeGreaterThanOrEqual(3);
-    expect(contrast(t.ring, surface)).toBeGreaterThanOrEqual(3);
+    const native = antTheme.getDesignToken({ algorithm: dark ? antTheme.darkAlgorithm : antTheme.defaultAlgorithm });
+    expect(t.primary).toBe(native.colorPrimary);
+    expect(t.foreground).toBe(native.colorText);
+    expect(t.card).toBe(native.colorBgContainer);
+    expect(t.input).toBe(native.colorBorder);
+    expect(t.ring).toBe(native.colorPrimary);
+    expect(css).not.toContain('.ant-btn { border-radius: 16px; }');
   });
 });

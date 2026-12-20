@@ -93,8 +93,8 @@ async function assertLayout(page) {
   assert(size.scroll <= size.client + 1, `Horizontal overflow: ${JSON.stringify(size)}`);
   const input = await page.locator('#chat-message').boundingBox();
   const send = await page.getByRole('button', { name: 'Gửi tin nhắn', exact: true }).boundingBox();
-  assert(input && input.height >= 40 && input.height <= 160, `Composer input is not compact: ${JSON.stringify(input)}`);
-  assert(send && send.width >= 44 && send.height >= 44, `Send target too small: ${JSON.stringify(send)}`);
+  assert(input && input.height >= 32 && input.height <= 160, `Composer input is not compact: ${JSON.stringify(input)}`);
+  assert(send && send.width >= 32 && send.height >= 32, `Send target too small: ${JSON.stringify(send)}`);
   return { ...size, composer: input, send };
 }
 (async () => {

@@ -21,12 +21,12 @@ describe("relief dashboard UI", () => {
     expect(source).toContain("minmax(0,1fr)_auto");
   });
 
-  it("uses shadcn cards, badges, buttons, and semantic colors", () => {
+  it("uses shared Ant controls without forcing a card skin", () => {
     expect(source).toContain("@/components/ui/card");
     expect(source).toContain("@/components/ui/badge");
     expect(source).toContain("@/components/ui/input");
     expect(source).toContain("<Button");
-    expect(source).toContain("bg-card");
+    expect(source).toContain("<Card");
     expect(source).not.toContain("bg-white");
     expect(source).not.toContain("text-slate");
   });

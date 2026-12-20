@@ -365,7 +365,7 @@ export function UserManagement() {
       />
       <div className="workspace-stack min-w-0">
         <Card>
-          <CardContent className="flex flex-col gap-4 p-4">
+          <CardContent className="flex flex-col gap-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
@@ -496,8 +496,8 @@ export function UserManagement() {
                   aria-pressed={selectedUser?.id === user.id}
                   style={{ height: "auto", whiteSpace: "normal", textAlign: "left" }}
                   className={cn(
-                    "w-full border-b py-3 last:border-b-0",
-                    selectedUser?.id === user.id && "bg-accent",
+                    "w-full",
+                    selectedUser?.id === user.id && "",
                   )}
                 >
                   <span className="grid w-full min-w-0 grid-cols-[2.5rem_minmax(0,1fr)_6rem] items-start gap-2 py-2 [overflow-wrap:anywhere] md:grid-cols-[3rem_minmax(0,1fr)_minmax(0,1fr)_8rem]">
@@ -535,7 +535,7 @@ export function UserManagement() {
       </div>
 
       <Card>
-        <CardContent className="p-4">
+        <CardContent>
         {selectedUser ? (
           <div className="workspace-stack min-w-0">
             <div>
