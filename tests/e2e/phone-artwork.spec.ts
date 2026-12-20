@@ -49,6 +49,21 @@ test('phone fits, cycles automatically without controls, and releases on motion 
   }
   await expect(phone.locator('button,a,dialog,input,[tabindex]')).toHaveCount(0);
   await expect(phone).toHaveCSS('pointer-events','none');
+  const river = await page.locator('[data-phone-hero]').evaluate(el => getComputedStyle(el, '::after').backgroundImage);
+  expect(river).toContain('river-edge.svg');
+  const box = (await phone.boundingBox())!;
+  const hover = () => page.mouse.move(box.x + box.width * .9, box.y + box.height * .2);
+  await hover();
+  await expect(viewer).toHaveAttribute('data-tilted', '');
+  await expect(viewer).not.toHaveCSS('transform', 'none');
+  await expect.poll(() => viewer.evaluate(el => getComputedStyle(el.querySelector('[data-phone-artwork]')!, '::after').opacity)).toBe('1');
+  await page.screenshot({path:info.outputPath('hover.png')});
+  await page.mouse.move(box.x - 12, box.y + box.height / 2);
+  await expect(viewer).not.toHaveAttribute('data-tilted', '');
+  await hover();
+  await expect(viewer).toHaveAttribute('data-tilted', '');
+  await page.mouse.move(1, 1);
+  await expect(viewer).toHaveCSS('transform', 'none');
   const initial = await phone.getAttribute('data-ready');
   await expect(phone).not.toHaveAttribute('data-ready',initial!);
   await expect(phone).toHaveCSS('transform', settled);
@@ -58,5 +73,8 @@ test('phone fits, cycles automatically without controls, and releases on motion 
   await expect(phone.locator('canvas')).toHaveCount(0);
   await expect(phone).toHaveCSS('animation-name','none');
   await expect(viewer).toHaveCSS('animation-name','none');
+  await hover();
+  await expect(viewer).toHaveCSS('transform','none');
+  await expect(viewer).not.toHaveAttribute('data-tilted','');
   await expect(phone.locator('img')).toHaveCSS('opacity','1');
 });

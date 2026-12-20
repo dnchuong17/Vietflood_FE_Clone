@@ -33,3 +33,23 @@
   50% { translate: 0 -4px; }
 }
 .phone:not([data-ready]) canvas, .phone[data-ready] img { opacity: 0; }
+
+@media (any-hover: hover) and (prefers-reduced-motion: no-preference) {
+  .viewer {
+    transition: transform 460ms ease-out;
+  }
+  .viewer[data-tilted] {
+    transform: perspective(1150px) rotateX(var(--pitch)) rotateY(var(--yaw));
+    transition-duration: 160ms;
+  }
+  .phone::after {
+    content: "";
+    position: absolute;
+    inset: 2% 4%;
+    border-radius: 15% / 7%;
+    background: radial-gradient(ellipse at var(--light-x, 50%) var(--light-y, 50%), #fff3, transparent 55%);
+    opacity: 0;
+    transition: opacity 240ms ease;
+  }
+  .viewer[data-tilted] .phone::after { opacity: 1; }
+}

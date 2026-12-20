@@ -12,6 +12,44 @@ const slides = ["welcome", "profile", "map", "reports"].map(
 export function PhoneArtwork() {
   const host = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    const phone = host.current!;
+    const viewer = phone.parentElement!;
+    // Measure the stationary column, not the tilting surface.
+    const column = viewer.parentElement!;
+    const hover = matchMedia("(any-hover: hover) and (prefers-reduced-motion: no-preference)");
+    function reset() {
+      viewer.removeAttribute("data-tilted");
+      for (const key of ["--pitch", "--yaw", "--light-x", "--light-y"]) {
+        viewer.style.removeProperty(key);
+      }
+    }
+    function follow(event: PointerEvent) {
+      if (!hover.matches || event.pointerType !== "mouse") return;
+      const rect = column.getBoundingClientRect();
+      // Use the centered phone footprint so the empty margins don't trigger tilt.
+      const x = .5 + (event.clientX - rect.left - rect.width / 2) / phone.offsetWidth;
+      const y = .5 + (event.clientY - rect.top - rect.height / 2) / phone.offsetHeight;
+      if (!(x >= 0 && x <= 1 && y >= 0 && y <= 1)) {
+        if (viewer.hasAttribute("data-tilted")) reset();
+        return;
+      }
+      viewer.style.setProperty("--pitch", `${(0.5 - y) * 10}deg`);
+      viewer.style.setProperty("--yaw", `${(x - 0.5) * 18}deg`);
+      viewer.style.setProperty("--light-x", `${x * 100}%`);
+      viewer.style.setProperty("--light-y", `${y * 100}%`);
+      viewer.dataset.tilted = "";
+    }
+    const controller = new AbortController();
+    const { signal } = controller;
+    column.addEventListener("pointermove", follow, { signal, passive: true });
+    column.addEventListener("pointerleave", reset, { signal });
+    column.addEventListener("pointercancel", reset, { signal });
+    window.addEventListener("blur", reset, { signal });
+    hover.addEventListener("change", reset, { signal });
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
     const target = host.current!;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     let visible = false;
