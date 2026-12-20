@@ -43,5 +43,6 @@ const OPERATIONAL_ACTIONS: ProfileHomeAction[] = [
 ];
 
 export function getProfileHomeActions(role: UserRole): ProfileHomeAction[] {
+  if (role === "admin") return OPERATIONAL_ACTIONS.filter(item => item.href !== "/theo-doi");
   return role === "citizen" ? CITIZEN_ACTIONS : OPERATIONAL_ACTIONS;
 }

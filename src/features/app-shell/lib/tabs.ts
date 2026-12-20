@@ -24,6 +24,7 @@ const OPERATIONAL_TABS: AppTab[] = [
 ];
 
 export function getTabsForRole(role: UserRole): AppTab[] {
+  if (role === "admin") return OPERATIONAL_TABS.filter(item => item.href !== "/theo-doi");
   return role === "citizen" ? CITIZEN_TABS : OPERATIONAL_TABS;
 }
 

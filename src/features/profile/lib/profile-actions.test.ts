@@ -28,7 +28,6 @@ describe("profile home actions", () => {
     expect(getProfileHomeActions("admin").map((action) => action.href)).toEqual([
       "/bao-cao",
       "/cuu-tro",
-      "/theo-doi",
       "/nguoi-dung",
     ]);
   });

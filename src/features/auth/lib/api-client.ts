@@ -52,7 +52,7 @@ async function doRefreshToken(): Promise<void> {
   }
 }
 
-async function ensureFreshAccessToken(
+export async function ensureFreshAccessToken(
   forceRefresh: boolean = false,
 ): Promise<void> {
   if (refreshPromise && refreshRevision === getAuthSessionRevision()) {

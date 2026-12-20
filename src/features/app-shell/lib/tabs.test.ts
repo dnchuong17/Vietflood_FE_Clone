@@ -26,10 +26,10 @@ describe("role-aware app tabs", () => {
     ]);
   });
 
-  it("uses the same operational tabs for admin users", () => {
+  it("hides private tracking from admin users", () => {
     expect(getDefaultRouteForRole("admin")).toBe("/cuu-tro");
     expect(getTabsForRole("admin").map((tab) => tab.href)).toEqual(
-      getTabsForRole("relief").map((tab) => tab.href),
+      getTabsForRole("relief").map((tab) => tab.href).filter(href => href !== "/theo-doi"),
     );
   });
 });

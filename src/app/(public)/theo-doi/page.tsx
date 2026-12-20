@@ -7,7 +7,7 @@ export const metadata = {
 
 export default function TrackingPage() {
   return (
-    <AppShell title="Theo dõi trực tiếp">
+    <AppShell title="Theo dõi trực tiếp" allowedRoles={["citizen", "relief"]}>
       <LiveTrackingPanel />
     </AppShell>
   );
