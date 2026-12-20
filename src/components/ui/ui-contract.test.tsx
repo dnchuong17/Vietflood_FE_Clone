@@ -221,18 +221,19 @@ describe("shared UI contract", () => {
       expect(css).toContain(`.${name} {`);
     }
     expect(css).not.toMatch(/(?:linear|radial)-gradient\(/);
-    expect(css).toContain("--radius-sm: 0.25rem");
-    expect(css).toContain("--radius-md: 0.375rem");
-    expect(css).toContain("--radius-xl: 0.75rem");
+    expect(css).toContain("--radius-sm: 0.5rem");
+    expect(css).toContain("--radius-md: 0.75rem");
+    expect(css).toContain("--radius-xl: 1.25rem");
   });
 
   it.each([false, true])("meets token text and control contrast in dark=%s", (dark) => {
     const t = theme(dark);
-    expect(t.primary).toBe(dark ? "#69B1FF" : "#0958D9");
+    expect(t.primary).toBe(dark ? "#93C5FD" : "#1D4ED8");
     const surface = dark ? t.card : "#FFFFFF";
     for (const [a, b] of [[t.foreground, surface], [t["muted-foreground"], surface], [t["primary-foreground"], t.primary]]) {
       expect(contrast(a, b)).toBeGreaterThanOrEqual(4.5);
     }
+    expect(contrast(t.foreground, surface)).toBeGreaterThanOrEqual(7);
     expect(contrast(t.input, surface)).toBeGreaterThanOrEqual(3);
     expect(contrast(t.ring, surface)).toBeGreaterThanOrEqual(3);
   });

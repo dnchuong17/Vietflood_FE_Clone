@@ -8,6 +8,12 @@ for (const role of [null, 'relief', 'admin'] as const) {
     test('task visibility, control geometry and text contrast', async ({ page, colorScheme }, info) => {
       await page.goto(role ? '/cuu-tro' : '/');
       await expect(page.locator('html')).toHaveClass(new RegExp(colorScheme!));
+      if (!role) {
+        const action = page.locator('[data-phone-hero] a[href="/trang-chu"]').first();
+        await expect.poll(() => action.evaluate(el => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(56);
+        await expect(page.locator('h1')).toHaveCSS('font-family', /Hubot Sans/);
+        await expect(page.locator('body')).toHaveCSS('font-family', /Atkinson Hyperlegible/);
+      }
       const targets = role ? ['form button[type=submit]', '[data-report-id] h3'] : ['main a[href="/trang-chu"]'];
       for (const selector of targets) await expect(page.locator(selector).first()).toBeVisible();
       await page.evaluate(async () => { await document.fonts.ready; });
@@ -118,6 +124,11 @@ for (const role of [null, 'admin'] as const) {
         await page.setViewportSize({ width, height });
         for (const route of role ? ['/cuu-tro'] : ['/', '/dang-nhap']) {
           await page.goto(route);
+          if (route === '/dang-nhap') {
+            for (const id of ['login-username', 'login-password']) {
+              await expect(page.locator(`#${id}`)).toHaveCSS('min-height', '56px');
+            }
+          }
           await expect(page.locator('html')).toHaveClass(new RegExp(colorScheme!));
           const task = route === '/' ? 'main a[href="/trang-chu"]' : 'form button[type=submit]';
           await expect(page.locator(task).first()).toBeVisible();

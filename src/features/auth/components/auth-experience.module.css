@@ -4,7 +4,10 @@
   min-height: 100dvh;
   color: var(--foreground);
   background-color: var(--atlas-paper);
-  background-image: repeating-radial-gradient(ellipse at 0% 0%, transparent 0 28px, color-mix(in srgb, var(--atlas-teal) 7%, transparent) 29px 30px, transparent 31px 45px);
+  background-repeat: no-repeat;
+  background-position: left -28vw top -10vw;
+  background-size: 70vw auto;
+  background-image: url("/water-contours.svg");
 }
 
 .main {
@@ -14,3 +17,22 @@
   grid-template-columns: minmax(0, 1fr);
   padding: clamp(1rem, 4vw, 3rem) 0.75rem;
 }
+
+.main :global(.ant-card) {
+  border-radius: 28px;
+  box-shadow: 0 12px 32px rgb(59 130 246 / 12%);
+}
+.main :global(.ant-form-item-label) label { font-size: 1rem; font-weight: 600; }
+.main :global(.ant-form-item-control-input-content) > div:has(> input[data-slot="input"]) {
+  border-radius: 12px;
+  background-color: var(--atlas-paper);
+}
+.main input[data-slot="input"] {
+  min-height: 56px;
+  border-radius: 12px;
+  padding-inline: 16px;
+  background: var(--atlas-paper);
+  font-size: 1.125rem;
+}
+.main aside { border-radius: 20px; background: #10264c; }
+.main aside p, .main :global(.ant-form-item-explain-error) { font-size: 1rem; line-height: 1.5; }

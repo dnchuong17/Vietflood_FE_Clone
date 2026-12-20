@@ -1,41 +1,43 @@
 ---
 version: alpha
-name: VietFlood Operations
-description: Calm, legible blue-brand flood reporting and relief coordination.
+name: VietFlood Skylearn
+description: Sky-blue, legible public flood reporting with compact staff workflows.
 colors:
-  primary: "#0958D9"
+  primary: "#1D4ED8"
   primary-foreground: "#FFFFFF"
-  background: "#F5F5F5"
+  background: "#FFFFFF"
   surface: "#FFFFFF"
-  foreground: "#172033"
-  muted-foreground: "#526477"
-  border: "#E1E5EB"
-  dark-background: "#101418"
-  dark-surface: "#1B2028"
-  dark-foreground: "#EDF3F8"
-  dark-muted-foreground: "#AABAC8"
-  dark-primary: "#69B1FF"
-  dark-primary-foreground: "#102B40"
+  foreground: "#0F172A"
+  muted-foreground: "#334155"
+  border: "#E2E8F0"
+  dark-background: "#0B1220"
+  dark-surface: "#162238"
+  dark-foreground: "#F8FAFC"
+  dark-muted-foreground: "#CBD5E1"
+  dark-primary: "#93C5FD"
+  dark-primary-foreground: "#0F172A"
 typography:
   title:
-    fontFamily: Be Vietnam Pro
-    fontSize: 1.375rem
+    fontFamily: Hubot Sans
+    fontSize: 2rem
     fontWeight: 700
     lineHeight: 1.35
   section:
-    fontFamily: Be Vietnam Pro
+    fontFamily: Hubot Sans
     fontSize: 1rem
     fontWeight: 600
     lineHeight: 1.5
   body:
-    fontFamily: Be Vietnam Pro
-    fontSize: 0.875rem
+    fontFamily: Atkinson Hyperlegible
+    fontSize: 1rem
     fontWeight: 400
     lineHeight: 1.6
 rounded:
-  sm: 4px
-  md: 6px
-  lg: 8px
+  sm: 8px
+  md: 12px
+  lg: 16px
+  card: 20px
+  panel: 28px
 spacing:
   xs: 4px
   sm: 8px
@@ -46,15 +48,15 @@ components:
   button-primary:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.primary-foreground}"
-    rounded: "{rounded.md}"
-    height: 44px
+    rounded: "{rounded.lg}"
+    height: 56px
   page:
     backgroundColor: "{colors.background}"
     textColor: "{colors.foreground}"
   surface:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.foreground}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.card}"
   secondary-text:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.muted-foreground}"
@@ -86,13 +88,13 @@ Use the existing semantic token system, synchronized to the normative palette ab
 
 TidyGlyph v3.0.0 (`396891640a8ed7594a96f716cf3cc4fc13a07221`): lead residents to the field map before sign-in, with one explicitly illustrative diagram. Mark current destinations by shape as well as color. For coordinators, group related counts on one surface and keep filter actions together. Preserve the existing motion budget and reduced-motion behavior.
 
-## River Atlas
+## Skylearn on VietFlood
 
-Use Ant Design’s Layout, Menu, Table and Form patterns, with UI UX Pro Max’s single-family typography and 8px spacing rhythm. Use deep marine blue for staff navigation and teal for wayfinding, not severity. The river artwork is schematic: do not imply a live sensor feed. Keep applied filters visible independently of draft edits. Preserve 44px controls and test 360px wrapping.
+Use Sky for emphasis, Sky Deep for white-label buttons and links, Leaf for progress, and Coral for error accents with dark text. Sun is not an action color. Avoid rewards or celebrations in emergency flows. Keep public actions at 56px and the primary hero action at 64px where space permits. The river artwork is schematic: do not imply a live sensor feed. Keep applied filters visible independently of draft edits. Preserve 44px staff controls and test 360px wrapping.
 
 ## Typography
 
-Retain Be Vietnam Pro on web and Mulish on native. Use a restrained title/section/body/caption hierarchy, not oversized dashboard hero headings. Native body text is 15–16pt, page titles 22–24pt, section labels 16–18pt; support font scaling. Do not truncate critical location/severity content or Vietnamese diacritics. Use tabular figures for comparative operational metrics where appropriate.
+Use self-hosted Atkinson Hyperlegible for web text, Hubot Sans for headings and Be Vietnam Pro for missing Vietnamese glyphs. Keep Mulish on native. Use a restrained title/section/body/caption hierarchy, not oversized dashboard hero headings. Native body text is 15–16pt, page titles 22–24pt, section labels 16–18pt; support font scaling. Do not truncate critical location/severity content or Vietnamese diacritics. Use tabular figures for comparative operational metrics where appropriate.
 
 ## Layout
 
@@ -106,11 +108,11 @@ On web the shared vocabulary is `.workspace-header`, `.workspace-title`, `.works
 
 ## Elevation & Depth
 
-Prefer opaque theme surfaces, subtle boundaries and whitespace. Remove decorative gradients, repeated glows and raised panels. Reserve elevation for overlays and clearly floating controls; map layers keep the separation needed for readability. Do not remove informative severity edges or focus indicators.
+Prefer opaque theme surfaces, subtle boundaries and whitespace. Remove decorative gradients, repeated glows and raised panels. Allow soft elevation for interactive feature cards and dialogs; map layers keep the separation needed for readability. Do not remove informative severity edges or focus indicators.
 
 ## Shapes
 
-Use Ant’s 6px controls, 4px compact controls and 8px cards. Avatars and status dots remain circular. Native targets are at least 44pt, normally 48pt for important actions. Do not reduce hit areas to make dense layouts fit.
+Use 12px inputs, 16px actions, 20px cards and 28px panels. Avatars and status dots remain circular. Native targets are at least 44pt, normally 48pt for important actions. Do not reduce hit areas to make dense layouts fit.
 
 ## Components
 
