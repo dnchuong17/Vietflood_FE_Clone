@@ -2,7 +2,7 @@ import type { Page, WebSocketRoute } from '@playwright/test';
 import { API, expect, type Role } from './fixtures';
 
 // Synthetic Socket.IO peer. No operational server or device GPS is contacted.
-export async function openTracking(page: Page, role: Role) {
+export async function openTracking(page: Page, role: Role, options: { reportIds?: number[]; ready?: boolean } = {}) {
   let peer: WebSocketRoute | undefined;
   const frames: unknown[][] = [];
   let authenticated = false;
@@ -30,17 +30,17 @@ export async function openTracking(page: Page, role: Role) {
         const auth = JSON.parse(packet.slice('40/tracking,'.length));
         authenticated = !!auth.token && auth.token.endsWith('.SYNTHETIC-only');
         socket.send('40/tracking,{"sid":"fixture"}');
-        send('tracking-ready');
+        if (options.ready !== false) send('tracking-ready');
       } else if (packet.startsWith('42/tracking,')) {
         const frame = JSON.parse(packet.slice('42/tracking,'.length));
         frames.push(frame);
-        if (frame[0] === 'tracking-list') send('tracking-reports', [{ reportId: 12 }]);
+        if (frame[0] === 'tracking-list') send('tracking-reports', (options.reportIds ?? [12]).map(reportId=>({reportId})));
       }
     });
     socket.send('0{"sid":"fixture","upgrades":[],"pingInterval":25000,"pingTimeout":20000,"maxPayload":1000000}');
   });
   await page.goto('/theo-doi');
-  if (role !== 'admin') {
+  if (role !== 'admin' && options.ready !== false) {
     await expect(page.getByText('Đã kết nối', { exact: true })).toBeVisible();
     expect(authenticated).toBe(true);
   }

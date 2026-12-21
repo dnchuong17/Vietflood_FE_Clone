@@ -25,4 +25,10 @@ describe("live tracking panel", () => {
     expect(source).not.toContain('<input');
   });
 
+  it("explains request and approval before a pending session exists", () => {
+    expect(source).toContain('data-testid="tracking-guide"');
+    expect(source.indexOf('data-testid="tracking-guide"')).toBeLessThan(source.indexOf('{session &&'));
+    for(const copy of ['Cách nhận và duyệt yêu cầu','Cách gửi yêu cầu vị trí','GPS chưa bật chỉ vì mở trang','Không thể gửi yêu cầu khi danh sách trống','hiện chưa thể gửi hoặc nhận yêu cầu']) expect(source).toContain(copy);
+  });
+
 });

@@ -32,4 +32,10 @@ describe("role-aware app tabs", () => {
       getTabsForRole("relief").map((tab) => tab.href).filter(href => href !== "/theo-doi"),
     );
   });
+  it("names both sides of private location sharing without widening role access", () => {
+    expect(getTabsForRole("citizen").find(tab=>tab.href==="/theo-doi")?.label).toBe("Chia sẻ vị trí");
+    expect(getTabsForRole("relief").find(tab=>tab.href==="/theo-doi")?.label).toBe("Yêu cầu vị trí");
+    expect(getTabsForRole("admin").some(tab=>tab.href==="/theo-doi")).toBe(false);
+  });
+
 });

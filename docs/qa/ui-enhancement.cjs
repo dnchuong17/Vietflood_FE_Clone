@@ -190,6 +190,7 @@ async function main() {
         await check(`${s.label} route ${route.path}`, 'route', async () => {
           await page.goto(base + route.path, {waitUntil:'domcontentloaded'});
           if (route.selector) await page.locator(route.selector).first().waitFor();
+          else if (route.path === '/theo-doi') await page.getByRole('heading', { name: 'Chia sẻ vị trí', exact: true }).waitFor();
           else await page.getByText(route.text,{exact:false}).first().waitFor();
           assert.equal(new URL(page.url()).pathname,route.path,'Unexpected redirect is not route coverage');
           if(route.path==='/phan-cong') assert.equal(await page.getByText('Ưu tiên cao',{exact:true}).count(),0,'Urgency-inclusive aggregate must not render');
