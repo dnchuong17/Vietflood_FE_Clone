@@ -294,7 +294,7 @@ export function IncidentDetail({ incidentId }: { incidentId: string }) {
           <div className="workspace-header flex flex-wrap items-start justify-between gap-4">
             <div>
               <h2 className="workspace-title break-words">{incident.title}</h2>
-              <p className="mb-3 mt-2 text-sm text-muted-foreground">
+              <p className="mb-3 mt-2 text-sm text-muted-foreground [overflow-wrap:anywhere]">
                 {incident.address || "Chưa xác định vị trí"} ·{" "}
                 {incident.reportCount} báo cáo
               </p>
@@ -877,10 +877,10 @@ function SourceCard({
             <Badge variant="outline">Ghép nhóm thủ công</Badge>
           ) : null}
         </div>
-        <p className="whitespace-pre-wrap text-sm leading-6">
+        <p className="whitespace-pre-wrap text-sm leading-6 [overflow-wrap:anywhere]">
           {report.description}
         </p>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-muted-foreground [overflow-wrap:anywhere]">
           {[report.addressLine, report.ward, report.province]
             .filter(Boolean)
             .join(", ")}{" "}
@@ -960,7 +960,7 @@ function SourceCard({
                   <p className="text-xs font-semibold">
                     Bản {revision.revision} · {incidentDate(revision.createdAt)}
                   </p>
-                  <p className="mt-1 whitespace-pre-wrap text-sm">
+                  <p className="mt-1 whitespace-pre-wrap text-sm [overflow-wrap:anywhere]">
                     {revision.snapshot.description}
                   </p>
                 </li>

@@ -66,6 +66,15 @@ describe("shared UI contract", () => {
     }
   });
 
+  it("keeps native size floors while allowing multiline action content", () => {
+    const native = antTheme.getDesignToken();
+    for (const [size,height] of [["sm",native.controlHeightSM],["default",native.controlHeight],["lg",native.controlHeightLG]] as const) {
+      expect(render(<Button size={size}>Định vị tuyến đường cần đối chiếu thông tin</Button>)).toContain(`min-height:${height}px`);
+      expect(buttonVariants({size})).toContain("h-auto");
+      expect(buttonVariants({size})).toContain("whitespace-normal");
+    }
+  });
+
   it("preserves asChild link semantics and caller classes", () => {
     const html = render(<Button asChild variant="outline" className="custom-action"><a href="https://example.test/report">Báo cáo</a></Button>);
     expect(html).toMatch(/<a [^>]*href="https:\/\/example.test\/report"/);

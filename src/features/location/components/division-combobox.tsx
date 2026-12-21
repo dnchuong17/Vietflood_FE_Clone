@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Button, Popover } from "antd";
+import { XMarkIcon } from "@heroicons/react/24/outline";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import type { DivisionOption } from "../api/vietnam-divisions";
@@ -115,7 +116,7 @@ export function DivisionCombobox({ id, name, label, value, onChange, options, lo
                 setOpen(false); setActive(-1);
               }
             }} />
-          {(value || draft) && !disabled && <Button type="text" htmlType="button" aria-label={`Xóa ${label}`} className="absolute inset-y-0 right-0 w-11" onClick={() => commit("")}>×</Button>}
+          {(value || draft) && !disabled && <Button type="text" htmlType="button" aria-label={`Xóa ${label}`} className="absolute inset-y-0 right-0 w-11" onClick={() => commit("")}><XMarkIcon className="size-4" aria-hidden="true" /></Button>}
         </div>
       </Popover>
       <div id={statusId} className="space-y-1 text-xs text-muted-foreground" aria-live="polite">

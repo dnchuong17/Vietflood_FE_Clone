@@ -232,7 +232,7 @@ export function ReportReliefDashboard() {
         </div>
       </header>
 
-      <form aria-label="Bộ lọc báo cáo" onSubmit={apply} onReset={reset} className="workspace-toolbar grid items-end gap-3 max-sm:gap-y-2 max-sm:p-3 min-[360px]:grid-cols-2 lg:grid-cols-4 [&_input]:min-h-11 [&_button]:min-h-11 [&_button]:min-w-11 [&_input[role=combobox]]:pr-11 [&_input[role=combobox]:placeholder-shown]:px-2">
+      <form aria-label="Bộ lọc báo cáo" onSubmit={apply} onReset={reset} className="workspace-toolbar grid items-end gap-3 max-sm:gap-y-2 max-sm:p-3 min-[360px]:grid-cols-2 lg:grid-cols-4 [&_input[role=combobox]]:pr-11 [&_input[role=combobox]:placeholder-shown]:px-2">
         <VietnamAddressPicker idPrefix="relief-filter" value={{ province: draft.province, ward: draft.ward }}
           onChange={address => setDraft(value => ({ ...value, ...address }))} className="min-[360px]:col-span-2 min-[360px]:grid-cols-2 max-sm:gap-2" />
         {(["from", "to"] as const).map(field => <div key={field} className="grid min-w-0 self-start gap-1.5">

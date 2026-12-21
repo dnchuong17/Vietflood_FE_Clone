@@ -6,6 +6,7 @@
 
 :root {
   --navbar-height: 64px;
+  --mobile-tab-height: 0px;
   --font-body: var(--font-be-vietnam-pro), system-ui, sans-serif;
   --font-heading: var(--font-be-vietnam-pro), system-ui, sans-serif;
   --background: #f5f5f5;
@@ -268,7 +269,7 @@
   }
 
   @media (max-width: 63.99rem) {
-    [data-motion-scroller] { scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+    [data-motion-scroller] { scroll-padding-bottom: calc(max(5rem, var(--mobile-tab-height)) + env(safe-area-inset-bottom)); }
   }
 
   .workspace-title {

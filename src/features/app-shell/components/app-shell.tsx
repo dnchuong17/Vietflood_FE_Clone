@@ -89,7 +89,7 @@ export function AppShell({ children, allowedRoles, title }: AppShellProps) {
   }
 
   return (
-    <main id="main-content" tabIndex={-1} className="operations-surface min-h-dvh bg-background pb-24 pt-[var(--navbar-height)] text-foreground lg:pb-8">
+    <main id="main-content" tabIndex={-1} className="operations-surface min-h-dvh bg-background pb-[calc(max(6rem,var(--mobile-tab-height,0px))+env(safe-area-inset-bottom))] pt-[var(--navbar-height)] text-foreground lg:pb-8">
       <MotionEnter
         distance={0}
         className="mx-auto w-full max-w-[1440px] px-3 py-3 sm:px-5 lg:py-4 [&>.workspace-header]:mb-4 [&>.workspace-header]:gap-2 [&>.workspace-header]:pb-3"

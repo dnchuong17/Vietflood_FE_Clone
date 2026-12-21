@@ -5,6 +5,7 @@ import { useStore } from "zustand";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 import { useAuthIdentity } from "@/features/auth/lib/use-auth-identity";
@@ -75,17 +76,7 @@ function TrackingScreen({ role }: { role: TrackingRole }) {
                 <strong className="text-3xl tracking-widest">{session.code}</strong>
               </>
             ) : (
-              <form className="flex flex-wrap items-end gap-3" onSubmit={event => {
-                event.preventDefault();
-                tracking.verify(String(new FormData(event.currentTarget).get("code")));
-                event.currentTarget.reset();
-              }}>
-                <label>Mã xác minh
-                  <input className="mt-1 block min-h-11 w-full rounded-xl border bg-background px-3" name="code"
-                    inputMode="numeric" autoComplete="off" required pattern="[0-9]{6}" maxLength={6} placeholder="6 chữ số" />
-                </label>
-                <Button type="submit" disabled={waiting}>Xác minh</Button>
-              </form>
+              <TrackingCodeForm key={session.id} disabled={waiting} onVerify={tracking.verify} />
             ))}
             {active && !citizen && (point ? (
               <>
@@ -108,4 +99,18 @@ function TrackingScreen({ role }: { role: TrackingRole }) {
       </CardContent>
     </Card>
   );
+}
+function TrackingCodeForm({ disabled, onVerify }: { disabled: boolean; onVerify: (code: string) => void }) {
+  const [code, setCode] = useState("");
+  return <form className="flex flex-wrap items-end gap-3" onSubmit={event => {
+    event.preventDefault();
+    onVerify(String(new FormData(event.currentTarget).get("code")));
+    setCode("");
+  }}>
+    <label className="grid min-w-0 gap-1">Mã xác minh
+      <Input name="code" value={code} onChange={event => setCode(event.target.value)}
+        inputMode="numeric" autoComplete="off" required pattern="[0-9]{6}" maxLength={6} placeholder="6 chữ số" />
+    </label>
+    <Button type="submit" disabled={disabled}>Xác minh</Button>
+  </form>;
 }

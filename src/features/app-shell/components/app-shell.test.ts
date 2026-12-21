@@ -16,7 +16,7 @@ describe("app navigation chrome", () => {
   });
 
   it("reserves space for the fixed mobile bottom tabs", () => {
-    expect(appShellSource).toContain("pb-24");
+    expect(appShellSource).toContain("pb-[calc(max(6rem,var(--mobile-tab-height,0px))+env(safe-area-inset-bottom))]");
     expect(appShellSource).toContain("lg:pb-8");
   });
 

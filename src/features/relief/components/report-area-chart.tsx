@@ -2,12 +2,16 @@
 
 import { Progress } from "antd";
 import { useState } from "react";
-import { Bar, BarChart, CartesianGrid, LabelList, Rectangle, ResponsiveContainer, Tooltip, XAxis, YAxis, type BarShapeProps } from "recharts";
+import { Bar, BarChart, CartesianGrid, LabelList, Rectangle, ResponsiveContainer, Text as ChartText, Tooltip, XAxis, YAxis, type BarShapeProps } from "recharts";
 import { Button } from "@/components/ui/button";
 import type { ReportArea, ReportAreas } from "../lib/report-areas";
 
 const number = new Intl.NumberFormat("vi-VN");
 const shortLabel = (label: string) => label.length > 22 ? `${label.slice(0, 21)}…` : label;
+
+function AreaAxisTick({ x = 0, y = 0, payload }: { x?: number; y?: number; payload?: { value: string } }) {
+  return <ChartText x={x} y={y} width={112} textAnchor="end" verticalAnchor="middle" lineHeight="1.5em" fill="var(--foreground)" fontSize={12}>{shortLabel(payload?.value ?? "")}</ChartText>;
+}
 
 type Props = {
   areas: ReportAreas;
@@ -21,7 +25,7 @@ export function ReportAreaChart({ areas, total, selectedArea, onSelectArea }: Pr
   const ranked = level === "province" ? areas.provinces : areas.wards;
   const unknown = level === "province" ? areas.unknownProvince : areas.unknownWard;
   const top = ranked.slice(0, 8);
-  const height = Math.max(190, top.length * 48 + 36);
+  const height = Math.max(190, top.length * 64 + 36);
   function select(key: string) { onSelectArea(selectedArea === key ? null : key); }
 
   return <section data-testid="report-area-chart" data-area-level={level} aria-labelledby="report-area-heading" className="min-w-0 overflow-hidden rounded-2xl border bg-card text-card-foreground">
@@ -48,7 +52,7 @@ export function ReportAreaChart({ areas, total, selectedArea, onSelectArea }: Pr
             <BarChart data={top} layout="vertical" margin={{ top: 8, right: 36, bottom: 4, left: 0 }} accessibilityLayer>
               <CartesianGrid horizontal={false} stroke="var(--border)" strokeDasharray="3 3" />
               <XAxis type="number" allowDecimals={false} tickLine={false} axisLine={false} tick={{ fill: "var(--muted-foreground)", fontSize: 12 }} />
-              <YAxis type="category" dataKey="label" width={120} interval={0} tickFormatter={shortLabel} tickLine={false} axisLine={false} tick={{ fill: "var(--foreground)", fontSize: 12 }} />
+              <YAxis type="category" dataKey="label" width={120} interval={0} tickFormatter={shortLabel} tickLine={false} axisLine={false} tick={<AreaAxisTick />} />
               <Tooltip cursor={{ fill: "var(--muted)", opacity: 0.6 }} content={({ active, payload }) => {
                 const area = payload?.[0]?.payload as ReportArea | undefined;
                 return active && area ? <div className="max-w-64 rounded-xl border bg-popover p-3 text-sm text-popover-foreground shadow-xl [overflow-wrap:anywhere]">

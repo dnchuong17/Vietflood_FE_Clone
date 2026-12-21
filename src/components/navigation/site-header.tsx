@@ -6,7 +6,7 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { Flex, Layout, Menu } from "antd";
 import { usePathname, useRouter } from "next/navigation";
-import { useRef, useState, type ComponentType, type SVGProps } from "react";
+import { useEffect, useRef, useState, type ComponentType, type SVGProps } from "react";
 import {
   ArrowLeftStartOnRectangleIcon as LogOut,
   ArrowRightEndOnRectangleIcon as LogIn,
@@ -81,6 +81,7 @@ export function StaffNavigation({ role }: { role: Exclude<UserRole, "citizen"> }
         </div>
         <Menu
           id="staff-navigation"
+          className="min-w-0 [&_.ant-menu-item]:flex [&_.ant-menu-item]:h-auto! [&_.ant-menu-item]:min-h-10 [&_.ant-menu-item]:items-center [&_.ant-menu-item]:leading-normal [&_.ant-menu-title-content]:whitespace-normal"
           theme="light"
           mode="inline"
           inlineCollapsed={false}
@@ -103,7 +104,7 @@ export function StaffNavigation({ role }: { role: Exclude<UserRole, "citizen"> }
                   aria-label={tab.label}
                   aria-current={tab === activeTab ? "page" : undefined}
                   className={cn(
-                    "flex items-center gap-2",
+                    "flex min-h-10 min-w-0 items-center gap-2 whitespace-normal [overflow-wrap:anywhere]",
                     collapsed ? "justify-center" : "px-3",
 
                   )}
@@ -128,6 +129,7 @@ export function SiteHeader({ hasSidebar = false }: { hasSidebar?: boolean }) {
   const role = normalizeRole(identity?.role);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
+  const bottomRef = useRef<HTMLElement>(null);
 
   useGSAP(() => {
     if (!headerRef.current || prefersReducedMotion()) return;
@@ -150,6 +152,19 @@ export function SiteHeader({ hasSidebar = false }: { hasSidebar?: boolean }) {
   }
 
   const tabs = role ? getTabsForRole(role) : [];
+  useEffect(() => {
+    const root = document.documentElement;
+    const previous = ['--navbar-height', '--mobile-tab-height'].map(name => [name, root.style.getPropertyValue(name)] as const);
+    const update = () => {
+      root.style.setProperty('--navbar-height', `${headerRef.current?.offsetHeight ?? 64}px`);
+      root.style.setProperty('--mobile-tab-height', `${bottomRef.current?.offsetHeight ?? 0}px`);
+    };
+    const observer = new ResizeObserver(update);
+    if (headerRef.current) observer.observe(headerRef.current);
+    if (bottomRef.current) observer.observe(bottomRef.current);
+    update();
+    return () => { observer.disconnect(); for (const [name, value] of previous) { if (value) root.style.setProperty(name,value); else root.style.removeProperty(name); } };
+  }, [tabs.length]);
 
   return (
     <>
@@ -159,7 +174,7 @@ export function SiteHeader({ hasSidebar = false }: { hasSidebar?: boolean }) {
         data-motion="site-header"
         data-motion-policy="prefers-reduced-motion"
       >
-        <div className="mx-auto grid h-[var(--navbar-height)] max-w-[1600px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3 sm:gap-4 sm:px-6">
+        <div className="mx-auto grid min-h-16 max-w-[1600px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3 sm:gap-4 sm:px-6">
           <Link
             href="/"
             className="inline-flex min-h-11 min-w-11 items-center gap-2.5 font-bold"
@@ -242,6 +257,7 @@ export function SiteHeader({ hasSidebar = false }: { hasSidebar?: boolean }) {
       {tabs.length > 0 ? (
         <nav
           className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] lg:hidden"
+          ref={bottomRef}
           aria-label="Thanh tab di động"
         >
           <div

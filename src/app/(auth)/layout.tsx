@@ -15,7 +15,7 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
   return (
     <AuthPageMotion className={styles.page}>
       <header className="border-b border-border bg-card" data-auth-motion="header">
-        <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:px-6">
+        <div className="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center justify-between gap-2 px-3 py-2 sm:px-6">
           <Link href="/" className="flex min-h-11 items-center gap-2 font-bold sm:text-lg" aria-label="VietFlood — về trang chủ">
             <Image src="/icons/vietflood.svg" alt="" width={32} height={32} unoptimized className="shrink-0" />
             VietFlood

@@ -19,12 +19,12 @@ const messages = [{ id: 'audit-user', role: 'user', content: 'Tôi cần chuẩn
   { id: 'audit-assistant', role: 'assistant', content: 'Nội dung minh họa: chuẩn bị vật dụng thiết yếu, bảo vệ giấy tờ và theo dõi thông tin chính thức. Đây là dữ liệu kiểm thử giao diện, không phải tư vấn theo tình hình thời gian thực.', kind: 'knowledge', createdAt: timestamp,
     status: 'answered', generationMode: 'grounded_synthesis', sourceSupportPercent: 100, sources: [{ id: 'citation1', citation: 1, documentId: snapshot.documentId, version: 1, title: snapshot.title, sectionPath: ['Chuẩn bị'], sourceUrl: snapshot.sourceUrl, snapshotUrl: '/tro-ly/nguon/audit-guide/1', chunkHash: 'SYNTHETIC' }] }];
 
-export type AuditState = { mode: 'data' | 'empty' | 'error' | 'loading'; requests: string[]; unexpected: string[]; writes: string[]; blocked: string[]; errors: string[]; release: () => void };
+export type AuditState = { mode: 'data' | 'empty' | 'error' | 'loading'; longCopy: boolean; requests: string[]; unexpected: string[]; writes: string[]; blocked: string[]; errors: string[]; release: () => void };
 export const test = base.extend<{ audit: AuditState; role: Role | null }>({
   role: [null, { option: true }],
   audit: [async ({ context, role, colorScheme }, runFixture) => {
     const held: (() => void)[] = [];
-    const state: AuditState = { mode: 'data', requests: [], unexpected: [], writes: [], blocked: [], errors: [], release: () => held.splice(0).forEach(resolve => resolve()) };
+    const state: AuditState = { mode: 'data', longCopy: false, requests: [], unexpected: [], writes: [], blocked: [], errors: [], release: () => held.splice(0).forEach(resolve => resolve()) };
     await context.addInitScript(({ value, mode, origin }) => {
       if (location.origin !== origin) return;
       localStorage.setItem('theme', mode);
@@ -51,8 +51,15 @@ export const test = base.extend<{ audit: AuditState; role: Role | null }>({
     });
     await context.route('**/*', async route => {
       const request = route.request(), url = new URL(request.url()), path = url.pathname;
+      const longCopy = (value: unknown, key = ''): unknown => {
+        if (Array.isArray(value)) return value.map(item => longCopy(item));
+        if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key,item])=>[key,longCopy(item,key)]));
+        if (typeof value === 'string' && ['title','addressLine','address','description'].includes(key)) return `${value} — ${longAddress} — SYNTHETIC_${'DIA_CHI_CAN_DOI_CHIEU_'.repeat(4)}`;
+        if (typeof value === 'string' && key === 'username') return `SYNTHETIC_${'NGUYEN_THI_MINH_ANH_'.repeat(5)}`;
+        return value;
+      };
       const reply = (body: unknown, status = 200) => route.fulfill({ status, contentType: 'application/json',
-        headers: { 'Access-Control-Allow-Origin': APP, 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Credentials': 'true' }, body: JSON.stringify(body) });
+        headers: { 'Access-Control-Allow-Origin': APP, 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Credentials': 'true' }, body: JSON.stringify(state.longCopy ? longCopy(body) : body) });
       state.requests.push(`${request.method()} ${url.origin}${path}`);
       if (request.method() === 'OPTIONS') return reply({});
       if (!['GET', 'HEAD'].includes(request.method())) { state.writes.push(`${request.method()} ${path}`); return reply({ message: 'Visual audit is read-only' }, 501); }
@@ -74,6 +81,10 @@ export const test = base.extend<{ audit: AuditState; role: Role | null }>({
         if (path === '/chat/sessions') return reply({ items: empty ? [] : [session], nextCursor: null });
         if (path === '/chat/sessions/audit-chat/messages') return reply({ session, items: messages, nextCursor: null, pendingAction: null });
         if (path === '/chat/sources/audit-guide/versions/1') return reply(snapshot);
+        if (path === '/incidents/analytics') return reply({ generatedAt: timestamp, filters: {}, totalIncidents: 1, totalReports: 9, linkedReports: 2, ungroupedReports: 7, missingGpsReports: 1,
+          bySeverity: [{key:'HIGH',count:1}], byStatus: [{key:'UNDER_REVIEW',count:1}], dailyReports: [{date:'2026-12-20',count:9}],
+          topAreas: [{province:incident.province,ward:incident.ward,reportCount:9,incidentCount:1}],
+          map: { incidents: [{...incident,title:'SYNTHETIC — Tuyến đường Nguyễn Thị Minh Khai bị ngập, người dân cần đối chiếu lối đi an toàn trước khi di chuyển',priority:{value:'HIGH',provenance:'estimate',requiresHumanDecision:true,reasonCodes:[],factIds:[],sourceReportIds:[101],evidenceVersion:1}}],density:[],incidentTotal:1,incidentReturned:1,densityReportTotal:8,limit:500,truncated:false } });
         if (path === '/incidents/overview') return reply({ totalReports: empty ? 0 : 9, totalIncidents: empty ? 0 : 1, highPriority: 1, awaitingVerification: 1, recentlyUpdated: 1, pendingReviews: 0, failedJobs: 0, queuedJobs: 0, oldestJobSeconds: null, mode: 'review', processingEnabled: false });
         if (path === '/incidents') return reply({ items: empty ? [] : [incident], nextCursor: null });
         if (path === '/incidents/review') return reply({ items: [], nextCursor: null });

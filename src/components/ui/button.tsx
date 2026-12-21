@@ -1,12 +1,12 @@
 "use client";
 
-import { Button as AntButton } from "antd";
+import { Button as AntButton, theme } from "antd";
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
 
-const buttonVariants = cva("[&_svg]:size-4 [&_svg]:shrink-0", {
+const buttonVariants = cva("h-auto py-[var(--vf-button-padding)] max-w-full whitespace-normal [overflow-wrap:anywhere] [&_svg]:size-4 [&_svg]:shrink-0", {
   variants: {
     variant: { default: "", secondary: "", outline: "", ghost: "", destructive: "" },
     size: { default: "", sm: "", lg: "", icon: "" },
@@ -21,7 +21,13 @@ export interface ButtonProps
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild, type, children, ...props }, ref) => {
+  ({ className, variant, size, asChild, type, children, style, ...props }, ref) => {
+    const { token } = theme.useToken();
+    const minHeight = size === "sm" ? token.controlHeightSM : size === "lg" ? token.controlHeightLG : token.controlHeight;
+    const fontSize = size === "lg" ? token.fontSizeLG : token.fontSize;
+    const lineHeight = size === "lg" ? token.lineHeightLG : token.lineHeight;
+    const paddingBlock = Math.max(0, (minHeight - Math.round(fontSize * lineHeight) - 2 * token.lineWidth) / 2);
+    const flowStyle = { minHeight, '--vf-button-padding': `${paddingBlock}px`, ...style } as React.CSSProperties;
     const appearance = variant === "ghost" ? "text" : variant === "outline" || variant === "secondary" ? "default" : "primary";
     const antSize = size === "lg" ? "large" : size === "sm" ? "small" : "medium";
     const classes = cn(buttonVariants({ variant, size, className }));
@@ -29,10 +35,10 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       const link = React.Children.only(children) as React.ReactElement<Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, "type" | "color">>;
       const { children: label, className: linkClass, ...anchor } = link.props;
       return <AntButton size={antSize} type={appearance} danger={variant === "destructive"}
-        className={cn(classes, linkClass)} {...anchor}>{label}</AntButton>;
+        className={cn(classes, linkClass)} {...anchor} style={{ ...flowStyle, ...anchor.style }}>{label}</AntButton>;
     }
     return <AntButton ref={ref} size={antSize} type={appearance} htmlType={type ?? "button"}
-      danger={variant === "destructive"} className={classes} {...props}>{children}</AntButton>;
+      danger={variant === "destructive"} className={classes} {...props} style={flowStyle}>{children}</AntButton>;
   },
 );
 Button.displayName = "Button";

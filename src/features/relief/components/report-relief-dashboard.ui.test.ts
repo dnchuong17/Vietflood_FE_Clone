@@ -45,4 +45,10 @@ describe("direct report relief page wiring", () => {
     expect(source).toContain("current = false");
     expect(source).toContain("loaded?.role === role");
   });
+  it("lets Ant size filter controls while retaining address clear-button clearance", () => {
+    expect(source).not.toMatch(/\[&_(input|button)\]:min-h-11/);
+    expect(source).not.toContain('[&_button]:min-w-11');
+    expect(source).toContain('[&_input[role=combobox]]:pr-11');
+  });
+
 });

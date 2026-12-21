@@ -15,4 +15,14 @@ describe("live tracking panel", () => {
     expect(store).toContain("reconnection: false");
     expect(store + source).not.toMatch(/request-locations|tracking\/locations|user-disconnected|applyTrackingSnapshot/);
   });
+  it("uses native Ant Input without changing the six-digit string contract", () => {
+    expect(source).toContain('@/components/ui/input');
+    expect(source).toContain('<Input name="code"');
+    expect(source).toContain('pattern="[0-9]{6}"');
+    expect(source).toContain('maxLength={6}');
+    expect(source).toContain('setCode("")');
+    expect(source).toContain('onVerify={tracking.verify}');
+    expect(source).not.toContain('<input');
+  });
+
 });

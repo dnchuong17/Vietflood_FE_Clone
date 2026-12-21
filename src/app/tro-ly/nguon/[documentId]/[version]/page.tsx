@@ -40,7 +40,7 @@ function SourceDocument() {
   }
 
   return (
-    <section className="max-w-3xl rounded-xl border bg-card p-4 sm:p-6" aria-label="Bản lưu tài liệu nguồn">
+    <section className="min-w-0 max-w-3xl rounded-xl border bg-card p-4 [overflow-wrap:anywhere] sm:p-6" aria-label="Bản lưu tài liệu nguồn">
       <h2 className="mb-4 text-xl font-bold">{source?.title ?? "Tài liệu nguồn VietFlood"}</h2>
       {error ? (
         <div className="grid gap-3">
