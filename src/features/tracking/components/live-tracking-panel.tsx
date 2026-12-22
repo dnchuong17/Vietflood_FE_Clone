@@ -40,21 +40,6 @@ function TrackingScreen({ role }: { role: TrackingRole }) {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <section aria-labelledby="tracking-guide-title" data-testid="tracking-guide" className="space-y-3 [overflow-wrap:anywhere]">
-          <h2 id="tracking-guide-title" className="text-base font-semibold">{citizen ? "Cách nhận và duyệt yêu cầu" : "Cách gửi yêu cầu vị trí"}</h2>
-          <ol className="list-decimal space-y-2 pl-5 text-sm">
-            {citizen ? <>
-              <li>Mở mục <strong>Chia sẻ vị trí</strong> và giữ màn hình này mở để nhận yêu cầu từ đội cứu trợ.</li>
-              <li>Nhờ người cứu hộ mở <strong>Yêu cầu vị trí</strong>, chọn báo cáo được phân công và bấm <strong>Gửi yêu cầu vị trí</strong>.</li>
-              <li>Khi yêu cầu đến, kiểm tra người nhận và báo cáo. Chọn <strong>Chia sẻ ngay</strong>, <strong>Xác minh bằng mã</strong> hoặc <strong>Từ chối</strong> ở khung yêu cầu bên dưới.</li>
-            </> : <>
-              <li>Đề nghị người dân mở mục <strong>Chia sẻ vị trí</strong> trên web hoặc app và giữ màn hình đó mở.</li>
-              <li>Ở danh sách bên dưới, chọn đúng báo cáo được phân công và bấm <strong>Gửi yêu cầu vị trí</strong>.</li>
-              <li>Người dân sẽ thấy <strong>Chia sẻ ngay</strong>, <strong>Xác minh bằng mã</strong> và <strong>Từ chối</strong>. Nếu họ chọn mã, nhập mã 6 chữ số do họ cung cấp riêng.</li>
-            </>}
-          </ol>
-          <p className="text-sm text-muted-foreground">GPS chưa bật chỉ vì mở trang. Chỉ bắt đầu chia sẻ sau khi người dân đồng ý và phiên được xác nhận; có thể dừng bất cứ lúc nào.</p>
-        </section>
         {status === "connecting" && <p role="status">Đang kết nối dịch vụ vị trí. Nút gửi yêu cầu sẽ xuất hiện khi kết nối xong và có báo cáo đủ điều kiện.</p>}
         {status === "closed" && <p role="status">Chưa kết nối được dịch vụ vị trí. Hãy kết nối lại; hiện chưa thể gửi hoặc nhận yêu cầu. GPS không được bật.</p>}
         {hint && <Alert><AlertDescription>{hint}</AlertDescription></Alert>}
@@ -81,7 +66,8 @@ function TrackingScreen({ role }: { role: TrackingRole }) {
           <section className="space-y-4 border-t pt-4 [overflow-wrap:anywhere]">
             {citizen && session.state === "pending" && <p role="status" className="font-semibold">Bạn có yêu cầu chia sẻ vị trí. Chọn cách đồng ý hoặc từ chối bên dưới.</p>}
             <h2 className="text-xl font-bold">
-              {active ? (citizen ? "Đang chia sẻ với" : "Đang theo dõi ·") : "Người cứu hộ:"} {session.rescuerName}
+              {active && !citizen ? `Đang theo dõi báo cáo #${session.reportId}`
+                : `${active ? "Đang chia sẻ với" : "Người cứu hộ:"} ${session.rescuerName}`}
             </h2>
             <p>Báo cáo #{session.reportId} · Còn <strong className="tabular-nums">{Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, "0")}</strong></p>
             {session.state === "pending" && (citizen ? (
@@ -117,6 +103,21 @@ function TrackingScreen({ role }: { role: TrackingRole }) {
             )}
           </section>
         )}
+        <section aria-labelledby="tracking-guide-title" data-testid="tracking-guide" className="space-y-3 [overflow-wrap:anywhere]">
+          <h2 id="tracking-guide-title" className="text-base font-semibold">{citizen ? "Cách nhận và duyệt yêu cầu" : "Cách gửi yêu cầu vị trí"}</h2>
+          <ol className="list-decimal space-y-2 pl-5 text-sm">
+            {citizen ? <>
+              <li>Mở mục <strong>Chia sẻ vị trí</strong> và giữ màn hình này mở để nhận yêu cầu từ đội cứu trợ.</li>
+              <li>Nhờ người cứu hộ mở <strong>Yêu cầu vị trí</strong>, chọn báo cáo được phân công và bấm <strong>Gửi yêu cầu vị trí</strong>.</li>
+              <li>Khi yêu cầu đến, kiểm tra người nhận và báo cáo. Chọn <strong>Chia sẻ ngay</strong>, <strong>Xác minh bằng mã</strong> hoặc <strong>Từ chối</strong> trong khung yêu cầu.</li>
+            </> : <>
+              <li>Đề nghị người dân mở mục <strong>Chia sẻ vị trí</strong> trên web hoặc app và giữ màn hình đó mở.</li>
+              <li>Trong danh sách báo cáo, chọn đúng báo cáo được phân công và bấm <strong>Gửi yêu cầu vị trí</strong>.</li>
+              <li>Người dân sẽ thấy <strong>Chia sẻ ngay</strong>, <strong>Xác minh bằng mã</strong> và <strong>Từ chối</strong>. Nếu họ chọn mã, nhập mã 6 chữ số do họ cung cấp riêng.</li>
+            </>}
+          </ol>
+          <p className="text-sm text-muted-foreground">GPS chưa bật chỉ vì mở trang. Chỉ bắt đầu chia sẻ sau khi người dân đồng ý và phiên được xác nhận; có thể dừng bất cứ lúc nào.</p>
+        </section>
       </CardContent>
     </Card>
   );

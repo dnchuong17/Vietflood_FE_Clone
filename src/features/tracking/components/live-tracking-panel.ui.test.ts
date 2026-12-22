@@ -27,8 +27,13 @@ describe("live tracking panel", () => {
 
   it("explains request and approval before a pending session exists", () => {
     expect(source).toContain('data-testid="tracking-guide"');
-    expect(source.indexOf('data-testid="tracking-guide"')).toBeLessThan(source.indexOf('{session &&'));
+    expect(source.indexOf('{session &&')).toBeLessThan(source.indexOf('data-testid="tracking-guide"'));
     for(const copy of ['Cách nhận và duyệt yêu cầu','Cách gửi yêu cầu vị trí','GPS chưa bật chỉ vì mở trang','Không thể gửi yêu cầu khi danh sách trống','hiện chưa thể gửi hoặc nhận yêu cầu']) expect(source).toContain(copy);
+  });
+
+  it("identifies the tracked report, not the receiving rescuer, in active relief mode", () => {
+    expect(source).toContain('Đang theo dõi báo cáo #${session.reportId}');
+    expect(source).not.toContain('Đang theo dõi ·');
   });
 
 });
