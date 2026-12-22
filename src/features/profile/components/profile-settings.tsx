@@ -358,8 +358,9 @@ export function ProfileSettings() {
                     ["last_name", "Họ"],
                   ].map(([field, label]) => (
                     <Field key={field}>
-                      <FieldLabel>{label}</FieldLabel>
+                      <FieldLabel htmlFor={`profile-${field}`}>{label}</FieldLabel>
                       <Input
+                        id={`profile-${field}`}
                         value={form[field as keyof ProfileForm]}
                         onChange={(event) =>
                           updateField(field as keyof ProfileForm, event.target.value)
@@ -375,8 +376,9 @@ export function ProfileSettings() {
                     ["phone", "Số điện thoại"],
                   ].map(([field, label]) => (
                     <Field key={field}>
-                      <FieldLabel>{label}</FieldLabel>
+                      <FieldLabel htmlFor={`profile-${field}`}>{label}</FieldLabel>
                       <Input
+                        id={`profile-${field}`}
                         value={form[field as keyof ProfileForm]}
                         onChange={(event) =>
                           updateField(field as keyof ProfileForm, event.target.value)
@@ -398,8 +400,9 @@ export function ProfileSettings() {
                 />
 
                 <Field>
-                  <FieldLabel>Địa chỉ</FieldLabel>
+                  <FieldLabel htmlFor="profile-address-line">Địa chỉ</FieldLabel>
                   <Textarea
+                    id="profile-address-line"
                     value={form.address_line}
                     onChange={(event) => updateField("address_line", event.target.value)}
                     rows={3}

@@ -556,8 +556,9 @@ export function UserManagement() {
                 ["phone", "Số điện thoại"],
               ].map(([field, label]) => (
                 <Field key={field}>
-                  <FieldLabel>{label}</FieldLabel>
+                  <FieldLabel htmlFor={`user-profile-${field}`}>{label}</FieldLabel>
                   <Input
+                    id={`user-profile-${field}`}
                     value={String(form[field as keyof UserUpdateValues] ?? "")}
                     onChange={(event) =>
                       updateField(
@@ -582,8 +583,9 @@ export function UserManagement() {
                 />
               </div>
               <Field>
-                <FieldLabel>Địa chỉ</FieldLabel>
+                <FieldLabel htmlFor="user-profile-address-line">Địa chỉ</FieldLabel>
                 <Input
+                  id="user-profile-address-line"
                   value={form.address_line ?? ""}
                   onChange={(event) => updateField("address_line", event.target.value)}
                 />
@@ -603,7 +605,7 @@ export function UserManagement() {
                 </div>
 
                 <Field>
-                  <FieldLabel>Vai trò được gán</FieldLabel>
+                  <FieldLabel htmlFor="user-assigned-role">Vai trò được gán</FieldLabel>
                   <Select
                     value={form.role ?? "citizen"}
                     disabled={isSameUser(selectedUser, identity?.username) || isSavingRole}
@@ -611,7 +613,7 @@ export function UserManagement() {
                       updateField("role", normalizeRole(value) ?? "citizen")
                     }
                   >
-                    <SelectTrigger className="w-full">
+                    <SelectTrigger id="user-assigned-role" className="w-full">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

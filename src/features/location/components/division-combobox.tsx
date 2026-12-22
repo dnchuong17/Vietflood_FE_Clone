@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Button, Popover } from "antd";
+import { Button, Popover, theme } from "antd";
 import { XMarkIcon } from "@heroicons/react/24/outline";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -25,6 +25,7 @@ export type DivisionComboboxProps = {
 };
 
 export function DivisionCombobox({ id, name, label, value, onChange, options, loading, error, onRetry, disabled, required, inputClassName, manualOnly }: DivisionComboboxProps) {
+  const { token } = theme.useToken();
   const [observedValue, setObservedValue] = useState(value);
   const [draft, setDraft] = useState(value);
   const [manual, setManual] = useState(false);
@@ -125,7 +126,7 @@ export function DivisionCombobox({ id, name, label, value, onChange, options, lo
         {value && !loading && !options.some((option) => option.name === value) && <p>Giữ nguyên giá trị đã lưu: {value}. Có thể nhập thủ công nếu địa chỉ cũ chưa có trong danh sách.</p>}
         {manual && <p>Đang nhập thủ công — tên được lưu nguyên văn.</p>}
         {hasDraft && <p role="status">Chọn một kết quả để xác nhận, nhấn Escape để hủy tìm kiếm hoặc chuyển sang nhập thủ công.</p>}
-        <Button type="text" htmlType="button" disabled={disabled} style={{ height: "auto" }} styles={{ content: { whiteSpace: "normal", textAlign: "start" } }} className="max-w-full justify-start text-left underline underline-offset-2"
+        <Button type="text" htmlType="button" disabled={disabled} style={{ height: "auto", minHeight: token.controlHeight }} styles={{ content: { whiteSpace: "normal", textAlign: "start" } }} className="max-w-full justify-start text-left underline underline-offset-2"
           onClick={() => { setManual(!manual); setDraft(value); setOpen(false); setActive(-1); }}>
           {manual ? "Chọn từ danh sách" : `Nhập ${label.toLocaleLowerCase("vi")} thủ công (địa chỉ cũ / mất kết nối)`}
         </Button>

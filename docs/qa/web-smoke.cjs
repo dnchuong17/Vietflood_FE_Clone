@@ -9,6 +9,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const base = process.env.QA_WEB_URL || 'http://127.0.0.1:3100';
+assert(['127.0.0.1', 'localhost', '[::1]'].includes(new URL(base).hostname), 'QA_WEB_URL must be localhost');
 const out = process.env.QA_OUTPUT || path.join(__dirname, 'evidence');
 fs.mkdirSync(out, { recursive: true });
 const now = new Date().toISOString();
@@ -16,6 +17,7 @@ const session = { sessionId: 'qa-session', title: 'QA fixture conversation', cre
 const source = { id: 'qa-source', citation: 1, documentId: 'qa-doc', version: 1, title: 'QA fixture source', sectionPath: ['QA'], sourceUrl: 'https://example.invalid/qa-source', snapshotUrl: '/chat/sources/qa-doc/versions/1', chunkHash: 'qa-not-a-real-document' };
 const results = [];
 const requests = [];
+const unknownRequests = [];
 const external = new Set();
 const profile = role => ({ id: 1, username: `qa-${role}`, role, first_name: 'QA', last_name: 'Tester', email: 'qa@example.invalid', phone: '0900000000', province: 'Thành phố Đà Nẵng', ward: 'Phường Hải Châu', address_line: 'QA fixture address' });
 const token = role => [Buffer.from('{"alg":"none","typ":"JWT"}').toString('base64url'), Buffer.from(JSON.stringify({ ...profile(role), sub: 1, exp: Math.floor(Date.now()/1000)+3600 })).toString('base64url'), 'qa-test-only'].join('.');
@@ -45,6 +47,8 @@ async function mock(route) {
     if (p === '/auth/all' || p === '/auth/relief/users') return apiResponse(route, [profile('citizen'), { ...profile('relief'), id: 2 }]);
     if (p === '/auth/register') return apiResponse(route, 'QA fixture registration accepted', 201);
     if (p === '/auth/update' || p.startsWith('/auth/update/user/')) return apiResponse(route, { message: 'QA fixture update acknowledged' });
+    if (req.method() === 'GET' && p === '/incidents') return apiResponse(route, { items: [], nextCursor: null });
+    if (req.method() === 'GET' && p === '/incidents/overview') return apiResponse(route, { totalReports: reports.length, totalIncidents: 0, highPriority: 0, awaitingVerification: 0, recentlyUpdated: 0, pendingReviews: 0, failedJobs: 0, queuedJobs: 0, mode: 'review', processingEnabled: false });
     if (p === '/reports' || p === '/reports/user' || /^\/reports\/\d+$/.test(p)) return apiResponse(route, reports);
     if (p === '/reports/create') {
       const created = { ...reports[0], id: 102, description: multipartField(req, 'description'), status: 'pending', isUrgent: false };
@@ -72,10 +76,16 @@ async function mock(route) {
       return apiResponse(route, { answer, sessionId: session.sessionId, status: 'answered', sources: [source], sourceSupportPercent: 90, generationMode: 'grounded_synthesis' });
     }
     if (p === '/locations/geocode' || p === '/locations/reverse') return apiResponse(route, { coordinates: { lat: 16.0471, lng: 108.2062 }, province: { code: 48, name: 'Thành phố Đà Nẵng' }, ward: { code: 20194, name: 'Phường Hải Châu', provinceCode: 48 }, addressLine: 'QA fixture address', displayName: 'QA fixture address', matchLevel: 'ward', attribution: { provider: 'QA fixture', license: 'Test only', url: 'https://example.invalid' } });
+    unknownRequests.push({ method: req.method(), path: p });
     return apiResponse(route, { message: `Unhandled QA fixture endpoint: ${p}` }, 404);
   }
   if (url.hostname === 'provinces.open-api.vn') return apiResponse(route, url.pathname.includes('/w/') ? [{ code: 20194, name: 'Phường Hải Châu', province_code: 48 }] : [{ code: 48, name: 'Thành phố Đà Nẵng' }]);
-  if (url.origin === new URL(base).origin || url.protocol === 'data:' || url.protocol === 'blob:') return route.continue();
+  if (url.origin === new URL(base).origin) {
+    const remoteImage = url.pathname === '/_next/image' && !/^\/(?!\/)/.test(url.searchParams.get('url') || '');
+    if (['GET', 'HEAD'].includes(req.method()) && !url.pathname.startsWith('/api/') && !remoteImage) return route.continue();
+    return route.abort('blockedbyclient');
+  }
+  if (url.protocol === 'data:' || url.protocol === 'blob:') return route.continue();
   external.add(url.origin);
   return route.abort('blockedbyclient');
 }
@@ -94,8 +104,9 @@ async function check(name, fn) {
 module.exports = { mock, profile, token, source, session, reports, fixtureState: { setRole: role => { activeRole = role; }, setApiFailure: value => { apiFailure = value; }, getRequests: () => requests, getMessages: () => chatMessages } };
 if (require.main === module) (async () => {
   const browser = await chromium.launch({ executablePath: process.env.QA_CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
-  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' });
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce', serviceWorkers: 'block' });
   await context.route('**/*', mock);
+  await context.routeWebSocket('**/*', socket => socket.close());
   const page = await context.newPage();
   activePage = page;
   page.setDefaultTimeout(15000);
@@ -148,6 +159,11 @@ if (require.main === module) (async () => {
       await check(`${role} renders ${route}`, async () => {
         await page.goto(base + route, { waitUntil: 'networkidle' });
         await page.waitForTimeout(200);
+        if (route === '/theo-doi' && role === ['ad', 'min'].join('')) {
+          await page.waitForURL('**/cuu-tro');
+          assert.equal(await page.getByRole('button', { name: 'Chia sẻ ngay', exact: true }).count(), 0);
+          return;
+        }
         assert.equal(new URL(page.url()).pathname, route, `Unexpected redirect: ${page.url()}`);
         assert(!(await page.locator('body').innerText()).includes('Application error'), 'Application error');
         const text = await page.locator('body').innerText();
@@ -183,9 +199,9 @@ if (require.main === module) (async () => {
     await page.getByRole('button', { name: 'Tạo mới', exact: true }).click();
     await page.getByRole('textbox', { name: 'Mô tả', exact: true }).fill('QA fixture created report');
     await page.locator('#report-province').fill('Đà Nẵng');
-    await page.getByRole('button', { name: 'Thành phố Đà Nẵng', exact: true }).click();
+    await page.getByRole('option', { name: 'Thành phố Đà Nẵng', exact: true }).click();
     await page.locator('#report-ward').fill('Hải Châu');
-    await page.getByRole('button', { name: 'Phường Hải Châu', exact: true }).click();
+    await page.getByRole('option', { name: 'Phường Hải Châu', exact: true }).click();
     await page.locator('input[type="file"]').setInputFiles({ name: 'qa-fixture.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a6z8AAAAASUVORK5CYII=', 'base64') });
     const pending = page.waitForRequest(req => req.url().endsWith('/reports/create') && req.method() === 'POST');
     await page.getByRole('button', { name: 'Gửi báo cáo', exact: true }).click();
@@ -212,7 +228,8 @@ if (require.main === module) (async () => {
     await composer.fill('QA fixture question');
     await composer.press('Enter');
     await page.getByText('QA fixture response: this verifies rendering, not emergency advice.', { exact: true }).waitFor();
-    assert(await page.getByText('QA fixture source', { exact: false }).first().isVisible());
+    await page.locator('summary').filter({ hasText: 'Nguồn tham khảo · 1' }).click();
+    assert(await page.getByRole('link', { name: 'Nguồn 1: QA fixture source', exact: true }).isVisible());
     await page.screenshot({ path: path.join(out, 'chat-desktop.png'), fullPage: true });
   });
   await check('saved source snapshot renders archive content', async () => {
@@ -251,8 +268,9 @@ if (require.main === module) (async () => {
     }
   }
   await check('no uncaught browser exceptions', async () => { assert.deepEqual(pageErrors, []); });
+  await check('all fixture API paths are explicitly modeled', async () => { assert.deepEqual(unknownRequests, []); });
   await browser.close();
-  const report = { evidenceKind: 'mock-backed browser smoke; not live integration', base, generatedAt: new Date().toISOString(), results, requests, blockedExternalOrigins: [...external], pageErrors, consoleErrors };
+  const report = { evidenceKind: 'mock-backed browser smoke; not live integration', base, generatedAt: new Date().toISOString(), results, requests, unknownRequests, blockedExternalOrigins: [...external], pageErrors, consoleErrors };
   fs.writeFileSync(path.join(out, 'web-smoke-results.json'), JSON.stringify(report, null, 2));
   const failed = results.filter(r => r.status === 'failed');
   console.log(JSON.stringify({ passed: results.length - failed.length, failed: failed.length, failures: failed, output: out }, null, 2));

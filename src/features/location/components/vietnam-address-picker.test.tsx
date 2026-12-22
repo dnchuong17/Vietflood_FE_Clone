@@ -37,6 +37,7 @@ describe("VietnamAddressPicker form contract", () => {
     expect(html).toContain('role="alert"');
     expect(html).toContain("Thử lại");
     expect(html).toContain("thủ công (địa chỉ cũ / mất kết nối)");
+    expect(html).toContain('height:auto;min-height:32px');
     expect(html).toContain("Giữ nguyên giá trị đã lưu: Tên cũ");
     expect(html).toContain('aria-label="Xóa Tỉnh/Thành phố"');
     expect(html).toContain('aria-describedby="p-status"');
