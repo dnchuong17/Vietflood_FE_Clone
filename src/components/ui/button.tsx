@@ -1,6 +1,7 @@
 "use client";
 
 import { Button as AntButton, theme } from "antd";
+import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 
@@ -23,6 +24,8 @@ export interface ButtonProps
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, asChild, type, children, style, ...props }, ref) => {
     const { token } = theme.useToken();
+    // Read the router directly: it is null outside the app (tests), where useRouter throws.
+    const router = React.useContext(AppRouterContext);
     const minHeight = size === "sm" ? token.controlHeightSM : size === "lg" ? token.controlHeightLG : token.controlHeight;
     const fontSize = size === "lg" ? token.fontSizeLG : token.fontSize;
     const lineHeight = size === "lg" ? token.lineHeightLG : token.lineHeight;
@@ -34,8 +37,19 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     if (asChild) {
       const link = React.Children.only(children) as React.ReactElement<Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, "type" | "color">>;
       const { children: label, className: linkClass, ...anchor } = link.props;
+      // AntButton renders a plain anchor, so keep in-app navigation client side. A full
+      // page load would tear down app-wide state such as a live location session.
+      const navigate: React.MouseEventHandler<HTMLElement> = (event) => {
+        anchor.onClick?.(event as React.MouseEvent<HTMLAnchorElement>);
+        const { href, target } = anchor;
+        if (!router || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey
+          || event.shiftKey || event.altKey || (target && target !== "_self")
+          || !href?.startsWith("/") || href.startsWith("//")) return;
+        event.preventDefault();
+        router.push(href);
+      };
       return <AntButton size={antSize} type={appearance} danger={variant === "destructive"}
-        className={cn(classes, linkClass)} {...anchor} style={{ ...flowStyle, ...anchor.style }}>{label}</AntButton>;
+        className={cn(classes, linkClass)} {...anchor} onClick={navigate} style={{ ...flowStyle, ...anchor.style }}>{label}</AntButton>;
     }
     return <AntButton ref={ref} size={antSize} type={appearance} htmlType={type ?? "button"}
       danger={variant === "destructive"} className={classes} {...props} style={flowStyle}>{children}</AntButton>;

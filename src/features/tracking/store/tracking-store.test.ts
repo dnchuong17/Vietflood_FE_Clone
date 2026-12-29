@@ -11,6 +11,24 @@ vi.mock("socket.io-client", () => ({ io: () => ({
 let access = "fixture";
 let role = "citizen";
 const refresh = vi.hoisted(() => vi.fn());
+const position = { coords: { latitude: 10, longitude: 106, accuracy: 4 } } as unknown as GeolocationPosition;
+function start(as: "citizen" | "relief", expiresAt = 600_000) {
+  role = as;
+  const tracking = createTrackingStore(as);
+  const dispose = tracking.connect();
+  send("tracking-ready");
+  if (as === "relief") {
+    send("tracking-reports", [{ reportId: 1 }]);
+    tracking.request(1);
+  }
+  send("tracking-session", { ...pending, expiresAt });
+  if (as === "citizen") tracking.respond("direct");
+  send("tracking-session", { ...active, expiresAt });
+  return { tracking, dispose };
+}
+const gps = () => vi.mocked(navigator.geolocation.watchPosition).mock.calls.at(-1)! as unknown as
+  [PositionCallback, PositionErrorCallback];
+const sent = () => emit.mock.calls.filter(([event]) => event === "send-location").length;
 vi.mock("../../auth/lib/api-client", () => ({ ensureFreshAccessToken: refresh }));
 vi.mock("../../auth/lib/auth-storage", () => ({
   getAccessToken: () => access, getAuthSessionRevision: () => 1,
@@ -29,7 +47,7 @@ beforeEach(() => {
   refresh.mockImplementation(async () => { access = "rotated"; });
   vi.useFakeTimers();
   vi.setSystemTime(0);
-  vi.stubGlobal("window", { location: { origin: "http://localhost" }, setInterval, clearInterval,
+  vi.stubGlobal("window", { location: { origin: "http://localhost" }, setInterval, clearInterval, setTimeout, clearTimeout,
     addEventListener: vi.fn(), removeEventListener: vi.fn() });
   vi.stubGlobal("navigator", { geolocation: { watchPosition, clearWatch } });
 });
@@ -84,7 +102,7 @@ describe("private tracking", () => {
     callback({ coords: point } as unknown as GeolocationPosition);
     expect(emit).not.toHaveBeenCalledWith("send-location", expect.anything());
   });
-  it("scopes the live point to the requested report and clears on disconnect", () => {
+  it("scopes the live point to the requested report and erases it on connection loss", () => {
     role = "relief";
     const tracking = createTrackingStore("relief");
     tracking.connect();
@@ -104,6 +122,52 @@ describe("private tracking", () => {
     send("receive-location", point);
     expect(tracking.store.getState().point).toEqual(point);
     send("disconnect");
-    expect(tracking.store.getState()).toMatchObject({ status: "closed", point: null, session: null, reports: null });
+    expect(tracking.store.getState()).toMatchObject({ status: "closed", paused: "self", point: null, reports: null });
+  });
+});
+
+describe("two-way sharing and recovery", () => {
+  it("sends the rescuer's position too and repeats it while standing still", () => {
+    start("relief");
+    gps()[0](position);
+    expect(emit).toHaveBeenLastCalledWith("send-location", { id: "a", latitude: 10, longitude: 106, accuracy: 4 });
+    vi.advanceTimersByTime(30_000);
+    expect(sent()).toBe(3);
+  });
+  it("keeps a session through transient GPS errors, ending only when the citizen refuses", () => {
+    const { tracking } = start("citizen");
+    gps()[1]({ code: 3 } as GeolocationPositionError);
+    expect(tracking.store.getState().session?.state).toBe("active");
+    expect(tracking.store.getState().gpsHint).toContain("Đang thử lại");
+    gps()[1]({ code: 1 } as GeolocationPositionError);
+    expect(tracking.store.getState().session).toBeNull();
+    expect(emit).toHaveBeenLastCalledWith("tracking-stop", { id: "a" });
+  });
+  it("never ends the session because the rescuer refused GPS", () => {
+    const { tracking } = start("relief");
+    gps()[1]({ code: 1 } as GeolocationPositionError);
+    expect(tracking.store.getState().session?.state).toBe("active");
+  });
+  it("stops GPS on a drop, reconnects, and restarts only after the server confirms the resume", async () => {
+    const { tracking } = start("citizen");
+    send("disconnect");
+    expect(clearWatch).toHaveBeenCalled();
+    expect(emit).not.toHaveBeenCalledWith("tracking-stop", expect.anything());
+    await vi.advanceTimersByTimeAsync(1000);
+    send("tracking-ready");
+    expect(emit).toHaveBeenLastCalledWith("tracking-resume", { id: "a" });
+    expect(watchPosition).toHaveBeenCalledTimes(1);
+    send("tracking-session", { ...active, expiresAt: 600_000 });
+    expect(watchPosition).toHaveBeenCalledTimes(1);
+    send("tracking-session", { ...active, expiresAt: 600_000, resumed: true });
+    expect(watchPosition).toHaveBeenCalledTimes(2);
+    expect(tracking.store.getState().paused).toBeNull();
+  });
+  it("ends deliberately on logout or page close, leaving nothing to resume", async () => {
+    const { tracking, dispose } = start("citizen");
+    dispose();
+    expect(emit).toHaveBeenLastCalledWith("tracking-stop", { id: "a" });
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(tracking.store.getState()).toMatchObject({ status: "closed", session: null });
   });
 });

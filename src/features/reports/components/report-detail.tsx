@@ -61,6 +61,7 @@ import {
   buildGoogleMapsDirectionsUrl,
   buildGoogleMapsPointUrl,
 } from "@/features/tracking/lib/tracking";
+import { ReportSupportCard } from "@/features/tracking/components/report-support-card";
 
 const CATEGORY_LABELS: Record<string, string> = {
   flood: "Ngập lụt",
@@ -422,6 +423,11 @@ export function ReportDetail({ reportId }: { reportId: string }) {
           </Card>
         )}
       </div>
+
+      {canManage && numericReportId && (
+        <ReportSupportCard key={numericReportId} reportId={numericReportId} admin={role === "admin"}
+          closed={status === "resolved" || status === "rejected"} />
+      )}
 
       <Card>
         <CardHeader>

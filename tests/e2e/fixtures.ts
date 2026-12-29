@@ -33,7 +33,7 @@ export function token(role: Role, lifetime = 3600) {
 }
 type RecordEntry = { method: string; path: string; origin: string; query: string; disposition: string };
 export type Scenario = {
-  role: Role | null; mode: 'data' | 'empty' | 'error' | 'loading'; loginFailure: boolean;
+  role: Role | null; mode: 'data' | 'empty' | 'error' | 'loading'; loginFailure: boolean; loginToken?: string; registrationError?: boolean; refreshStatus?: number; logoutOffline?: boolean;
   requests: RecordEntry[]; unexpected: RecordEntry[]; writes: RecordEntry[]; incidents: RecordEntry[];
   blocked: RecordEntry[]; errors: string[]; release: () => void;
 };
@@ -64,7 +64,25 @@ export const test = base.extend<{ scenario: Scenario; role: Role | null }>({
       if (/^\/incidents(?:\/|$)/.test(path)) {
         state.incidents.push(entry); return fulfill({ message: 'SYNTHETIC: incidents forbidden' }, 501);
       }
-      // Only this explicit, validated auth POST is allowed; never continue a write to any server.
+      // Respond only to explicitly opted-in synthetic auth mutations; never forward them.
+      if (url.origin === API && method === 'POST' && path === '/auth/refresh_token' &&
+          state.refreshStatus && request.postDataJSON()?.refresh === 'SYNTHETIC-refresh') {
+        entry.disposition = 'synthetic-refresh';
+        return state.refreshStatus === 200 ? fulfill({ access_token: token('admin'), refresh_token: 'SYNTHETIC-rotated' })
+          : fulfill({ error: 'SYNTHETIC refresh failed' }, state.refreshStatus);
+      }
+      if (url.origin === API && method === 'POST' && path === '/auth/logout' &&
+          request.postDataJSON()?.refresh === 'SYNTHETIC-rotated' && state.refreshStatus === 200) {
+        entry.disposition = 'synthetic-logout';
+        return state.logoutOffline ? route.abort() : fulfill({ message: 'Refresh token revoked successfully' });
+      }
+      if (url.origin === API && method === 'POST' && path === '/auth/register' && state.registrationError !== undefined) {
+        const body = request.postDataJSON();
+        if (body.username === 'SYNTHETIC-register' && body.role === 'citizen' && body.password === 'SYNTHETIC-only') {
+          entry.disposition = 'synthetic-registration';
+          return fulfill(state.registrationError ? { success: false, message: 'SYNTHETIC duplicate' } : { success: true });
+        }
+      }
       if (url.origin === API && path === '/auth/sign_in' && method === 'POST') {
         const body = request.postDataJSON() as { username?: string; password?: string };
         if (body.username !== 'SYNTHETIC-login' || body.password !== 'SYNTHETIC-not-a-real-password') {
@@ -72,7 +90,7 @@ export const test = base.extend<{ scenario: Scenario; role: Role | null }>({
         }
         entry.disposition = 'synthetic-auth';
         if (state.loginFailure) return fulfill({ message: 'SYNTHETIC invalid credentials' }, 401);
-        return fulfill({ accessToken: token(state.role ?? 'admin') });
+        return fulfill({ accessToken: state.loginToken ?? token(state.role ?? 'admin') });
       }
       if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {
         state.writes.push(entry); return fulfill({ message: 'SYNTHETIC operational write forbidden' }, 501);
@@ -90,6 +108,8 @@ export const test = base.extend<{ scenario: Scenario; role: Role | null }>({
           if (state.mode === 'error') return fulfill({ message: 'SYNTHETIC reports outage' }, 503);
           return fulfill(state.mode === 'empty' ? [] : reports);
         }
+        if (path === '/reports/claims') return fulfill([]);
+        if (path === '/auth/all') return fulfill([]);
         const detail = reports.find(report => path === `/reports/${report.id}`);
         if (detail) return fulfill(detail);
         state.unexpected.push(entry); return fulfill({ message: 'SYNTHETIC unknown API' }, 501);

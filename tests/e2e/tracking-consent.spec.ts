@@ -81,14 +81,16 @@ test.describe('relief', () => {
     send('receive-location', { ...point, id: 'b' });
     await expect(page.getByText('Đang chờ vị trí GPS.')).toBeVisible();
     send('receive-location', point);
-    await expect(page.getByText(/10.000000, 106.000000/)).toBeVisible();
+    await expect(page.getByText(/Người cần hỗ trợ: 10.000000, 106.000000/)).toBeVisible();
     send('tracking-ended', { id: 'a', reason: 'revoked' });
     send('receive-location', point);
     await expect(page.getByText(/đã bị thu hồi/)).toBeVisible();
     await expect(page.getByText(/10.000000/)).toHaveCount(0);
     await disconnect();
     await expect(page.getByRole('button', { name: 'Kết nối lại' })).toBeVisible();
-    expect(count()).toBe(1);
+    // The tab reconnects by itself and reloads the eligible list.
+    await expect.poll(count).toBe(2);
+    await expect(page.getByText('Đã kết nối', { exact: true })).toBeVisible();
   });
 });
 

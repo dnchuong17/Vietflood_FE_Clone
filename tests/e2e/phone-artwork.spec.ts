@@ -19,7 +19,8 @@ test('static phone works with reduced motion and without WebGL', async ({ page }
   await expect(capture).toBeVisible();
   await page.locator('main a[href="/trang-chu"]').first().focus();
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/\/trang-chu$/);
+  // The map needs a session, so a visitor who follows the link is asked to sign in.
+  await expect(page).toHaveURL(/\/dang-nhap$/);
 });
 
 test('phone fits, cycles automatically without controls, and releases on motion change', async ({ page }, info) => {

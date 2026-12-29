@@ -169,6 +169,12 @@ async function startFixture() {
       service = new sessionsModule.TrackingSessionService(repository);
       gateway = new TrackingGateway(jwt, service);
     },
+    // Cut the transport underneath a client, as a lost network would.
+    drop: (name) => {
+      for (const socket of io.of('/tracking').sockets.values())
+        if (jwt.decode(socket.handshake.auth.token).sub === actors[name].id)
+          socket.conn.close();
+    },
     revoke: () => {
       authorized = false;
     },

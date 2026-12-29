@@ -24,6 +24,7 @@ type Harness = {
   ) => Promise<{ ready: boolean; reason?: string; disconnected?: boolean }>;
   reset: () => void;
   revoke: () => void;
+  drop: (name: Actor) => void;
   counts: () => Counts;
   close: () => Promise<void>;
 };
@@ -64,6 +65,8 @@ async function open(
   actor: Actor,
   scheme: 'light' | 'dark',
   viewport: { width: number; height: number },
+  // Playwright's WebSocket proxy drops frames sent while a page unloads.
+  nativeSocket = false,
 ) {
   const identity = server.actor(actor);
   const context = await browser.newContext({
@@ -156,10 +159,12 @@ async function open(
             : [{ code: 79001, name: 'Phường SYNTHETIC', province_code: 79 }],
         ),
       });
+    // Map tiles are decoration; never fetched from the network here.
+    if (url.hostname.endsWith('.tile.openstreetmap.org')) return route.abort();
     blocked.push(req.method() + ' ' + url.origin + url.pathname);
     return route.abort();
   });
-  await context.routeWebSocket('**/*', (ws) => {
+  if (!nativeSocket) await context.routeWebSocket('**/*', (ws) => {
     const url = new URL(ws.url());
     if (url.origin === 'ws://127.0.0.1:4310' && url.pathname === '/socket.io/')
       ws.connectToServer();
@@ -283,6 +288,12 @@ for (const decision of ['direct', 'code', 'reject'] as const) {
     await gps(citizen);
     await point(relief);
     expect(server.counts().relief.delivered).toBe(1);
+    // Both directions: the resident also sees the rescuer approaching.
+    await watchCount(relief, 1);
+    await gps(relief);
+    await expect(citizen.getByText(/Người cứu hộ: 10\.000000, 106\.000000/)).toBeVisible();
+    await expect(citizen.getByLabel('Bản đồ vị trí trực tiếp')).toBeVisible();
+    expect(server.counts().citizen.delivered).toBe(1);
     expect(server.counts().outsider.delivered).toBe(0);
     expect(server.counts().privileged.delivered).toBe(0);
     await expect(outsider.getByText(/10\.000000/)).toHaveCount(0);
@@ -346,7 +357,7 @@ for (const ending of ['revoked', 'disconnect', 'denied-gps'] as const) {
     const scheme = colorScheme === 'dark' ? 'dark' : 'light',
       vp = viewport ?? { width: 1440, height: 1000 };
     const citizen = await open(browser, 'citizen', scheme, vp),
-      relief = await open(browser, 'relief', scheme, vp);
+      relief = await open(browser, 'relief', scheme, vp, ending === 'disconnect');
     if (ending === 'denied-gps')
       await citizen.evaluate(() => {
         document.body.dataset.deny = 'yes';
@@ -376,7 +387,7 @@ for (const ending of ['revoked', 'disconnect', 'denied-gps'] as const) {
       await relief.goto('about:blank');
       await expect(
         citizen.getByText(
-          /^(Đã dừng chia sẻ\.|Phiên kết thúc do mất kết nối\.)$/,
+          /^Đã dừng chia sẻ\.$/,
         ),
       ).toBeVisible();
       await watchCount(citizen, 0);
@@ -385,6 +396,42 @@ for (const ending of ['revoked', 'disconnect', 'denied-gps'] as const) {
     expect(server.counts().relief.delivered).toBe(1);
   });
 }
+test('a request reaches any page, and an approved session survives a network drop', async ({
+  browser,
+  colorScheme,
+  viewport,
+}, info) => {
+  const scheme = colorScheme === 'dark' ? 'dark' : 'light',
+    vp = viewport ?? { width: 1440, height: 1000 };
+  const citizen = await open(browser, 'citizen', scheme, vp),
+    relief = await open(browser, 'relief', scheme, vp);
+  await citizen.goto(APP + '/huong-dan');
+  await relief.getByRole('button', { name: `Gửi yêu cầu cho báo cáo #${server.reportId}`, exact: true }).click();
+  const dialog = citizen.getByRole('dialog');
+  await expect(dialog).toContainText('SYNTHETIC Cứu hộ An');
+  await watchCount(citizen, 0);
+  await capture(citizen, info.project.name, 'request-on-another-page');
+  await dialog.getByRole('button', { name: 'Chia sẻ ngay', exact: true }).click();
+  await expect(citizen.getByRole('complementary', { name: 'Phiên vị trí đang mở' })).toContainText('Đang chia sẻ vị trí');
+  await watchCount(citizen, 1);
+  await gps(citizen);
+  await point(relief);
+
+  server.drop('citizen');
+  // The tab reconnects and resumes the same approved session without asking again.
+  await expect.poll(async () => {
+    await gps(citizen);
+    return server.counts().relief.delivered;
+  }).toBeGreaterThan(1);
+  await expect(citizen.getByRole('dialog')).toHaveCount(0);
+  await citizen.getByRole('complementary', { name: 'Phiên vị trí đang mở' })
+    .getByRole('button', { name: 'Dừng', exact: true }).click();
+  await watchCount(citizen, 0);
+  await expect(relief.getByText('Đã dừng chia sẻ.', { exact: true })).toBeVisible();
+  await watchCount(relief, 0);
+  expect(server.counts().outsider.delivered).toBe(0);
+});
+
 test('gateway rejects privileged role and an unassigned request over the real wire', async () => {
   expect(await server.probe('privileged')).toMatchObject({
     ready: false,
