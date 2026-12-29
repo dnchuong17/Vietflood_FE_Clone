@@ -73,10 +73,18 @@ async function requestJson<T>(path: string, fallback: string): Promise<T> {
   return response.json() as Promise<T>;
 }
 
+async function requestHistory<T extends ChatPage<unknown>>(path: string, fallback: string): Promise<T> {
+  const page = await requestJson<T>(path, fallback);
+  if (!Array.isArray(page?.items) || page.items.some(item => !item || typeof item !== "object")) {
+    throw new Error(fallback);
+  }
+  return page;
+}
+
 export async function getChatSessions(cursor?: string): Promise<ChatPage<ChatSession>> {
   const params = new URLSearchParams({ limit: "20" });
   if (cursor) params.set("cursor", cursor);
-  return requestJson(`/chat/sessions?${params.toString()}`, "Không tải được lịch sử hội thoại.");
+  return requestHistory<ChatPage<ChatSession>>(`/chat/sessions?${params.toString()}`, "Không tải được lịch sử hội thoại.");
 }
 
 export async function getChatMessages(
@@ -85,7 +93,7 @@ export async function getChatMessages(
 ): Promise<ChatMessagesPage> {
   const params = new URLSearchParams({ limit: "20" });
   if (cursor) params.set("cursor", cursor);
-  return requestJson(
+  return requestHistory<ChatMessagesPage>(
     `/chat/sessions/${encodeURIComponent(sessionId)}/messages?${params.toString()}`,
     "Không tải được tin nhắn.",
   );

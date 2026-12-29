@@ -4,6 +4,7 @@ import type {
   SignInPayload,
   SignInResponse,
 } from "@/features/auth/types/auth";
+import { getAuthIdentity } from "../lib/auth-storage";
 import { normalizeRole } from "@/features/auth/lib/roles";
 import { apiUrl } from "@/lib/api-config";
 import { getResponseErrorStatus, responseError } from "../lib/response-error";
@@ -123,7 +124,7 @@ export async function signIn(payload: SignInPayload): Promise<SignInResponse> {
 
   const data: unknown = await response.json().catch(() => null);
 
-  if (!response.ok) {
+  if (!response.ok || getResponseErrorStatus(data)) {
     throw new Error(extractErrorMessage(data, "Đăng nhập thất bại."));
   }
 
@@ -135,7 +136,7 @@ export async function signIn(payload: SignInPayload): Promise<SignInResponse> {
   const profile = await getProfile(tokens.accessToken);
   const role = normalizeRole(profile?.role);
 
-  if (!role) {
+  if (!role || getAuthIdentity(tokens.accessToken)?.role !== role) {
     throw new Error("Tài khoản này không dùng vai trò VietFlood được hỗ trợ.");
   }
 
@@ -154,8 +155,23 @@ export async function register(payload: RegisterPayload): Promise<void> {
 
   const data: unknown = await response.json().catch(() => null);
 
-  if (!response.ok) {
+  if (!response.ok || getResponseErrorStatus(data)) {
     throw new Error(extractErrorMessage(data, "Đăng ký thất bại."));
+  }
+}
+
+export async function revokeSession(refresh: string): Promise<void> {
+  const response = await fetch(apiUrl("/auth/logout"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "omit",
+    body: JSON.stringify({ refresh }),
+    keepalive: true,
+    signal: AbortSignal.timeout(7000),
+  });
+  const data: unknown = await response.json().catch(() => null);
+  if (!response.ok || getResponseErrorStatus(data) || (response.status !== 204 && !data)) {
+    throw new Error("Không thể xác nhận đăng xuất trên máy chủ.");
   }
 }
 
@@ -169,13 +185,14 @@ export async function refreshAccessToken(
       "Content-Type": "application/json",
     },
     body: JSON.stringify({ refresh: refreshToken }),
+    signal: AbortSignal.timeout(7000),
   });
 
   const data: unknown = await response.json().catch(() => null);
 
   const errorStatus = getResponseErrorStatus(data);
   if (!response.ok || errorStatus) {
-    throw responseError(data, errorStatus ?? response.status, "Không thể làm mới phiên đăng nhập.");
+    throw responseError(data, response.ok ? errorStatus ?? response.status : response.status, "Không thể làm mới phiên đăng nhập.");
   }
 
   return normalizeTokens(data);

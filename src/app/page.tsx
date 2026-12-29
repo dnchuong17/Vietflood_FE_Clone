@@ -2,7 +2,7 @@ import Image from "next/image";
 import { PhoneArtwork } from "@/components/motion/phone-artwork";
 import Link from "next/link";
 import {
-  ArrowRightIcon, BellAlertIcon, ClipboardDocumentListIcon,
+  ArrowRightIcon, BellAlertIcon, BookOpenIcon, ClipboardDocumentListIcon,
   MapPinIcon, ShieldCheckIcon, SignalIcon, UsersIcon,
 } from "@heroicons/react/24/solid";
 import { Button } from "@/components/ui/button";
@@ -58,8 +58,8 @@ export default function LandingPage() {
             <h1 className="text-[clamp(1.7rem,8.5vw,3.25rem)] leading-[1.2] font-bold tracking-tight min-[640px]:landscape:text-[clamp(1.55rem,3.45vw,3.25rem)] lg:text-[clamp(2rem,3.7vw,3.5rem)]">
               Theo dõi ngập lụt.<br /><span className="text-primary">Cùng nhau an toàn.</span>
             </h1>
-            <p className="mt-3 [@media(max-height:620px)]:mt-1 max-w-lg text-pretty text-base leading-6 sm:text-lg sm:leading-7 lg:text-xl lg:leading-8 [@media(max-height:520px)]:text-sm! [@media(max-height:520px)]:leading-5! text-muted-foreground">Xem bản đồ mưa gió trước khi đi. Khi đã ở nơi an toàn, gửi ảnh và vị trí ngập để đội ứng cứu biết nơi cần hỗ trợ.</p>
-            <div className="mt-5 [@media(max-height:620px)]:mt-2 flex flex-wrap items-center gap-2 [@media(max-height:520px)]:[&_a]:px-2! [@media(max-height:520px)]:[&_a]:text-sm! [@media(max-height:520px)]:[&_svg]:hidden">
+            <p className="mt-3 [@media(max-height:620px)]:mt-1 max-w-lg text-pretty text-base leading-6 sm:text-lg sm:leading-7 lg:text-xl lg:leading-8 [@media(max-height:520px)]:text-sm! [@media(max-height:520px)]:leading-5! text-muted-foreground">Xem mưa gió trước khi đi. Khi ở nơi an toàn, gửi ảnh và vị trí ngập cho đội ứng cứu.</p>
+            <div className="mt-5 [@media(max-height:620px)]:mt-2 flex flex-wrap items-center gap-2 [&_a]:max-w-full [&_a]:whitespace-normal [@media(max-height:520px)]:[&_svg]:hidden">
               <Button asChild size="lg">
                 <Link href="/trang-chu"><MapPinIcon aria-hidden="true" />Mở bản đồ hiện trường<ArrowRightIcon aria-hidden="true" /></Link>
               </Button>
@@ -74,7 +74,6 @@ export default function LandingPage() {
           </div>
           <div className="col-span-full border-t border-white/15 bg-card text-foreground">
             <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-5 text-base sm:px-8">
-              <span className="font-semibold text-primary">Luồng phối hợp</span>
               <strong>Ghi nhận → Xác minh → Hỗ trợ</strong>
               <div className="hidden min-w-20 flex-1 rounded-full bg-white/15 lg:block"><LandingProgressBar width="100%" className="bg-[var(--leaf)]" /></div>
               <p className="leading-6 text-muted-foreground">Ảnh ứng dụng sử dụng dữ liệu minh họa, không phải dữ liệu trực tiếp.</p>
@@ -107,7 +106,7 @@ export default function LandingPage() {
         </section>
         <section id="roles" className="scroll-mt-16 border-y border-border bg-card">
           <div className="mx-auto grid max-w-7xl gap-8 px-4 py-14 sm:px-6 lg:grid-cols-[.75fr_1.25fr] lg:gap-16 lg:py-20">
-            <LandingReveal><p className="text-base font-bold uppercase tracking-wide text-primary">Cùng một mục tiêu</p><h2 className="mt-3 text-3xl font-bold leading-tight sm:text-4xl">Mỗi vai trò.<br />Một phần của ứng cứu.</h2><p className="mt-4 text-lg leading-7 text-muted-foreground">Công cụ phù hợp với nhiệm vụ, quyền truy cập phù hợp với trách nhiệm. Người dân, đội ứng cứu và quản trị viên cùng phối hợp trên VietFlood.</p></LandingReveal>
+            <LandingReveal><p className="text-base font-bold uppercase tracking-wide text-primary">Cùng một mục tiêu</p><h2 className="mt-3 text-3xl font-bold leading-tight sm:text-4xl">Mỗi vai trò.<br />Một phần của ứng cứu.</h2><p className="mt-4 text-lg leading-7 text-muted-foreground">Mỗi tài khoản hiển thị công cụ phù hợp với nhiệm vụ.</p></LandingReveal>
             <LandingStagger className="space-y-3">{roles.map(({ title, icon: Icon, number, description }) => <LandingMotionItem key={title}><div className="flex gap-4 rounded-xl border border-border bg-background/60 p-5"><span className="grid size-11 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><Icon className="size-6" aria-hidden="true" /></span><div className="min-w-0"><h3 className="font-bold"><span className="mr-2 text-xs text-primary">{number}</span>{title}</h3><p className="mt-1.5 text-base leading-6 text-muted-foreground">{description}</p></div></div></LandingMotionItem>)}</LandingStagger>
           </div>
         </section>
@@ -117,7 +116,7 @@ export default function LandingPage() {
           <LandingReveal className="mt-12 flex flex-wrap items-center justify-between gap-6 rounded-2xl bg-card border border-border p-6 text-foreground sm:p-8"><div><h2 className="text-2xl font-bold">Sẵn sàng khi cộng đồng cần.</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">Bắt đầu bằng một thông tin chính xác, từ một vị trí an toàn.</p></div><div className="flex min-w-0 flex-wrap gap-3"><LandingAuthActions placement="workflow" /></div></LandingReveal>
         </section>
       </main>
-      <footer className="border-t border-border bg-card"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-6 px-4 py-7 text-xs text-muted-foreground sm:px-6"><div><p className="text-sm font-bold text-foreground">VietFlood</p><p className="mt-1.5">Kết nối thông tin. Phối hợp ứng cứu. Vì cộng đồng.</p></div><nav className="flex flex-wrap gap-4 [&_a]:inline-flex [&_a]:min-h-8 [&_a]:items-center" aria-label="Liên kết cuối trang"><Link href="/trang-chu" className="hover:text-primary">Bản đồ</Link><Link href="/bao-cao" className="hover:text-primary">Báo cáo</Link><Link href="/huong-dan" className="hover:text-primary">Hướng dẫn</Link></nav></div></footer>
+      <footer className="border-t border-border bg-card"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-6 px-4 py-7 text-xs text-muted-foreground sm:px-6"><div><p className="text-sm font-bold text-foreground">VietFlood</p><p className="mt-1.5">Kết nối thông tin. Phối hợp ứng cứu. Vì cộng đồng.</p></div><nav className="flex flex-wrap gap-x-4 gap-y-1 [&_a]:gap-1.5 [&_svg]:size-4 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:min-w-11 [&_a]:items-center" aria-label="Liên kết cuối trang"><Link href="/trang-chu" prefetch={false} className="hover:text-primary"><MapPinIcon aria-hidden="true" />Bản đồ</Link><Link href="/bao-cao" prefetch={false} className="hover:text-primary"><ClipboardDocumentListIcon aria-hidden="true" />Báo cáo</Link><Link href="/huong-dan" prefetch={false} className="hover:text-primary"><BookOpenIcon aria-hidden="true" />Hướng dẫn</Link></nav></div></footer>
     </div>
   );
 }

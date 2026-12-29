@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -49,8 +49,14 @@ export function LoginForm() {
   const resetLoginForm = useAuthFormStore((state) => state.resetLoginForm);
   const [showPassword, setShowPassword] = useState(false);
 
+  const pending = useRef(false);
+  useEffect(() => () => {
+    pending.current = false;
+    resetLoginForm();
+  }, [resetLoginForm]);
+
   async function handleSubmit() {
-    if (isSubmitting) return;
+    if (isSubmitting || pending.current) return;
 
     if (!login.loginName.trim() || !login.secret.trim()) {
       showAlert({
@@ -62,15 +68,18 @@ export function LoginForm() {
     }
 
     try {
+      pending.current = true;
       setIsSubmitting(true);
       const tokens = await signIn({
         username: login.loginName.trim(),
         password: login.secret,
       });
+      if (!pending.current) return;
 
+      const role = normalizeRole(getAuthIdentity(tokens.accessToken)?.role);
+      if (!role) throw new Error("Phiên đăng nhập không hợp lệ. Vui lòng thử lại.");
       persistAuthTokens(tokens);
       resetLoginForm();
-      const role = normalizeRole(getAuthIdentity()?.role) ?? "citizen";
 
       showAlert({
         title: "Đã đăng nhập",
@@ -78,8 +87,8 @@ export function LoginForm() {
         variant: "success",
       });
       router.replace(getDefaultRouteForRole(role));
-      router.refresh();
     } catch (error) {
+      if (!pending.current) return;
       showAlert({
         title: "Đăng nhập thất bại",
         description:
@@ -89,7 +98,8 @@ export function LoginForm() {
         variant: "error",
       });
     } finally {
-      setIsSubmitting(false);
+      if (pending.current) setIsSubmitting(false);
+      pending.current = false;
     }
   }
 

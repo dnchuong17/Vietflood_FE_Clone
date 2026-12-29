@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -44,10 +44,17 @@ export function RegisterForm() {
   const resetRegisterForm = useAuthFormStore((state) => state.resetRegisterForm);
   const [showPassword, setShowPassword] = useState(false);
 
+  const pending = useRef(false);
+  useEffect(() => () => {
+    pending.current = false;
+    resetRegisterForm();
+  }, [resetRegisterForm]);
+
   async function handleSubmit() {
-    if (isSubmitting) return;
+    if (isSubmitting || pending.current) return;
 
     try {
+      pending.current = true;
       setIsSubmitting(true);
       await register({
         ...form,
@@ -62,6 +69,7 @@ export function RegisterForm() {
         ward: form.ward.trim(),
         address_line: form.address_line.trim(),
       });
+      if (!pending.current) return;
 
       resetRegisterForm();
       showAlert({
@@ -71,6 +79,7 @@ export function RegisterForm() {
       });
       router.replace("/dang-nhap");
     } catch (error) {
+      if (!pending.current) return;
       showAlert({
         title: "Đăng ký thất bại",
         description:
@@ -80,7 +89,8 @@ export function RegisterForm() {
         variant: "error",
       });
     } finally {
-      setIsSubmitting(false);
+      if (pending.current) setIsSubmitting(false);
+      pending.current = false;
     }
   }
 

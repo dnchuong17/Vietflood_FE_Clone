@@ -2,6 +2,23 @@ import { test, expect } from './fixtures';
 type AxeStatic = typeof import('axe-core');
 import { writeFile } from 'node:fs/promises';
 
+test.describe('Narrow staff navigation', () => {
+  test.use({ role: 'admin' });
+  test('quick actions fit on one row and remain named at 320px', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('/cuu-tro');
+    const actions = page.getByRole('navigation', { name: 'Thao tác nhanh' });
+    const map = actions.getByRole('link', { name: 'Bản đồ hiện trường' });
+    const guide = actions.getByRole('link', { name: 'Hướng dẫn' });
+    await expect(map).toBeVisible();
+    await expect(guide).toBeVisible();
+    expect((await map.boundingBox())!.y).toEqual((await guide.boundingBox())!.y);
+    for (const link of await page.locator('.workspace-header nav a, nav.fixed a').all()) {
+      expect(await link.evaluate(el => el.scrollWidth <= el.clientWidth + 1 && el.getBoundingClientRect().right <= innerWidth)).toBe(true);
+    }
+  });
+});
+
 for (const role of [null, 'relief', 'admin'] as const) {
   test.describe(`UI benchmark: ${role ?? 'public'}`, () => {
     test.use({ role });

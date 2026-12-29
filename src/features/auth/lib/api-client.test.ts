@@ -1,10 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { apiRequest, parseJsonResponse } from "./api-client";
+import { apiRequest, logoutSession, parseJsonResponse } from "./api-client";
 import { ApiResponseError } from "./response-error";
 
 const session = vi.hoisted(() => ({ access: "old-access" as string | null, refresh: "old-refresh" as string | null, revision: 0, expiring: true }));
 vi.mock("./auth-storage", () => ({
   getAccessToken: () => session.access,
+  getAuthIdentity: (token: string | null) => token ? {
+    username: token === "another-account" ? "other" : "original", role: "admin",
+  } : null,
   getRefreshToken: () => session.refresh,
   getAuthSessionRevision: () => session.revision,
   isAccessTokenExpiringSoon: () => session.expiring,
@@ -38,6 +41,22 @@ describe("refresh session safety", () => {
     expect(session.access).toBeNull();
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
+  it("revokes a pending rotation without restoring the signed-out account", async () => {
+    let finish!: (value: Response) => void;
+    const fetcher = vi.fn().mockImplementationOnce(() => new Promise<Response>(resolve => { finish = resolve; }))
+      .mockResolvedValueOnce(json({ message: "revoked" }));
+    vi.stubGlobal("fetch", fetcher);
+    const request = apiRequest("https://fixture.test/reports");
+    const logout = logoutSession();
+    expect(session.access).toBeNull();
+    finish(json({ access_token: "renewed", refresh_token: "rotated" }));
+    await expect(request).rejects.toThrow("Phiên đăng nhập đã thay đổi");
+    await logout;
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(fetcher.mock.calls[1][0]).toMatch(/auth\/logout$/);
+    expect(JSON.parse(fetcher.mock.calls[1][1].body)).toEqual({ refresh: "rotated" });
+    expect(session.refresh).toBeNull();
+  });
   it("does not resurrect tokens after logout while refresh is pending", async () => {
     let finish!: (value: Response) => void;
     const fetcher = vi.fn().mockImplementation(() => new Promise<Response>((resolve) => { finish = resolve; }));
@@ -57,6 +76,31 @@ describe("refresh session safety", () => {
     finish(json({ message: "old session rejected" }, 401));
     await expect(request).rejects.toThrow("Phiên đăng nhập đã thay đổi");
     expect(session.access).toBe("new-user-access"); expect(session.refresh).toBe("new-user-refresh");
+  });
+  it("never replays a delayed 401 with another tab's login", async () => {
+    session.expiring = false;
+    vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => {
+      session.access = "another-account";
+      return json({}, 401);
+    }));
+    expect((await apiRequest("https://fixture.test/reports")).status).toBe(401);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(session.access).toBe("another-account");
+  });
+  it("clears a rejected access-only session without retrying", async () => {
+    session.refresh = null;
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json({}, 401)));
+    expect((await apiRequest("https://fixture.test/reports")).status).toBe(401);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(session.access).toBeNull();
+  });
+  it("ends the session if a renewed token is rejected too", async () => {
+    session.expiring = false;
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(json({}, 401))
+      .mockResolvedValueOnce(json({ accessToken: "renewed" })).mockResolvedValueOnce(json({}, 401)));
+    expect((await apiRequest("https://fixture.test/reports")).status).toBe(401);
+    expect(fetch).toHaveBeenCalledTimes(3);
+    expect(session.access).toBeNull();
   });
   it("deduplicates concurrent refresh and retries with the renewed token", async () => {
     vi.stubGlobal("fetch", vi.fn().mockImplementation(async (url: string) => url.includes("refresh_token") ? json({ accessToken: "renewed", refresh_token: "rotated" }) : json([])));

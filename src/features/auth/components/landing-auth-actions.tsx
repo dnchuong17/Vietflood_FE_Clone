@@ -91,8 +91,7 @@ export function LandingAuthActions({ placement }: LandingAuthActionsProps) {
       <Button asChild size="lg" variant="outline">
         <Link href="/dang-nhap">
           <ArrowRightEndOnRectangleIcon data-icon="inline-start" aria-hidden="true" />
-          Đăng nhập
-          <ArrowRightIcon data-icon="inline-end" aria-hidden="true" />
+          Đăng nhập để xem bản đồ
         </Link>
       </Button>
     );

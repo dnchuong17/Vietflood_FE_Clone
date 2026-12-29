@@ -238,7 +238,11 @@ export function ChatWorkspace() {
       prependScrollRef.current = null;
       return;
     }
-    if (shouldFollowRef.current) list.scrollTop = list.scrollHeight;
+    if (messages.length === 0) {
+      list.scrollTop = 0;
+    } else if (shouldFollowRef.current) {
+      list.scrollTop = list.scrollHeight;
+    }
   }, [messages, isSending]);
 
   useEffect(() => () => {

@@ -41,7 +41,7 @@ function getCookie(name: string): string | null {
   for (const cookie of cookies) {
     const trimmed = cookie.trim();
     if (trimmed.startsWith(encodedName)) {
-      return decodeURIComponent(trimmed.slice(encodedName.length));
+      try { return decodeURIComponent(trimmed.slice(encodedName.length)); } catch { return null; }
     }
   }
 
@@ -80,8 +80,10 @@ export function persistAuthTokens(tokens: SignInResponse): void {
       tokens.refresh_token,
       REFRESH_TOKEN_COOKIE_MAX_AGE_SECONDS,
     );
-    window.localStorage.removeItem(REFRESH_TOKEN_KEY);
+  } else {
+    clearCookie(REFRESH_TOKEN_KEY);
   }
+  window.localStorage.removeItem(REFRESH_TOKEN_KEY);
 
   refreshAuthStoreFromStorage();
   emitAuthChange();
@@ -97,8 +99,6 @@ export function clearAuthTokens(): void {
   clearCookie(REFRESH_TOKEN_KEY);
   window.localStorage.removeItem(ACCESS_TOKEN_KEY);
   window.localStorage.removeItem(REFRESH_TOKEN_KEY);
-  // Remove legacy refresh token storage if it exists from older builds.
-  window.localStorage.removeItem("vietflood_refresh_token");
   refreshAuthStoreFromStorage();
   emitAuthChange();
 }
@@ -160,7 +160,8 @@ function decodeTokenPayload(token: string): TokenPayload | null {
       Math.ceil(normalizedBase64.length / 4) * 4,
       "=",
     );
-    const decoded = atob(paddedBase64);
+    const bytes = Uint8Array.from(atob(paddedBase64), char => char.charCodeAt(0));
+    const decoded = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
     const payload = JSON.parse(decoded) as TokenPayload;
 
     return payload;
@@ -177,9 +178,14 @@ function createInitials(displayName: string): string {
   return `${first}${second}`.toUpperCase();
 }
 
-export function getAuthIdentity(): AuthIdentity | null {
-  const token = getAccessToken();
-  if (!token) {
+export function accessExpiry(token = getAccessToken()): number | null {
+  const exp = token ? decodeTokenPayload(token)?.exp : undefined;
+  if (exp === undefined) return null;
+  return typeof exp === "number" && Number.isFinite(exp) ? exp * 1000 : 0;
+}
+
+export function getAuthIdentity(token = getAccessToken()): AuthIdentity | null {
+  if (!token || (accessExpiry(token) ?? Infinity) <= Date.now()) {
     cachedIdentityToken = null;
     cachedIdentity = null;
     return null;
@@ -190,7 +196,8 @@ export function getAuthIdentity(): AuthIdentity | null {
   }
 
   const payload = decodeTokenPayload(token);
-  if (!payload?.username) {
+  const role = normalizeRole(payload?.role);
+  if (!role || typeof payload?.username !== "string" || !payload.username.trim()) {
     cachedIdentityToken = token;
     cachedIdentity = null;
     return null;
@@ -205,7 +212,7 @@ export function getAuthIdentity(): AuthIdentity | null {
     username: payload.username,
     displayName,
     initials: createInitials(displayName),
-    role: normalizeRole(payload.role) ?? undefined,
+    role,
   };
 
   return cachedIdentity;
@@ -215,35 +222,10 @@ export function getAuthIdentity(): AuthIdentity | null {
  * Check if the access token has already expired
  */
 export function isAccessTokenExpired(): boolean {
-  const token = getAccessToken();
-  if (!token) {
-    return true;
-  }
-
-  const payload = decodeTokenPayload(token);
-  if (!payload?.exp) {
-    return false; // Can't determine, assume valid
-  }
-
-  const now = Math.floor(Date.now() / 1000);
-  return payload.exp <= now;
+  return isAccessTokenExpiringSoon(0);
 }
 
-/**
- * Check if the access token is expiring soon (within 60 seconds)
- * Returns true if expired or expiring within 60 seconds
- */
-export function isAccessTokenExpiringSoon(bufferSeconds: number = 60): boolean {
+export function isAccessTokenExpiringSoon(bufferSeconds = 60): boolean {
   const token = getAccessToken();
-  if (!token) {
-    return true;
-  }
-
-  const payload = decodeTokenPayload(token);
-  if (!payload?.exp) {
-    return false; // Can't determine, assume valid
-  }
-
-  const now = Math.floor(Date.now() / 1000);
-  return payload.exp <= now + bufferSeconds;
+  return !token || (accessExpiry(token) ?? Infinity) <= Date.now() + bufferSeconds * 1000;
 }

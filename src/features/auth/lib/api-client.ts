@@ -5,6 +5,7 @@
 
 import {
   getAccessToken,
+  getAuthIdentity,
   getRefreshToken,
   updateAccessToken,
   updateRefreshToken,
@@ -12,7 +13,7 @@ import {
   isAccessTokenExpiringSoon,
   getAuthSessionRevision,
 } from "./auth-storage";
-import { refreshAccessToken } from "../api/sign-in";
+import { refreshAccessToken, revokeSession } from "../api/sign-in";
 import { apiUrl } from "@/lib/api-config";
 import { ApiResponseError, getResponseErrorStatus, responseError } from "./response-error";
 
@@ -22,6 +23,18 @@ type RequestOptions = RequestInit & {
 
 let refreshPromise: Promise<void> | null = null;
 let refreshRevision = -1;
+let rotation: ReturnType<typeof refreshAccessToken> | null = null;
+
+export async function logoutSession(): Promise<void> {
+  const refresh = getRefreshToken();
+  const pending = refreshRevision === getAuthSessionRevision() ? rotation : null;
+  // Invalidate local state before awaiting I/O. If the server is already
+  // rotating this session, revoke its successor without storing it again.
+  clearAuthTokens();
+  if (!refresh) return;
+  const renewed = await pending?.catch(() => null);
+  await revokeSession(renewed?.refresh_token ?? refresh);
+}
 
 /**
  * Refresh access token and update storage
@@ -37,8 +50,13 @@ async function doRefreshToken(): Promise<void> {
   }
 
   try {
-    const response = await refreshAccessToken(refreshToken);
+    rotation = refreshAccessToken(refreshToken);
+    const response = await rotation;
     if (!isCurrentSession()) throw new Error("Phiên đăng nhập đã thay đổi.");
+    if (!getAuthIdentity(response.accessToken)) {
+      clearAuthTokens();
+      throw new Error("Phiên đăng nhập không hợp lệ.");
+    }
     updateAccessToken(response.accessToken);
 
     if (response.refresh_token) {
@@ -61,7 +79,7 @@ export async function ensureFreshAccessToken(
   }
 
   const accessToken = getAccessToken();
-  if (!accessToken && !forceRefresh) {
+  if ((!accessToken || !getRefreshToken()) && !forceRefresh) {
     return;
   }
 
@@ -76,7 +94,10 @@ export async function ensureFreshAccessToken(
   try {
     await pending;
   } finally {
-    if (refreshPromise === pending) refreshPromise = null;
+    if (refreshPromise === pending) {
+      refreshPromise = null;
+      rotation = null;
+    }
   }
 }
 
@@ -119,21 +140,38 @@ export async function apiRequest(
   if (response.status === 401 && !skipAuthRefresh) {
     try {
       if (getAuthSessionRevision() !== requestRevision) return response;
-      await ensureFreshAccessToken(true);
+      // A different tab can replace credentials without changing this tab's revision.
+      // Never replay the original request under a different account.
+      const activeToken = getAccessToken();
+      const original = getAuthIdentity(currentAccessToken);
+      if (!currentAccessToken || !activeToken) return response;
+      if (activeToken !== currentAccessToken) {
+        const active = getAuthIdentity(activeToken);
+        if (!original || !active || active.username !== original.username || active.role !== original.role) return response;
+      } else {
+        if (!getRefreshToken()) {
+          clearAuthTokens();
+          return response;
+        }
+        await ensureFreshAccessToken(true);
+      }
       if (getAuthSessionRevision() !== requestRevision) return response;
 
       // Retry the original request with new token
       const newAccessToken = getAccessToken();
       const retryHeaders = new Headers(fetchOptions.headers || {});
 
-      if (newAccessToken) {
-        retryHeaders.set("Authorization", `Bearer ${newAccessToken}`);
-      }
+      if (!newAccessToken) return response;
+      retryHeaders.set("Authorization", `Bearer ${newAccessToken}`);
 
-      return fetch(url, {
+      const retry = await fetch(url, {
         ...fetchOptions,
         headers: retryHeaders,
       });
+      if (retry.status === 401 && getAuthSessionRevision() === requestRevision && getAccessToken() === newAccessToken) {
+        clearAuthTokens();
+      }
+      return retry;
     } catch (error) {
       console.error("Token refresh failed", error);
       // Return original 401 response

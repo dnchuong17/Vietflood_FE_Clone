@@ -65,12 +65,12 @@ export function AppShell({ children, allowedRoles, title }: AppShellProps) {
       return;
     }
 
-    if (!identity) {
+    if (!identity || !role) {
       router.replace("/dang-nhap");
       return;
     }
 
-    if (role && allowedRoles && !allowedRoles.includes(role)) {
+    if (allowedRoles && !allowedRoles.includes(role)) {
       router.replace(getDefaultRouteForRole(role));
     }
   }, [allowedRoles, hasRestoredIdentity, identity, role, router]);
@@ -110,11 +110,13 @@ export function AppShell({ children, allowedRoles, title }: AppShellProps) {
                 {!isMap && <p className={`workspace-description mt-1! ${pathname === "/theo-doi" ? "" : "hidden lg:block"}`}>{context.description}</p>}
               </div>
             </div>
-            <nav className="flex max-w-full flex-wrap items-center gap-2" aria-label="Thao tác nhanh">
-              {!isMap ? <Button asChild variant="outline" size="sm"><Link href="/trang-chu">Bản đồ hiện trường</Link></Button> : null}
-              <Button asChild variant="outline" size="sm"><Link href="/huong-dan">Hướng dẫn</Link></Button>
+            <nav className="flex max-w-full flex-wrap items-center gap-2 max-sm:w-full max-sm:[&_a]:flex-auto max-sm:[&_a]:px-2!" aria-label="Thao tác nhanh">
+              {!isMap ? <Button asChild variant="outline" size="sm"><Link href="/trang-chu" prefetch={false}><MapIcon aria-hidden="true" /><span>Bản đồ<span className="max-sm:sr-only"> hiện trường</span></span></Link></Button> : null}
+              {pathname !== "/huong-dan" ? (
+                <Button asChild variant="outline" size="sm"><Link href="/huong-dan" prefetch={false}><BookOpenIcon aria-hidden="true" />Hướng dẫn</Link></Button>
+              ) : null}
               {role === "citizen" && !isMap && !pathname.startsWith("/bao-cao") ? (
-                <Button asChild size="sm"><Link href="/bao-cao">Báo cáo sự cố</Link></Button>
+                <Button asChild size="sm"><Link href="/bao-cao" prefetch={false}><DocumentTextIcon aria-hidden="true" />Báo cáo sự cố</Link></Button>
               ) : null}
             </nav>
           </div>

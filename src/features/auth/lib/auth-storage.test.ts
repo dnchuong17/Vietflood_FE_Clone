@@ -4,6 +4,7 @@ import { resetAuthStore, useAuthStore } from "../store/auth-store";
 import {
   clearAuthTokens,
   getRefreshToken,
+  getAuthIdentity,
   persistAuthTokens,
 } from "./auth-storage";
 
@@ -69,6 +70,22 @@ describe("auth token storage", () => {
     vi.restoreAllMocks();
     Reflect.deleteProperty(globalThis, "document");
     Reflect.deleteProperty(globalThis, "window");
+  });
+
+  it("decodes Vietnamese names and expires a cached identity", () => {
+    const now = Math.floor(Date.now() / 1000);
+    const token = createJwt({ username: "an", role: "citizen", first_name: "Ánh", last_name: "Đỗ", exp: now + 10 });
+    expect(getAuthIdentity(token)).toMatchObject({ displayName: "Ánh Đỗ", initials: "ÁĐ" });
+    vi.spyOn(Date, "now").mockReturnValue((now + 10) * 1000);
+    expect(getAuthIdentity(token)).toBeNull();
+  });
+
+  it("rejects unusable identities and removes a previous account's refresh cookie", () => {
+    expect(getAuthIdentity(createJwt({ username: "user", role: "unknown" }))).toBeNull();
+    expect(getAuthIdentity(createJwt({ username: 9, role: "admin" }))).toBeNull();
+    persistAuthTokens({ accessToken: createJwt({ username: "old", role: "admin" }), refresh_token: "old" });
+    persistAuthTokens({ accessToken: createJwt({ username: "new", role: "citizen" }) });
+    expect(getRefreshToken()).toBeNull();
   });
 
   it("stores refresh tokens in cookies instead of localStorage", () => {

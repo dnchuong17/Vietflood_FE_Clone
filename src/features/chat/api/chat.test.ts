@@ -81,6 +81,16 @@ describe("chat API contract", () => {
     );
   });
 
+  it("rejects malformed history before it can replace visible sessions or messages", async () => {
+    const { getChatSessions, getChatMessages } = await import("./chat");
+    apiRequest.mockResolvedValueOnce(Response.json([]))
+      .mockResolvedValueOnce(Response.json({ items: [null] }))
+      .mockResolvedValueOnce(Response.json({ items: [], nextCursor: null }));
+    await expect(getChatSessions()).rejects.toThrow("Không tải được lịch sử hội thoại.");
+    await expect(getChatMessages("session-1")).rejects.toThrow("Không tải được tin nhắn.");
+    await expect(getChatSessions()).resolves.toEqual({ items: [], nextCursor: null });
+  });
+
   it("preserves server status and validation messages on API errors", async () => {
     apiRequest.mockResolvedValue(new Response(JSON.stringify({ message: ["actionId is invalid", "actionDecision is required"] }), {
       status: 400, headers: { "Content-Type": "application/json" },

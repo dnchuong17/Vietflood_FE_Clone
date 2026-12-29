@@ -27,7 +27,8 @@ import { prefersReducedMotion } from "@/components/motion/gsap-motion";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { getTabsForRole, isTabActive } from "@/features/app-shell/lib/tabs";
-import { clearAuthTokens } from "@/features/auth/lib/auth-storage";
+import { logoutSession } from "@/features/auth/lib/api-client";
+import { getAuthSessionRevision } from "@/features/auth/lib/auth-storage";
 import { useAuthIdentity } from "@/features/auth/lib/use-auth-identity";
 import { getUserRoleLabel, normalizeRole, type UserRole } from "@/features/auth/lib/roles";
 import { siteConfig } from "@/lib/site-config";
@@ -100,7 +101,7 @@ export function StaffNavigation({ role }: { role: Exclude<UserRole, "citizen"> }
 
               label: (
                 <Link
-                  href={tab.href}
+                  href={tab.href} prefetch={false}
                   aria-label={tab.label}
                   aria-current={tab === activeTab ? "page" : undefined}
                   className={cn(
@@ -140,14 +141,22 @@ export function SiteHeader({ hasSidebar = false }: { hasSidebar?: boolean }) {
 
   function handleLogout() {
     setIsLoggingOut(true);
-    clearAuthTokens();
+    const revocation = logoutSession();
+    const revision = getAuthSessionRevision();
+    void revocation.catch(() => {
+      if (getAuthSessionRevision() !== revision) return;
+      showAlert({
+        title: "Đã đăng xuất trên thiết bị này",
+        description: "Không thể xác nhận đăng xuất trên máy chủ.",
+        variant: "error",
+      });
+    });
     showAlert({
       title: "Đã đăng xuất",
-      description: "Phiên VietFlood của bạn đã kết thúc.",
+      description: "Đã xóa phiên đăng nhập trên thiết bị này.",
       variant: "info",
     });
-    router.push("/trang-chu");
-    router.refresh();
+    router.replace("/dang-nhap");
     window.setTimeout(() => setIsLoggingOut(false), 700);
   }
 
@@ -176,12 +185,12 @@ export function SiteHeader({ hasSidebar = false }: { hasSidebar?: boolean }) {
       >
         <div className="mx-auto grid min-h-16 max-w-[1600px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3 sm:gap-4 sm:px-6">
           <Link
-            href="/"
-            className="inline-flex min-h-11 min-w-11 items-center gap-2.5 font-bold"
+            href="/" prefetch={false}
+            className="inline-flex min-h-11 min-w-11 max-w-[calc(100vw-9rem)] items-center gap-2 font-bold sm:max-w-none"
             aria-label="Trang chủ VietFlood"
           >
             <Image src="/icons/vietflood.svg" alt="" width={40} height={40} unoptimized className="shrink-0" />
-            <span className="grid"><span>{siteConfig.name}</span><span className="mt-0.5 hidden sm:block text-[9px] font-bold uppercase tracking-[0.15em] text-muted-foreground">Ứng phó ngập lụt</span></span>
+            <span className="grid min-w-0"><span className="truncate">{siteConfig.name}</span><span className="mt-0.5 hidden sm:block text-[9px] font-bold uppercase tracking-[0.15em] text-muted-foreground">Ứng phó ngập lụt</span></span>
           </Link>
 
           {tabs.length > 0 && !hasSidebar ? (
@@ -195,7 +204,7 @@ export function SiteHeader({ hasSidebar = false }: { hasSidebar?: boolean }) {
                 return (
                   <Link
                     key={tab.href}
-                    href={tab.href}
+                    href={tab.href} prefetch={false}
                     className={cn(
                       "inline-flex min-h-11 shrink-0 items-center rounded-lg px-2.5 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-ring focus-visible:-outline-offset-2 sm:px-3",
                       active
@@ -249,7 +258,7 @@ export function SiteHeader({ hasSidebar = false }: { hasSidebar?: boolean }) {
       {isLoggingOut ? (
         <LoadingBar
           title="Đang đăng xuất..."
-          description="Đang kết thúc phiên và đưa bạn về trang chủ."
+          description="Đang kết thúc phiên và đưa bạn về trang đăng nhập."
           className="fixed inset-x-0 top-[var(--navbar-height)] z-50 rounded-none border-x-0 border-t-0"
         />
       ) : null}
@@ -271,7 +280,7 @@ export function SiteHeader({ hasSidebar = false }: { hasSidebar?: boolean }) {
               return (
                 <Link
                   key={tab.href}
-                  href={tab.href}
+                  href={tab.href} prefetch={false}
                   className={cn(
                     "flex min-h-14 min-w-0 flex-col items-center justify-start gap-0.5 rounded-lg px-0.5 py-1 text-[11px] leading-[14px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-ring focus-visible:-outline-offset-2",
                     active

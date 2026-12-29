@@ -64,6 +64,7 @@ describe("enterprise chat interaction contracts", () => {
     expect(source).toContain("!event.shiftKey");
     expect(source).toContain('smooth && !prefersReducedMotion() ? "smooth" : "auto"');
     expect(source).toContain("list.scrollTop = top + list.scrollHeight - height");
+    expect(source).toMatch(/if \(messages\.length === 0\) \{\s*list\.scrollTop = 0;/);
     expect(css).toContain("prefers-reduced-motion");
     expect(source).toContain("input:not([disabled])");
   });
